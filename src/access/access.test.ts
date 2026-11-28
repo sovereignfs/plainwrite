@@ -1,6 +1,11 @@
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeRoleAction, renameProjectAction } from '@/app/projects/actions';
+import {
+  changeRoleAction,
+  inviteAction,
+  renameProjectAction,
+  revokeInvitationAction,
+} from '@/app/projects/actions';
 import ProjectPage from '@/app/projects/[projectId]/page';
 import ProjectSettingsPage from '@/app/projects/[projectId]/settings/page';
 import type { Database } from '../db/client';
@@ -8,6 +13,7 @@ import { dbAll, dbRun } from '../db/exec';
 import { appTable } from '../db/tables';
 import { makeStore, testTarget } from '../db/test-support';
 import { ensurePerson, type Person } from '../people/people';
+import { createInvitation } from '../projects/invitations';
 import { createProject, NOT_FOUND } from '../projects/projects';
 import type { Role } from './membership';
 import { ACCESS, type Access, type Who } from './routes';
@@ -31,6 +37,10 @@ vi.mock('@/src/auth/session', () => ({
 }));
 vi.mock('@/src/db/boot', () => ({ getDatabase: () => Promise.resolve(acting.database) }));
 vi.mock('next/cache', () => ({ refresh: () => undefined }));
+vi.mock('@/src/config/current', () => ({
+  getConfig: () => ({ url: 'http://localhost:3012', mail: undefined }),
+}));
+vi.mock('@/src/mail/current', () => ({ getMailer: () => undefined }));
 
 type ProjectWho = Extract<Who, 'member' | 'editor' | 'owner'>;
 const MAY: Readonly<Record<ProjectWho, readonly Role[]>> = {
@@ -46,6 +56,8 @@ interface Target {
   readonly projectId: string;
   /** A member who is neither the owner nor the one acting, for acts on a member. */
   readonly otherId: string;
+  /** A waiting invitation of the project. */
+  readonly invitationId: string;
 }
 
 const form = (fields: Record<string, string>) => {
@@ -86,6 +98,10 @@ const CALLS: Readonly<Record<string, (target: Target) => Promise<Answer>>> = {
     action(() => renameProjectAction(projectId, null, form({ name: 'Taken over' }))),
   'action app/projects/actions.ts#changeRoleAction': ({ projectId, otherId }) =>
     action(() => changeRoleAction(projectId, otherId, null, form({ role: 'editor' }))),
+  'action app/projects/actions.ts#inviteAction': ({ projectId }) =>
+    action(() => inviteAction(projectId, null, form({ email: 'new@example.com', role: 'editor' }))),
+  'action app/projects/actions.ts#revokeInvitationAction': ({ projectId, invitationId }) =>
+    action(() => revokeInvitationAction(projectId, invitationId, null, form({}))),
 };
 
 describe(`who may use what of a project (${leg})`, () => {
@@ -113,7 +129,16 @@ describe(`who may use what of a project (${leg})`, () => {
       projectsPerPerson: 1000,
     });
     if (!outcome.ok) throw new Error(outcome.error);
-    target = { projectId: outcome.value.id, otherId: people.other.id };
+    const invited = await createInvitation(database, people.owner.id, outcome.value.id, {
+      email: 'invited@example.com',
+      role: 'contributor',
+    });
+    if (!invited.ok) throw new Error(invited.error);
+    target = {
+      projectId: outcome.value.id,
+      otherId: people.other.id,
+      invitationId: invited.value.id,
+    };
     for (const [person, role] of [
       [people.editor, 'editor'],
       [people.contributor, 'contributor'],
@@ -135,6 +160,10 @@ describe(`who may use what of a project (${leg})`, () => {
     members: await dbAll(
       database,
       sql`SELECT * FROM ${appTable(database, 'member')} WHERE project_id = ${target.projectId} ORDER BY person_id`,
+    ),
+    invitations: await dbAll(
+      database,
+      sql`SELECT * FROM ${appTable(database, 'invitation')} WHERE project_id = ${target.projectId} ORDER BY id`,
     ),
   });
 

@@ -8,10 +8,12 @@ import type { SignInConfig } from '../config/sign-in';
 import { getConfig } from '../config/current';
 import { getAuthStore, getDatabase } from '../db/boot';
 import type { Mailer } from '../mail/mailer';
-import { smtpMailer } from '../mail/smtp';
+import { getMailer } from '../mail/current';
 import { resetMessage, verificationMessage } from '../mail/templates';
 import { type Account, ensurePerson } from '../people/people';
-import { type HoldsInvitation, registrationFor } from './policy';
+import { invitationIsWaiting } from '../projects/invitations';
+import { invitationIn } from '../projects/invite-path';
+import { heldInRequest, type HoldsInvitation, registrationFor } from './policy';
 import { sovereign } from './sovereign';
 
 /**
@@ -121,9 +123,10 @@ async function make() {
   const auth = createAuth({
     config: config.signIn,
     database,
-    mailer: config.mail ? smtpMailer(config.mail) : undefined,
-    // Invitations come with projects' members; until then none is held.
-    holdsInvitation: () => Promise.resolve(false),
+    mailer: getMailer(),
+    holdsInvitation: heldInRequest(async (token) =>
+      invitationIsWaiting(await getDatabase(), token),
+    ),
     onAccountCreated: async (account) => {
       await ensurePerson(await getDatabase(), account);
     },
@@ -145,11 +148,20 @@ export function signIn(): ReturnType<typeof make> {
   return holder[KEY];
 }
 
-/** Whether anyone but an invitation's holder may make an account now: sign-up is open, or there is no account yet. */
-export async function signUpOffered(): Promise<boolean> {
+/**
+ * Whether the pages offer making an account to someone on their way to `returnTo`: sign-up is open, or there is no account yet, or it is by
+ * invitation and they are on their way to one that is waiting. The server decides again when the account is made (`policy.ts`).
+ */
+export async function signUpOffered(returnTo: string): Promise<boolean> {
   const ways = waysIn();
   if (!ways.local) return false;
   if (ways.signUp === 'open') return true;
   const { database } = await signIn();
-  return (await database.run('SELECT 1 AS found FROM users LIMIT 1')).rows.length === 0;
+  if ((await database.run('SELECT 1 AS found FROM users LIMIT 1')).rows.length === 0) return true;
+  const token = invitationIn(returnTo);
+  return (
+    ways.signUp === 'invite' &&
+    token !== undefined &&
+    (await invitationIsWaiting(await getDatabase(), token))
+  );
 }

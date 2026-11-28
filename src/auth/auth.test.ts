@@ -4,7 +4,10 @@ import { dbAll } from '../db/exec';
 import { appTable } from '../db/tables';
 import { testTarget } from '../db/test-support';
 import { MemoryMailer } from '../mail/memory';
-import { registrationFor } from './policy';
+import { ensurePerson } from '../people/people';
+import { createInvitation, invitationIsWaiting, revokeInvitation } from '../projects/invitations';
+import { createProject } from '../projects/projects';
+import { heldInRequest, registrationFor } from './policy';
 import { resetAddress } from './reset';
 import { makeAuth, type TestAuth, type TestClient } from './test-support';
 
@@ -133,6 +136,63 @@ describe(`sign-up by invitation (${leg})`, () => {
     await expect(decide(user, null, { name: 'Core' }, { via: 'local' })).rejects.toMatchObject({
       body: { code: 'SIGNUP_CLOSED' },
     });
+  });
+});
+
+describe(`sign-up with an invitation’s link (${leg})`, () => {
+  let t: TestAuth;
+  beforeAll(async () => {
+    t = await makeAuth({
+      signUp: 'invite',
+      holdsInvitation: heldInRequest((token) => invitationIsWaiting(t.app, token)),
+    });
+  });
+  afterAll(async () => t.close());
+
+  const join = (email: string, invitation?: unknown) =>
+    visitor(t).post('/api/auth/sign-up/email', {
+      name: 'Ben',
+      email,
+      password: PASSWORD,
+      ...(invitation === undefined ? {} : { invitation }),
+    });
+
+  it('makes an account for whoever sends the token of a waiting invitation, whatever their address', async () => {
+    expect((await signUp(t, 'asha@example.com')).reply.status).toBe(200);
+    const asha = await ensurePerson(t.app, {
+      id: String((await t.store.run('SELECT id FROM users')).rows[0]?.id),
+      name: 'Asha',
+      email: 'asha@example.com',
+    });
+    const project = await createProject(t.app, asha.id, 'Field notes', { projectsPerPerson: 1 });
+    if (!project.ok) throw new Error(project.error);
+    const invite = async () => {
+      const made = await createInvitation(t.app, asha.id, project.value.id, {
+        email: 'invited@example.com',
+        role: 'editor',
+      });
+      if (!made.ok) throw new Error(made.error);
+      return made.value;
+    };
+    const taken = await invite();
+    await revokeInvitation(t.app, asha.id, project.value.id, taken.id);
+    const waiting = await invite();
+
+    for (const [email, token] of [
+      ['none@example.com', undefined],
+      ['wrong@example.com', 'a'.repeat(43)],
+      ['revoked@example.com', taken.token],
+      ['number@example.com', 7],
+      ['list@example.com', [waiting.token]],
+    ] as const) {
+      const refused = await join(email, token);
+      expect(refused.body, email).toMatchObject({ code: 'SIGNUP_CLOSED' });
+    }
+    const made = await join('elsewhere@example.com', waiting.token);
+    expect(made.status).toBe(200);
+    // Making the account joins nothing: the link still waits to be accepted.
+    await expect(invitationIsWaiting(t.app, waiting.token)).resolves.toBe(true);
+    expect(await accounts(t)).toEqual(['asha@example.com', 'elsewhere@example.com']);
   });
 });
 

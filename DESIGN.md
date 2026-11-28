@@ -484,7 +484,11 @@ So history says who wrote each change and whose access pushed it. Without a comm
 
 - **One owner** at a time. Handing ownership to another member asks them for a token if the project is shared (the shared token is always the
   owner's); until they give one, the project is read only for publishing.
-- **Invitations** by email or, when hosted, from core's directory, with a role; a link that is claimed once (as Shopper's, §13.2).
+- **Invitations** by email or, when hosted, from core's directory, with a role; a link that is claimed once (as Shopper's, §13.2). The owner
+  gives an address and a role; the link is shown once to send by hand, and mailed to the address where there is mail. It is a random token of
+  which only the hash is stored, works for 14 days and for one acceptance, and the owner can revoke it; a project has at most 20 waiting.
+  `/invite/<token>` says who invited and nothing else, one page for every link that does not work. **Whoever holds the link can accept it,**
+  whatever address it was sent to.
 - **Leaving and removal:** a member's drafts stay with the project. A removed member's token for the project is deleted.
 - **Deleting a project** deletes its drafts, tokens, members and history in Plainwrite, after its name is typed. The repository is not
   touched: `plainwrite.json` and the media branch stay in it.
@@ -511,7 +515,8 @@ So history says who wrote each change and whose access pushed it. Without a comm
 - A session from core is checked against it every hour; signing out goes through core's sign-out.
 - **Who may sign up** standalone is `PLAINWRITE_AUTH_SIGNUP`: `open`, `closed` (the first account only) or `invite` (the first account, then
   invitation holders). Unset, it is `closed`, as the contract has it; Plainwrite's own setups set `invite`. Signing in through core always gets
-  an account.
+  an account. An invitation holder is whoever sends the token of a waiting invitation, whatever address they sign up with; making the account
+  does not use the link up, joining its project does.
 - **Making an account** makes its person (name and email, kept in step with core in suite mode) and nothing else; there is no project until one is
   made or an invitation is claimed. A person that could not be made then is made on the account's next signed-in page; the sign-up never fails for
   it.
@@ -632,7 +637,7 @@ The app's tables, in its own store; better-auth's are in the sign-in's (§18.1).
 | `person`                                             | `id`, `account_id`, `name`, `email`, `core_sub`, `commit_name`, `commit_email`, `deleted_at`, `created_at`, `updated_at`                                                                                                     |
 | `project`                                            | `id`, `name`, `provider` (`github`), `repo_owner`, `repo_name`, `branch`, `token_shared`, `owner_id`, `created_at`, `updated_at`                                                                                             |
 | `member`                                             | `project_id`, `person_id` (the key), `role`, `added_by`, `added_at`                                                                                                                                                          |
-| `invitation`                                         | As Shopper's, with `project_id` and `role`                                                                                                                                                                                   |
+| `invitation`                                         | `id`, `project_id`, `email`, `role`, `token_hash`, `created_by`, `created_at`, `expires_at`, `accepted_by`, `accepted_at`, `revoked_at`                                                                                      |
 | `github_token`                                       | `id`, `project_id`, `person_id`, `secret` (encrypted), `kind` (`fine_grained`, `classic`), `login`, `github_id`, `last4`, `expires_at`, `state`, `checked_at`, `last_used_at`, `created_at`                                  |
 | `draft`                                              | `id`, `project_id`, `collection`, `path`, `new_path`, `kind` (`create`, `edit`, `move`, `delete`), `base_sha`, `fields` (JSON), `body`, `format`, `ready`, `version`, `created_by`, `updated_by`, `created_at`, `updated_at` |
 | `publish`                                            | `id`, `project_id`, `commit_sha`, `published_by`, `token_id`, `paths` (JSON), `message`, `state`, `error`, `created_at`                                                                                                      |

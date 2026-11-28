@@ -65,3 +65,25 @@ export const member = app.table(
     index('member_person_id_idx').on(table.personId),
   ],
 );
+
+/** See `schema/sqlite/app.ts`. */
+export const invitation = app.table(
+  'invitation',
+  {
+    id: id('id'),
+    projectId: ref('project_id').notNull(),
+    email: text('email').notNull(),
+    role: text('role').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    createdBy: ref('created_by').notNull(),
+    createdAt: epochMs('created_at').notNull(),
+    expiresAt: epochMs('expires_at').notNull(),
+    acceptedBy: ref('accepted_by'),
+    acceptedAt: epochMs('accepted_at'),
+    revokedAt: epochMs('revoked_at'),
+  },
+  (table) => [
+    uniqueIndex('invitation_token_hash_idx').on(table.tokenHash),
+    index('invitation_project_idx').on(table.projectId),
+  ],
+);

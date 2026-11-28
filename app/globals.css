@@ -71,3 +71,16 @@ body {
 .members li {
   overflow-wrap: anywhere;
 }
+
+/* An invitation's link, shown once. */
+.invitation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--sv-space-2);
+}
+
+.invitation > input,
+.invitation > [role] {
+  justify-self: stretch;
+}

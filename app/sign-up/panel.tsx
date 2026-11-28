@@ -5,14 +5,18 @@ import { AuthButton, SignUpForm, type SignUpValues } from '@sovereignfs/ui';
 import { signUp, signUpProblem } from '@sovereignfs/auth/client';
 import type { PasswordPolicy } from '@sovereignfs/auth';
 import { authClient, deriveForSignIn } from '@/src/auth/client';
+import { INVITATION_FIELD } from '@/src/auth/invitation-field';
 
 /** Making an account of the app's own: the design system's form and the sign-in package's flow (auth.md §7). */
 export function SignUpPanel({
   returnTo,
+  invitation,
   policy,
   hint,
 }: {
   returnTo: string;
+  /** The token of the invitation the person is on their way to, which may be what lets them make an account. */
+  invitation: string | undefined;
   policy: PasswordPolicy;
   hint: string;
 }) {
@@ -31,7 +35,12 @@ export function SignUpPanel({
       return;
     }
     setPending(true);
-    const result = await signUp(authClient, deriveForSignIn, { ...values, callbackURL: returnTo });
+    const result = await signUp(
+      authClient,
+      deriveForSignIn,
+      { ...values, callbackURL: returnTo },
+      invitation ? { [INVITATION_FIELD]: invitation } : undefined,
+    );
     if (result.outcome === 'signed-in') {
       window.location.assign(returnTo);
       return;

@@ -47,7 +47,7 @@ short of it, expects not found and nothing changed, and as each role allowed; a 
 editor, so that case is held by the test's shape and the roles' own test until media and publishing add one. **Left out:** removing a member
 and handing ownership over (3.4); inviting (3.3).
 
-#### 📋 3.3 — Invitations
+#### ✅ 3.3 — Invitations
 
 **Goal:** invite by email, or from core's directory when hosted, with a role. **Design:** §12, §13.2. **Depends on:** 3.2.
 
@@ -55,6 +55,14 @@ and handing ownership over (3.4); inviting (3.3).
 survives sign-up and core's round trip; Plainwrite's mail alone, core's directory and mail when hosted (after 2.2).
 
 **Accepts when:** an invitation is claimed once, by whoever holds it, with the role it named, and its page reveals only the inviter's name.
+
+**Done as:** `invitation` (migration `0003_add_invitations`) and `src/projects/invitations.ts`, copied in shape from Shopper's: the token,
+its hash and constant-time check, 14 days, 20 waiting, and joining in one transaction that claims the link, counts the members and adds one.
+The owner invites and revokes in a project's settings; `/invite/<token>` shows who invited and nothing else, and the link is kept through
+signing in, making an account and confirming its address. Under `invite`, sign-up sends the token and a waiting one admits the account
+(`heldInRequest`), which does not use the link up. The message is sent at once by Plainwrite's own mailer, and when it fails the link is
+still shown. Making invitations is rate limited per person (`src/limits/rate.ts`, from Shopper). **Left out:** core's directory and mail
+(after 2.2 and 9.1); the bell's notice and the mail outbox (9.1); sending again, which is revoking and inviting anew.
 
 #### 📋 3.4 — Hand-over, removal and deleting a project
 

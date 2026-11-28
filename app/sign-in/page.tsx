@@ -31,7 +31,7 @@ export default async function SignInPage({
     redirect(`/api/auth/sign-in/sovereign?returnTo=${encodeURIComponent(returnTo)}`);
   }
   // Open to anyone, or only to the first account (and, under `invite`, to whoever follows an invitation).
-  const signUp = await signUpOffered();
+  const signUp = await signUpOffered(returnTo);
   return (
     <>
       <AuthCard

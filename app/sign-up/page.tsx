@@ -1,6 +1,7 @@
 import { describePasswordPolicy, safeReturnTo } from '@sovereignfs/auth';
 import { sendOnIfSignedIn } from '@/src/auth/session';
 import { signInSettings, signUpOffered } from '@/src/auth/server';
+import { invitationIn } from '@/src/projects/invite-path';
 import { AuthCard, AuthFooter, AuthLink, AuthNotice, BrandBadge } from '../ui';
 import { SignUpPanel } from './panel';
 
@@ -13,13 +14,18 @@ export default async function SignUpPage({
 }) {
   const returnTo = safeReturnTo((await searchParams).returnTo);
   await sendOnIfSignedIn(returnTo);
-  const open = await signUpOffered();
+  const open = await signUpOffered(returnTo);
   const policy = signInSettings().passwordPolicy;
   return (
     <>
       <AuthCard brand={<BrandBadge name="Plainwrite" />} title="Create your account" legal={false}>
         {open ? (
-          <SignUpPanel returnTo={returnTo} policy={policy} hint={describePasswordPolicy(policy)} />
+          <SignUpPanel
+            returnTo={returnTo}
+            invitation={invitationIn(returnTo)}
+            policy={policy}
+            hint={describePasswordPolicy(policy)}
+          />
         ) : (
           <>
             <AuthNotice tone="warning">Making an account here is closed.</AuthNotice>

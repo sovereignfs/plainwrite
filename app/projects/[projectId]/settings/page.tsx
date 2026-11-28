@@ -1,12 +1,19 @@
 import { notFound } from 'next/navigation';
 import { may, ROLE_NAMES } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
+import { getConfig } from '@/src/config/current';
 import { getDatabase } from '@/src/db/boot';
+import { waitingInvitations } from '@/src/projects/invitations';
 import { listMembers } from '@/src/projects/members';
 import { getProject } from '@/src/projects/projects';
 import { ButtonLink, Item, PageHeader } from '../../../ui';
+import { InviteForm } from './invite';
 import { RenameForm } from './rename';
+import { RevokeForm } from './revoke';
 import { RoleForm } from './role';
+
+/** A day, said the same way to everyone, whatever the server's own place. */
+const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +28,7 @@ export default async function ProjectSettingsPage({
   const project = await getProject(database, person.id, projectId);
   if (!project || !may(project.role, 'manage')) notFound();
   const members = await listMembers(database, person.id, project.id);
+  const waiting = await waitingInvitations(database, person.id, project.id);
   return (
     <main className="page">
       <PageHeader
@@ -56,6 +64,30 @@ export default async function ProjectSettingsPage({
           </li>
         ))}
       </ul>
+      <h2>Invite someone</h2>
+      <InviteForm projectId={project.id} mail={getConfig().mail !== undefined} />
+      {waiting.length > 0 ? (
+        <>
+          <h2>Waiting invitations</h2>
+          <ul className="members">
+            {waiting.map((invitation) => (
+              <li key={invitation.id}>
+                <Item
+                  title={invitation.email}
+                  description={`${ROLE_NAMES[invitation.role]}, until ${day.format(invitation.expiresAt)}`}
+                  trailing={
+                    <RevokeForm
+                      projectId={project.id}
+                      invitationId={invitation.id}
+                      email={invitation.email}
+                    />
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
     </main>
   );
 }

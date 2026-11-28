@@ -3,8 +3,8 @@
 Write for your static site in forms and a friendly editor, and publish straight to its GitHub repository. Plainwrite is a git-backed
 headless CMS, for Astro first and Jekyll later, and an app of the [Sovereign](https://github.com/sovereignfs/sovereign) suite.
 
-**It is being built, and does none of that yet.** What runs today is sign-in, and projects that so far are only names, on the suite's app
-template.
+**It is being built, and does none of that yet.** What runs today is sign-in, and projects that so far have a name and members and no
+repository, on the suite's app template.
 [DESIGN.md](DESIGN.md) says what Plainwrite will do, and [ROADMAP.md](ROADMAP.md) in what order.
 
 ## What is here
@@ -57,8 +57,7 @@ test holds them to it.
 One way, never both. With a core set (`PLAINWRITE_CORE_URL` and its client), people sign in through it alone, and signing out signs out
 of core too. Without one, Plainwrite has accounts of its own (`PLAINWRITE_AUTH_LOCAL`, on by default): a password the browser derives before
 it is sent, so the server never receives the one a person types. `PLAINWRITE_AUTH_SIGNUP` says who may make an account: `open`, `closed` (the
-first account only, the default) or `invite` (the first account, then whoever holds an invitation; there are no invitations yet, so for now
-the first account only). With mail set up (`PLAINWRITE_SMTP_*`), a new account confirms its address by a link before its first sign-in, and a
+first account only, the default) or `invite` (the first account, then whoever holds the link of a waiting invitation to a project). With mail set up (`PLAINWRITE_SMTP_*`), a new account confirms its address by a link before its first sign-in, and a
 forgotten password is reset by one; without it, neither exists. [DESIGN.md](DESIGN.md) §13 has the whole of sign-in, some of it still to be
 built.
 

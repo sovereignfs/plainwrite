@@ -40,6 +40,12 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'page',
+    address: '/invite/[token]',
+    who: 'public',
+    note: 'An invitation’s page: who invited, and nothing else; one page for every link that does not work.',
+  },
+  {
+    kind: 'page',
     address: '/projects/new',
     who: 'signed-in',
     note: 'Making a project, which its maker owns.',
@@ -136,6 +142,12 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'action',
+    address: 'app/invite/actions.ts#acceptInvitationAction',
+    who: 'signed-in',
+    note: 'Joins the project of a waiting invitation, for whoever holds its link.',
+  },
+  {
+    kind: 'action',
     address: 'app/projects/actions.ts#changeRoleAction',
     who: 'owner',
     note: 'Makes a member an editor or a contributor; never changes the owner.',
@@ -148,9 +160,21 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'action',
+    address: 'app/projects/actions.ts#inviteAction',
+    who: 'owner',
+    note: 'Makes an invitation to the project and mails its link where there is mail.',
+  },
+  {
+    kind: 'action',
     address: 'app/projects/actions.ts#renameProjectAction',
     who: 'owner',
     note: 'Renames a project; for anyone but its owner it is not found.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/actions.ts#revokeInvitationAction',
+    who: 'owner',
+    note: 'Takes back a waiting invitation of the project.',
   },
   {
     kind: 'action',

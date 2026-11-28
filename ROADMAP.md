@@ -65,7 +65,7 @@ nothing of it.
 | 11  | [2.1](docs/epics/accounts.md) | Standalone accounts and sign-up                     | P0       | 1.4        | ✅     |
 | 12  | [3.1](docs/epics/projects.md) | Projects                                            | P0       | 2.1        | ✅     |
 | 13  | [3.2](docs/epics/projects.md) | Members and access: the permission in the statement | P0       | 3.1        | ✅     |
-| 14  | [3.3](docs/epics/projects.md) | Invitations                                         | P1       | 3.2        | 📋     |
+| 14  | [3.3](docs/epics/projects.md) | Invitations                                         | P1       | 3.2        | ✅     |
 | 15  | [2.5](docs/epics/accounts.md) | Commit identity                                     | P1       | 2.1        | 📋     |
 
 ### Milestone D — GitHub

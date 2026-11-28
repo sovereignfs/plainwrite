@@ -78,3 +78,29 @@ export const member = sqliteTable(
     index('member_person_id_idx').on(table.personId),
   ],
 );
+
+/**
+ * An invitation to a project (DESIGN.md §12): a link, to an address, with the role whoever accepts it gets. The token is 32 random bytes and
+ * **only its hash is stored**, so a read of the database makes no link; it is good until `expires_at`, for one acceptance (`accepted_by`,
+ * set by the statement that claims it), unless revoked. Waiting means none of the three.
+ */
+export const invitation = sqliteTable(
+  'invitation',
+  {
+    id: id('id'),
+    projectId: ref('project_id').notNull(),
+    email: text('email').notNull(),
+    role: text('role').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    createdBy: ref('created_by').notNull(),
+    createdAt: epochMs('created_at').notNull(),
+    expiresAt: epochMs('expires_at').notNull(),
+    acceptedBy: ref('accepted_by'),
+    acceptedAt: epochMs('accepted_at'),
+    revokedAt: epochMs('revoked_at'),
+  },
+  (table) => [
+    uniqueIndex('invitation_token_hash_idx').on(table.tokenHash),
+    index('invitation_project_idx').on(table.projectId),
+  ],
+);
