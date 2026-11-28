@@ -1,0 +1,68 @@
+# Epic 2: Accounts
+
+## Status
+
+📋 Planned.
+
+## Overview
+
+People who sign in to Plainwrite. **As Shopper's sign-in** (Shopper's `DESIGN.md` §15, the suite's current model): `@sovereignfs/auth`, suite mode
+through core or standalone with local accounts, never both. No end-to-end encryption in phase 1, so the password is better-auth's as it is and
+nothing is derived from it.
+
+## Related
+
+[`DESIGN.md`](../../DESIGN.md) §13, §16 · Shopper's `docs/epics/accounts.md` and ADR 0001 · `sovereign`'s `docs/specs/auth.md`
+
+## Tasks
+
+#### 📋 2.1 — Standalone accounts and sign-up
+
+**Goal:** sign-up, sign-in and password reset with Plainwrite's own accounts. **Design:** §13.1. **Depends on:** 1.4.
+
+**Technical:** Shopper's `src/auth/` on `@sovereignfs/auth`'s preset, renamed, without the vault and password derivation; the design system's
+`SignInForm`, `SignUpForm` and reset pair; `PLAINWRITE_AUTH_LOCAL=1`; `PLAINWRITE_AUTH_SIGNUP` (`open`, `closed`, `invite`) as one policy in the
+user-creation hook, its default `invite` (`DESIGN.md` §13); making an account makes its `person`.
+
+**Accepts when:** the first account is made, a second is refused or allowed as the policy says, one holding an invitation is made under `invite`,
+and a password is reset only with mail set up.
+
+#### 📋 2.2 — Sign-in through core
+
+**Goal:** suite mode: everyone signs in through a Sovereign instance. **Design:** §13.1, §13.4. **Depends on:** 2.1.
+
+**Technical:** the package's `./core` on the SDK's steps, as Shopper's; `/sign-in` and `/sign-up` redirect, keeping an invitation's address; the
+error page that does not loop; both modes configured starts in suite mode and logs once; the hourly check; sign-out through core; the refresh
+token in the SDK's `tokenStore`, sealed with the key ring; `core` added to the manifest against core's changelog; the fake Sovereign for tests.
+
+**Accepts when:** a person signs in through the fake core with no second prompt when already signed in there, an instance with both set runs in
+suite mode, and a failure at core shows its reason without a redirect.
+
+#### 📋 2.3 — Core's notices
+
+**Goal:** back-channel logout and account deleted. **Design:** §13.3. **Depends on:** 2.2, 2.4.
+
+**Technical:** `@sovereignfs/auth`'s `coreNotices`, a replayed `jti` refused after a restart, a bounded form and a rate limit; 404 where core is not
+set.
+
+**Accepts when:** each notice, sent twice, has its effect once, and a forged one is refused.
+
+#### 📋 2.4 — Deleting an account
+
+**Goal:** an account leaves nothing of itself behind but its name on history. **Design:** §16. **Depends on:** 3.4, 4.2.
+
+**Technical:** `People.deletePerson`, as Shopper's shape: tokens deleted; owned projects with other members passed to the longest-standing editor
+(told, asked for a token if shared), others deleted through 3.4; drafts kept, marked by a former member; invitations revoked; better-auth's rows
+removed; the `sub` link last. Reached from settings standalone (after the password) and from core's notice hosted.
+
+**Accepts when:** a test seeding one row of every table finds nothing personal of the deleted account after, others' projects intact, and running
+it twice changes nothing more.
+
+#### 📋 2.5 — Commit identity
+
+**Goal:** the name and email a member's commits carry. **Design:** §11.5. **Depends on:** 2.1.
+
+**Technical:** `person.commit_name`, `commit_email`; by default `<person-id>@users.noreply.<PLAINWRITE_URL's host>` (`DESIGN.md` §11.5); an email checked for shape only; the sign-in email
+never used unless the person chooses it.
+
+**Accepts when:** a new member has the default identity, can set their own, and the commit builder (7.4) reads it.

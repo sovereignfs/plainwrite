@@ -1,0 +1,72 @@
+# Epic 4: GitHub
+
+## Status
+
+📋 Planned.
+
+## Overview
+
+Everything that talks to GitHub, behind one provider interface so that GitLab and Forgejo (phase 2) change nothing above it. Tokens are personal
+access tokens; the owner's can be shared with the project's members.
+
+## Related
+
+[`DESIGN.md`](../../DESIGN.md) §5, §10.1, §10.3, §11 · the spike's findings (5.1)
+
+## Tasks
+
+#### 📋 4.1 — The provider and its reads
+
+**Goal:** read a repository through one interface, cached by commit. **Design:** §5, §7.1, §11.1. **Depends on:** 1.9, 5.1.
+
+**Technical:** `src/provider/types.ts` (head of a branch, tree, file, commit with author and committer, statuses, checks, deployments) and
+`src/provider/github/`: REST with `ETag`s, rate-limit headers read and respected, a truncated tree re-read per collection folder, GitHub's errors
+mapped to a few kinds (no access, not found, protected, rate limited, unavailable). `repo_cache` keyed by SHA, and a job pruning it.
+
+**Accepts when:** a second read at an unchanged head makes one call (the ref), a truncated tree is read whole for the folders asked, and each error
+kind is shown by a test against the fake.
+
+#### 📋 4.2 — Tokens: storing, checking, expiry
+
+**Goal:** a member's token for a project, checked, encrypted, never shown back. **Design:** §11.2. **Depends on:** 4.1, 3.2.
+
+**Technical:** `github_token`; the check on save (account, kind, reach, write access) as the spike settles; `src/crypto/`'s key ring with
+`PLAINWRITE_ENCRYPTION_KEY`; what the screen may show (login, kind, last four, last used, expiry); a job warning 7 days and 1 day before expiry and
+marking a token GitHub refuses. The owner's first token connects the project to `owner/name` and branch.
+
+**Accepts when:** a token without write access is refused with the reason, a stored token is found in no row in plain text, base64 or hex, it never
+reaches a browser response or a log (a test greps both), and the expiry notices fire once each.
+
+#### 📋 4.3 — Sharing, and choosing a token
+
+**Goal:** the owner declares the project shared or not, and each GitHub call uses the right token. **Design:** §11.3, §11.4. **Depends on:** 4.2.
+
+**Technical:** `project.token_shared`; `src/tokens/choose.ts`, pure, taking the operation (read or publish), the project and the member, after
+`src/access/` has allowed it, returning a token id or "needs a token"; reads always with the owner's token, and a member's own token winning in a shared project (`DESIGN.md` §11.3, §11.4);
+turning sharing off tells members without a token (9.1 when hosted).
+
+**Accepts when:** every row of §11.4's table is a test, a contributor is refused publish before any token is chosen, and turning sharing off makes
+the next publish of a member without a token ask for one.
+
+#### 📋 4.4 — One commit of many files
+
+**Goal:** write a set of changes as one commit with a chosen author and committer, or nothing. **Design:** §10.1, §11.5. **Depends on:** 4.1, 4.3.
+
+**Technical:** the Git Data API: blobs, a tree on the head's tree with removals, a commit with the head as parent, author and committer set
+explicitly (committer as the token's GitHub no-reply address), the ref moved without forcing; a refused move reported as "branch moved" for 7.4 to
+retry; branch protection reported in words.
+
+**Accepts when:** against the fake, a commit holds exactly its change set, names both people, a racing update is reported and leaves the branch as
+it was, and a protected branch's refusal reaches the caller as "protected"; the same is shown once against a real sandbox repository with a test
+token (`PLAINWRITE_TEST_GITHUB_*`, skipped without it).
+
+#### 📋 4.5 — Build status
+
+**Goal:** building, live or failed for a commit, and the site's address. **Design:** §10.3. **Depends on:** 4.1.
+
+**Technical:** statuses, check runs (where the token may read them) and deployments with their newest status, reduced to one state by a pure
+function; any failure is failed, anything unfinished is building, nothing is "no build reported"; an address shown only if it is `http(s)`; read on
+view, and after a publish every few seconds for a few minutes.
+
+**Accepts when:** the reduction is tested on recorded answers of Cloudflare, Netlify, Vercel and GitHub Pages (from the spike), and a token that
+cannot read checks still shows building and live from statuses and deployments.

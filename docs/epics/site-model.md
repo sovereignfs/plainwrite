@@ -1,0 +1,79 @@
+# Epic 5: The site's model
+
+## Status
+
+📋 Planned.
+
+## Overview
+
+What Plainwrite knows of a site: `plainwrite.json` in the repository, drafted from Astro's `content.config.ts`, which is read as text and never run.
+The epic opens with the spike that settles every fact the design marks as to be confirmed, about Astro and about GitHub, before code depends on
+them.
+
+## Related
+
+[`DESIGN.md`](../../DESIGN.md) §6, §10.3, §11.2, §11.5
+
+## Tasks
+
+#### 📋 5.1 — Spike: Astro and GitHub, confirmed
+
+**Goal:** a research note, `docs/research/0001-astro-and-github.md`, answering each question below from the current releases and real calls, with
+the answers recorded as fixtures for the fake GitHub (1.9) and the parser (5.3). **Design:** §6.4, §10.3, §11.2, §11.5. **Depends on:** nothing.
+
+**Technical:** build two or three real Astro sites (the official blog template, and one theme with images and MDX) on the current Astro release, and
+use a sandbox GitHub repository with a fine-grained and a classic token. To confirm:
+
+- **Astro:** where the content config lives in the current release, and whether an older location still needs reading; the `glob()` loader's
+  `base` and `pattern`, and the entry id it makes; how `image()` and `reference()` appear in a schema; which Zod forms the official templates and
+  popular themes use; how an image field's path must be written (relative to the entry) for Astro to optimise it.
+- **GitHub, writing:** a Git Data API commit with `author` and `committer` both set, and how GitHub shows the pair; what happens when `committer` is
+  left out; a non-forced ref update after the branch moved; the answers of branch protection (pull request required, signed commits required).
+- **GitHub, tokens:** which fine-grained permissions each call needs; whether a fine-grained token can read check runs, statuses and deployments; a
+  way to know a token may write without writing (else the unreferenced-blob check of §11.2); how expiry is reported; the rate limits as seen.
+- **Hosts:** what Cloudflare, Netlify, Vercel and GitHub Pages report on a commit (statuses, checks, deployments), recorded as fixtures.
+
+**Accepts when:** every question has an answer with its source and date, the design's "confirmed by the spike" lines are updated to say what was
+found, and any answer that changes a decision is brought to the owner before the tasks that depend on it start.
+
+#### 📋 5.2 — `plainwrite.json`: its schema and loading
+
+**Goal:** the file's format, its JSON Schema, and a pure loader that validates it. **Design:** §6.1, §6.2. **Depends on:** 5.1.
+
+**Technical:** `src/site/schema.ts` (Zod, and the JSON Schema generated from it and served at `/schema/v1.json`, `DESIGN.md` §6); the field
+types of §6.2 and their options; names settled here (`folder`, `pattern`, `create`, `summary`, `sort`, `media`, `site`); errors that name the path
+in the file and say why; `version` checked, a newer one refused in words.
+
+**Accepts when:** the example of §6.1 loads, each malformed case in a table of fixtures fails with its own message, and the served schema validates
+the example in a stock JSON Schema validator.
+
+#### 📋 5.3 — Reading `content.config.ts` without running it
+
+**Goal:** collections and fields from Astro's config, by parsing. **Design:** §6.4. **Depends on:** 5.1.
+
+**Technical:** `src/astro/parse.ts`, pure: a TypeScript parser (chosen here; no evaluation, no `require`, no import of the repository's modules)
+walking `defineCollection`, `glob()`, `z.*` chains, `image()` and `reference()`; everything it cannot follow reported with its line, never guessed;
+the output is a draft of `plainwrite.json`'s collections. A test file whose evaluation would write a file is parsed and nothing is written.
+
+**Accepts when:** the spike's real configs parse to the expected drafts, each unsupported form in a fixture table is reported with its line, and the
+side-effect test passes.
+
+#### 📋 5.4 — Setting up a site
+
+**Goal:** from a connected repository to a committed `plainwrite.json`. **Design:** §6.3, journey 1. **Depends on:** 5.2, 5.3, 4.4.
+
+**Technical:** at connection, with no `plainwrite.json` on the branch: draft from `content.config.ts` (5.3), else from Markdown folders and shared
+frontmatter keys; the owner's form over the draft; committed as a publish of one file (4.4). A `plainwrite.json` that fails its schema leaves the
+project read only with the reasons. Later edits of the model in settings are commits of the file.
+
+**Accepts when:** the official blog template, connected on the fake, is set up and editable in one pass, a repository with no Astro config gets a
+draft from its folders, and a broken `plainwrite.json` makes the project read only without losing a draft.
+
+#### 📋 5.5 — Drift between Astro and Plainwrite
+
+**Goal:** the owner is told when the two disagree. **Design:** §6.5. **Depends on:** 5.3, 5.4.
+
+**Technical:** at a new head, compare 5.3's output with the loaded config; collections and required fields missing from one side, and type
+mismatches, as warnings on the project with a drafted fix; never applied by itself.
+
+**Accepts when:** a required field added in `content.config.ts` shows a warning with a fix that, accepted, commits the change to `plainwrite.json`.

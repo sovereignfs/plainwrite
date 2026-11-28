@@ -1,0 +1,77 @@
+# Epic 7: Drafts and publishing
+
+## Status
+
+📋 Planned.
+
+## Overview
+
+Work in progress lives in Plainwrite; publishing turns it into one commit. Nothing is overwritten that changed elsewhere without the person
+choosing so.
+
+## Related
+
+[`DESIGN.md`](../../DESIGN.md) §7.5, §8, §9, §10
+
+## Tasks
+
+#### 📋 7.1 — Drafts
+
+**Goal:** an entry's unpublished changes, saved as the person types. **Design:** §8. **Depends on:** 6.2, 3.2.
+
+**Technical:** `draft`, one per entry per project (`DESIGN.md` §8); the base blob SHA recorded when it begins; autosave with the
+draft's version, a save on a newer version refused and shown; unsaved text kept in the browser (try/catch, never relied on) until a save succeeds;
+discard.
+
+**Accepts when:** two members editing one draft at once never lose either's text, a draft records its base SHA, and a discarded draft leaves no row
+or file.
+
+#### 📋 7.2 — New, renamed and deleted entries
+
+**Goal:** drafts that make, move and remove files. **Design:** §7.5. **Depends on:** 7.1.
+
+**Technical:** `draft.kind`; a new entry's path from `create.filename` at publish; a move as removal and addition in the same change set; a
+deletion offering the entry's media that no other entry uses.
+
+**Accepts when:** each kind builds the change set expected, and a new entry whose path exists by publish is a conflict.
+
+#### 📋 7.3 — Media
+
+**Goal:** upload, hold, show and pick an entry's images and files. **Design:** §9. **Depends on:** 7.1, 4.1.
+
+**Technical:** `draft_media` on disk in the data folder; size, kind (by bytes) and safe names; the path under `media.folder`; the reference written
+as `relative` or `public`; committed images served through the provider, draft media from the draft, both with `Cache-Control` by SHA; the picker
+over the media folder's tree.
+
+**Accepts when:** an image uploaded to a draft shows in the editor, its reference is what Astro needs to build it (checked against the spike's
+site), a file that is not an image is refused, and a private repository's image shows with no request to GitHub from the browser.
+
+#### 📋 7.4 — Publish
+
+**Goal:** one or more drafts as one commit, or nothing. **Design:** §10.1. **Depends on:** 7.2, 7.3, 4.4, 6.3, 2.5.
+
+**Technical:** `src/publish/`: validate every draft (6.3); build the change set (pure); check base SHAs against the head (7.5); write through 4.4
+with the author of §11.5 and the token chosen by 4.3; on "branch moved", retry once if the new commits touch none of the drafts' files (`DESIGN.md` §10.1); record `publish`; delete published
+drafts and their held media; start 4.5's polling. Several drafts publish in one commit (`DESIGN.md` §10.1).
+
+**Accepts when:** a publish of a post with two images makes one commit holding exactly those three files, a failure injected at each step leaves
+the branch and the drafts as they were, and a contributor cannot publish.
+
+#### 📋 7.5 — Conflicts
+
+**Goal:** a change made elsewhere is shown, and the person chooses. **Design:** §10.2. **Depends on:** 7.4, 13.2.
+
+**Technical:** `src/publish/compare.ts`, pure: fields by base, draft and new value; the body by a three-way merge, clean hunks applied; a deleted
+file kept or discarded; resolving moves the base SHA. The screen uses 13.2's compare view.
+
+**Accepts when:** a hand-made table of cases (one field each side, the same field both sides, body hunks that merge and that clash, a deleted
+file, a new path taken) gives the expected screens and results, and nothing is written until all are resolved.
+
+#### 📋 7.6 — Ready for review
+
+**Goal:** a contributor tells editors a draft is ready. **Design:** §8, §13.2. **Depends on:** 7.1.
+
+**Technical:** `draft.ready`, set by its writer, cleared by any edit; a notice to the project's editors (Plainwrite's bell alone; core's through
+9.1); the Drafts page shows ready first. Kept to a flag (`DESIGN.md` §8); full review is phase 2.
+
+**Accepts when:** marking a draft ready notifies each editor once, and an edit after it clears the mark.

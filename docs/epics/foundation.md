@@ -1,0 +1,107 @@
+# Epic 1: Foundation
+
+## Status
+
+📋 Planned.
+
+## Overview
+
+The repository that can hold Plainwrite as `DESIGN.md` designs it: a Next.js app that runs alone or hosted, on three forms of database. Nothing a
+person would notice. **The app template is the start** (`npm create @sovereignfs app`), and **Shopper is the model** for what the template does not
+yet give (three database forms, the job runner, `@sovereignfs/auth`); each task says what it took from where.
+
+The drafts written in planning (`DESIGN.md`, `ROADMAP.md`, `docs/`) are already in `sovereignfs/plainwrite`. **The template refuses a folder that
+is not empty**, so 1.1 makes the app in a fresh folder and brings it into the repository, beside the drafts.
+
+## Related
+
+[`DESIGN.md`](../../DESIGN.md) §5, §13.4, §18 · `docs/building-an-app.md` in `sovereign` · Shopper's `docs/epics/foundation.md`
+
+## Tasks
+
+#### 📋 1.1 — The repository, from the template
+
+**Goal:** `sovereignfs/plainwrite` holding the app the template makes, beside the planning drafts. **Design:** §5, §13.4. **Depends on:** nothing.
+
+**Technical:** `npm create @sovereignfs app plainwrite --port 3012` in an empty folder; bring what it makes into the repository, keeping
+`DESIGN.md`, `ROADMAP.md` and `docs/`; write Plainwrite's own sections of `AGENTS.md` around the template's shared block: what Plainwrite is, the
+source of truth, and "Rules of an app" from `DESIGN.md` §5.3. Settle with the template's current manifest fields whether draft media on `/data` need declaring (§13.4). The owner made the
+GitHub repository on 2026-11-28; the workbench's manifest gains `plainwrite`.
+
+**Accepts when:** the repository holds both the drafts and the template's app, the template's sync check reports no drift, and the manifest says
+port 3012.
+
+#### 📋 1.2 — Format, lint, test tooling and CI
+
+**Goal:** the checks every later task runs. **Design:** `building-an-app` in `sovereign`. **Depends on:** 1.1.
+
+**Technical:** what the template brings (Prettier, ESLint, TypeScript strict, Vitest, the shared CI workflows), checked; one real test.
+
+**Accepts when:** each check passes, and each is seen to fail on a planted fault.
+
+#### 📋 1.3 — Configuration and start-up
+
+**Goal:** Plainwrite's settings, declared once. **Design:** §15. **Depends on:** 1.2.
+
+**Technical:** `@sovereignfs/config` with prefix `PLAINWRITE`; the shared names of `contracts/env.md`; Plainwrite's own (`PLAINWRITE_WORKER`,
+`PLAINWRITE_ENCRYPTION_KEY[_PREVIOUS]`, the data folder, the limits of §17), names settled here; `.env.example`. The server refuses to start on a
+wrong setting; no secret has a default.
+
+**Accepts when:** a missing or malformed setting stops start-up with a message naming it, and every setting is in `.env.example`.
+
+#### 📋 1.4 — The database layer
+
+**Goal:** sqld, a SQLite file and PostgreSQL, for Plainwrite's store and the auth store. **Design:** §18.1. **Depends on:** 1.3.
+
+**Technical:** Shopper's `src/db/`, renamed to `PLAINWRITE_`: clients, a schema and generated migrations per dialect and store, applied at start-up
+under a lock, a parity test; tests read `PLAINWRITE_TEST_*`.
+
+**Accepts when:** an empty database of each form migrates and answers, and the parity test fails on a column added to one dialect only.
+
+#### 📋 1.5 — Headers, CSP and the access list
+
+**Goal:** the security frame every route sits in. **Design:** §5.2, §5.3. **Depends on:** 1.3.
+
+**Technical:** a per-request nonce CSP (`default-src 'self'`, `connect-src 'self'`, `frame-src 'none'`, no `'unsafe-inline'`; `img-src 'self'
+blob:` since images are served by Plainwrite, §9), HSTS over https, `nosniff`, `Referrer-Policy: no-referrer`, `Origin` checked on changes;
+`src/access/routes.ts` started, with its test that fails when a route is not listed.
+
+**Accepts when:** headers are read on a page, an API answer and an error, and an unlisted route fails the access test.
+
+#### 📋 1.6 — The job runner
+
+**Goal:** jobs in the web process that claim their work. **Design:** §5. **Depends on:** 1.4.
+
+**Technical:** Shopper's `src/jobs/`, renamed; `PLAINWRITE_WORKER=off` for all but one process.
+
+**Accepts when:** a job run from two processes at once does its work once.
+
+#### 📋 1.7 — Browser tests
+
+**Goal:** Playwright in Chromium and WebKit, at desktop and phone widths, against a built Plainwrite. **Design:** §14. **Depends on:** 1.4, 1.9.
+
+**Technical:** Shopper's setup, with the fake GitHub (1.9) started beside the app so that browser tests connect, edit and publish without the
+network.
+
+**Accepts when:** one test signs up and sees the empty home on both browsers and both widths.
+
+#### 📋 1.8 — The image and deployment setups
+
+**Goal:** one image, not root, port 3012, three Compose setups. **Design:** §13.4. **Depends on:** 1.4, 1.6.
+
+**Technical:** the template's `Dockerfile` and `deploy/`; `/data` a volume for the SQLite file and draft media; `/api/health` answers `200` once the
+database is ready.
+
+**Accepts when:** each Compose setup boots from the image and answers health.
+
+#### 📋 1.9 — A fake GitHub for tests
+
+**Goal:** an in-process GitHub that answers the calls the provider makes, so every task tests against it. **Design:** §10.1, §11.1.
+**Depends on:** 1.2.
+
+**Technical:** a small HTTP server holding repositories in memory: refs, trees (with truncation on demand), blobs, commits with author and
+committer, a non-forced ref update that refuses a non-fast-forward, branch protection, statuses, check runs, deployments, rate-limit headers, token
+kinds and their permissions, and expiry headers. Its answers are shaped from GitHub's documentation and the spike's recorded answers (5.1), kept as
+fixtures. A test switch makes it fail any call once.
+
+**Accepts when:** a test makes a commit of three files on the fake, reads them back at the new head, and sees a racing ref update refused.

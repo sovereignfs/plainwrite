@@ -1,0 +1,53 @@
+# Epic 3: Projects and members
+
+## Status
+
+📋 Planned.
+
+## Overview
+
+A project is one site: one repository, one branch, its members and its drafts. Access is membership, held in the statement.
+
+## Related
+
+[`DESIGN.md`](../../DESIGN.md) §5.2, §12
+
+## Tasks
+
+#### 📋 3.1 — Projects
+
+**Goal:** make, rename and list projects. **Design:** §12. **Depends on:** 2.1.
+
+**Technical:** `project`; a project is made with its name only and connected to a repository by 4.2 and 5.4; projects per person (§17).
+
+**Accepts when:** a person makes, renames and lists their projects, and the limit is refused in words.
+
+#### 📋 3.2 — Members and access: the permission in the statement
+
+**Goal:** owner, editor, contributor; nothing of a project reachable without membership. **Design:** §5.2, §12. **Depends on:** 3.1.
+
+**Technical:** `member`; `src/access/routes.ts` listing every route and operation with its role; every query joins membership; a refusal reads as
+not found; the role table of §12, with "publish" an operation of its own that only owners and editors hold.
+
+**Accepts when:** every listed route, called as a non-member, answers not found, and as a contributor where an editor is needed, is refused; a test
+fails when a route is not listed.
+
+#### 📋 3.3 — Invitations
+
+**Goal:** invite by email, or from core's directory when hosted, with a role. **Design:** §12, §13.2. **Depends on:** 3.2.
+
+**Technical:** Shopper's invitations with `project_id` and `role`: a random token stored hashed, compared in constant time, claimed once; the link
+survives sign-up and core's round trip; Plainwrite's mail alone, core's directory and mail when hosted (after 2.2).
+
+**Accepts when:** an invitation is claimed once, by whoever holds it, with the role it named, and its page reveals only the inviter's name.
+
+#### 📋 3.4 — Hand-over, removal and deleting a project
+
+**Goal:** a project changes hands or leaves nothing behind. **Design:** §12. **Depends on:** 3.2, 4.2.
+
+**Technical:** ownership handed to a member in one transaction, the shared token dropped and the new owner asked for theirs (4.3); a removed
+member's token deleted; deleting a project in a claimed background job (drafts, media files, tokens, members, publishes, cache) after its name is
+typed. The repository is never called.
+
+**Accepts when:** after deletion no row and no media file names the project, the job interrupted and rerun finishes cleanly, and the fake GitHub saw
+no call.
