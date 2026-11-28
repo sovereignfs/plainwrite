@@ -1,6 +1,6 @@
 # Running Plainwrite with Docker
 
-Copy `.env.example` to `.env` here, set the address and the secret, and start one of the three setups:
+Copy `.env.example` to `.env` here, set the address and the two secrets, and start one of the three setups:
 
 | Setup                   | Command                                                                 |
 | ----------------------- | ----------------------------------------------------------------------- |

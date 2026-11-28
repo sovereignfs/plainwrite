@@ -1,3 +1,5 @@
+import { resolveKeys } from '../crypto/config';
+import type { KeyRing } from '../crypto/keys';
 import { type DatabaseSettings, resolveDatabase } from '../db/config';
 import { type Limits, resolveLimits } from '../limits/config';
 import { type MailSettings, resolveMail } from '../mail/config';
@@ -22,6 +24,8 @@ export interface Config {
   readonly limits: Limits;
   /** Where GitHub's API is. */
   readonly github: GitHubSettings;
+  /** The keys GitHub tokens are sealed under. */
+  readonly keys: KeyRing;
 }
 
 export type LoadResult =
@@ -63,10 +67,11 @@ export function loadConfig(env: Env, readFile?: ReadFile): LoadResult {
   const mail = resolveMail(read, problems);
   const limits = resolveLimits(read, problems);
   const github = resolveGitHub(read, problems);
+  const keys = resolveKeys(read, problems);
 
-  if (problems.length > 0 || !url || !signIn || !database) return { ok: false, problems };
+  if (problems.length > 0 || !url || !signIn || !database || !keys) return { ok: false, problems };
   return {
     ok: true,
-    config: { url, worker: worker !== 'off', signIn, database, mail, limits, github },
+    config: { url, worker: worker !== 'off', signIn, database, mail, limits, github, keys },
   };
 }

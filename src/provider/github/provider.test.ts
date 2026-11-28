@@ -5,7 +5,7 @@ import type { FakeRepository } from '../../testing/github/repository';
 import { FakeGitHub } from '../../testing/github/server';
 import { ProviderError } from '../errors';
 import type { Provider } from '../types';
-import { type ClientMemory, LOW_REMAINING, newMemory } from './client';
+import { type ClientMemory, LOW_REMAINING, newMemory, parseExpiry } from './client';
 import { githubProvider, type GitHubOptions } from './index';
 
 /** The provider against the fake GitHub: what it reads, what it asks, and what it says when it cannot. */
@@ -73,8 +73,16 @@ async function failure(work: Promise<unknown>): Promise<ProviderError> {
 }
 
 describe('reading a repository', () => {
-  it('says who a token is and what a repository is', async () => {
-    await expect(provider().account()).resolves.toEqual({ login: 'asha', id: 101 });
+  it('says who a token is, of what kind, and what a repository is', async () => {
+    await expect(provider().token()).resolves.toEqual({
+      login: 'asha',
+      id: 101,
+      kind: 'classic',
+      expiresAt: undefined,
+    });
+    await expect(provider({ token: FINE }).token()).resolves.toMatchObject({
+      kind: 'fine_grained',
+    });
     await expect(provider().repository()).resolves.toEqual({
       id: repo.id,
       owner: 'asha',
@@ -82,6 +90,15 @@ describe('reading a repository', () => {
       private: true,
       defaultBranch: 'main',
     });
+  });
+
+  it('writes a file’s bytes on no branch, where the token may write', async () => {
+    const head = repo.head();
+    const sha = await provider().createBlob(Buffer.from([0, 1, 255]));
+    expect(Buffer.from(await provider().blob(sha))).toEqual(Buffer.from([0, 1, 255]));
+    expect(repo.head()).toBe(head);
+    const refused = failure(provider({ token: FINE }).createBlob(Buffer.from('x')));
+    await expect(refused).resolves.toMatchObject({ kind: 'no-access' });
   });
 
   it('reads a branch’s head and the commit there', async () => {
@@ -184,6 +201,32 @@ describe('reading a repository', () => {
     await expect(fine.checkRuns(head)).resolves.toBeNull();
     await expect(fine.deployments(head)).resolves.toBeNull();
     await expect(fine.head('main')).resolves.toBe(head);
+  });
+});
+
+describe('when a token ends', () => {
+  it.each([
+    ['2027-01-31 09:00:00 UTC', Date.UTC(2027, 0, 31, 9)],
+    ['2027-01-31 14:30:00 +0530', Date.UTC(2027, 0, 31, 9)],
+    ['2027-01-31 04:00:00 -05:00', Date.UTC(2027, 0, 31, 9)],
+    ['soon', undefined],
+    ['2027-13-45 99:00:00 UTC', undefined],
+  ])('reads %s', (header, at) => {
+    expect(parseExpiry(header)).toBe(at);
+  });
+
+  it('is told from what GitHub says beside its answer', async () => {
+    const ends = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
+    ends.setUTCMilliseconds(0);
+    github.addToken('ghp_ending', {
+      user: { login: 'asha', id: 101 },
+      kind: 'classic',
+      scopes: ['repo'],
+      expiresAt: ends,
+    });
+    await expect(provider({ token: 'ghp_ending' }).token()).resolves.toMatchObject({
+      expiresAt: ends.getTime(),
+    });
   });
 });
 

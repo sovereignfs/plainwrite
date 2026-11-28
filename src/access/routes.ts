@@ -70,6 +70,12 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'page',
+    address: '/projects/[projectId]/token',
+    who: 'editor',
+    note: 'The person’s own GitHub token for the project; a contributor, who never publishes, gets not found.',
+  },
+  {
+    kind: 'page',
     address: '/security',
     who: 'signed-in',
     note: 'The person’s own password, link to core and sessions.',
@@ -187,6 +193,24 @@ export const ACCESS: readonly Access[] = [
     address: 'app/projects/actions.ts#revokeInvitationAction',
     who: 'owner',
     note: 'Takes back a waiting invitation of the project.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/token-actions.ts#connectRepositoryAction',
+    who: 'owner',
+    note: 'Connects the repository with the owner’s token; another repository drops every member’s.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/token-actions.ts#removeTokenAction',
+    who: 'editor',
+    note: 'Forgets the person’s own token for the project.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/token-actions.ts#saveTokenAction',
+    who: 'editor',
+    note: 'Checks and keeps the person’s own token for the connected repository.',
   },
   {
     kind: 'action',

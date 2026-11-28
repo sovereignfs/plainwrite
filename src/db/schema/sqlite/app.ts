@@ -54,6 +54,11 @@ export const project = sqliteTable(
     id: id('id'),
     name: text('name').notNull(),
     ownerId: ref('owner_id').notNull(),
+    // The repository, once the owner has connected it (§11.2): all four or none.
+    provider: text('provider'),
+    repoOwner: text('repo_owner'),
+    repoName: text('repo_name'),
+    branch: text('branch'),
     createdAt: epochMs('created_at').notNull(),
     updatedAt: epochMs('updated_at').notNull(),
   },
@@ -123,4 +128,52 @@ export const repoCache = sqliteTable(
     primaryKey({ name: 'repo_cache_pk', columns: [table.projectId, table.kind, table.sha] }),
     index('repo_cache_read_at_idx').on(table.readAt),
   ],
+);
+
+/**
+ * A member's GitHub token for a project (DESIGN.md §11.2), sealed under the server's key to this row's id (`src/tokens/secret.ts`), with
+ * only what may be shown of it in the clear. One a member a project. `warned_*` and `refused_told_at` are claimed once each, as the
+ * notices about it are raised.
+ */
+export const githubToken = sqliteTable(
+  'github_token',
+  {
+    id: id('id'),
+    projectId: ref('project_id').notNull(),
+    personId: ref('person_id').notNull(),
+    secret: text('secret').notNull(),
+    kind: text('kind').notNull(),
+    login: text('login').notNull(),
+    githubId: counter('github_id').notNull(),
+    last4: text('last4').notNull(),
+    expiresAt: epochMs('expires_at'),
+    state: text('state').notNull(),
+    checkedAt: epochMs('checked_at').notNull(),
+    lastUsedAt: epochMs('last_used_at'),
+    warnedWeekAt: epochMs('warned_week_at'),
+    warnedDayAt: epochMs('warned_day_at'),
+    refusedToldAt: epochMs('refused_told_at'),
+    createdAt: epochMs('created_at').notNull(),
+  },
+  (table) => [
+    uniqueIndex('github_token_member_idx').on(table.projectId, table.personId),
+    index('github_token_expires_idx').on(table.expiresAt),
+  ],
+);
+
+/**
+ * Something a person is told (§13.2), by its kind: the bell shows them, and mail carries them, when those are built. Never a token, and no
+ * words of the repository's.
+ */
+export const notice = sqliteTable(
+  'notice',
+  {
+    id: id('id'),
+    personId: ref('person_id').notNull(),
+    projectId: ref('project_id'),
+    kind: text('kind').notNull(),
+    createdAt: epochMs('created_at').notNull(),
+    readAt: epochMs('read_at'),
+  },
+  (table) => [index('notice_person_idx').on(table.personId, table.createdAt)],
 );

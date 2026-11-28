@@ -47,6 +47,20 @@ export interface ClientOptions {
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/**
+ * The expiry GitHub reports, such as `2027-01-31 09:00:00 UTC` or with an offset, `+0530`. Its form is not documented (research 0001
+ * §3.2), so one that does not read is no expiry known rather than a failure.
+ */
+export function parseExpiry(value: string): number | undefined {
+  const parts = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) (?:UTC|([+-]\d{2}):?(\d{2}))$/.exec(
+    value.trim(),
+  );
+  if (!parts) return undefined;
+  const [, date, time, hours, minutes] = parts;
+  const at = Date.parse(`${date}T${time}${hours ? `${hours}:${minutes}` : 'Z'}`);
+  return Number.isNaN(at) ? undefined : at;
+}
+
 export class GitHubClient {
   readonly #token: string;
   readonly #fingerprint: string;
@@ -68,6 +82,32 @@ export class GitHubClient {
     this.send = options.fetch ?? fetch;
   }
 
+  /** The answer to a `POST` of a body as JSON, to a path as `get` takes one. */
+  async post(path: string, body: unknown): Promise<unknown> {
+    const response = await this.request(path, { 'content-type': 'application/json' }, body);
+    return this.parse(await this.read(response), response.status);
+  }
+
+  /**
+   * The account the token belongs to, with what GitHub says of the token beside the answer: its kind, and when it ends. Never asked with
+   * an ETag, so that the headers are this moment's.
+   */
+  async identify(): Promise<{
+    account: unknown;
+    kind: 'fine_grained' | 'classic';
+    expiresAt: number | undefined;
+  }> {
+    const response = await this.request('/user', {});
+    const account = this.parse(await this.read(response), response.status);
+    // A fine-grained token says so in its first characters; of the others, those GitHub lists scopes for are the classic kind.
+    const kind =
+      !this.#token.startsWith('github_pat_') && response.headers.has('x-oauth-scopes')
+        ? 'classic'
+        : 'fine_grained';
+    const expiry = response.headers.get('github-authentication-token-expiration');
+    return { account, kind, expiresAt: expiry === null ? undefined : parseExpiry(expiry) };
+  }
+
   /**
    * The answer to a `GET` of a path under the API's address, which the caller has made of checked parts. For what **can change** (a
    * branch, a repository, what builds say), the answer is remembered and asked for again with its ETag: unchanged, it costs nothing of the
@@ -85,7 +125,11 @@ export class GitHubClient {
     return body;
   }
 
-  private async request(path: string, headers: Record<string, string>): Promise<Response> {
+  private async request(
+    path: string,
+    headers: Record<string, string>,
+    body?: unknown,
+  ): Promise<Response> {
     const limit = this.memory.limits.get(this.#fingerprint);
     if (limit && limit.resetAt > this.now()) {
       // Known to be spent: GitHub is not asked, and counts nothing against the token.
@@ -97,6 +141,7 @@ export class GitHubClient {
     let response: Response;
     try {
       response = await this.send(`${this.apiUrl}${path}`, {
+        ...(body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
         headers: {
           accept: 'application/vnd.github+json',
           authorization: `Bearer ${this.#token}`,

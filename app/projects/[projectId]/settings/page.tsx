@@ -6,8 +6,11 @@ import { getDatabase } from '@/src/db/boot';
 import { waitingInvitations } from '@/src/projects/invitations';
 import { listMembers } from '@/src/projects/members';
 import { getProject } from '@/src/projects/projects';
+import { ownToken } from '@/src/tokens/store';
 import { ButtonLink, Item, PageHeader } from '../../../ui';
 import { InviteForm } from './invite';
+import { ConnectForm, RemoveToken } from '../token/forms';
+import { TokenHelp, TokenSummaryView } from '../token/summary';
 import { RenameForm } from './rename';
 import { RevokeForm } from './revoke';
 import { RoleForm } from './role';
@@ -29,6 +32,7 @@ export default async function ProjectSettingsPage({
   if (!project || !may(project.role, 'manage')) notFound();
   const members = await listMembers(database, person.id, project.id);
   const waiting = await waitingInvitations(database, person.id, project.id);
+  const token = await ownToken(database, person.id, project.id);
   return (
     <main className="page">
       <PageHeader
@@ -41,6 +45,18 @@ export default async function ProjectSettingsPage({
       />
       <h2>Name</h2>
       <RenameForm projectId={project.id} name={project.name} />
+      <h2>Repository</h2>
+      {project.repository ? (
+        <p className="identity">
+          {project.repository.owner}/{project.repository.name}, branch {project.repository.branch}
+        </p>
+      ) : (
+        <p>Connect the site’s repository on GitHub with a token of yours.</p>
+      )}
+      {token ? <TokenSummaryView token={token} now={Date.now()} /> : null}
+      <TokenHelp />
+      <ConnectForm projectId={project.id} repository={project.repository} />
+      {token ? <RemoveToken projectId={project.id} /> : null}
       <h2>Members</h2>
       <ul className="members">
         {members.map((member) => (

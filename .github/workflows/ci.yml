@@ -148,6 +148,7 @@ jobs:
         env:
           PLAINWRITE_URL: http://localhost:3999
           PLAINWRITE_AUTH_SECRET: ci-only-secret-ci-only-secret-ci-only-secret
+          PLAINWRITE_ENCRYPTION_KEY: Y2ktb25seS1rZXktY2ktb25seS1rZXktY2ktb25seS0=
 
       # The tests read PLAINWRITE_TEST_* only, because they drop schemas and namespaces (src/db/test-support.ts).
       - run: pnpm run test

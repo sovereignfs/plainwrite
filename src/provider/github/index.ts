@@ -141,9 +141,19 @@ export function githubProvider({ repository, ...options }: GitHubOptions): Provi
   }
 
   return {
-    async account() {
-      const { login, id } = (await client.get('/user')) as { login: string; id: number };
-      return { login, id };
+    async token() {
+      const { account, kind, expiresAt } = await client.identify();
+      const { login, id } = account as { login: string; id: number };
+      return { login, id, kind, expiresAt };
+    },
+
+    async createBlob(bytes) {
+      const { sha } = (await client.post(`/repos/${owner}/${name}/git/blobs`, {
+        content: Buffer.from(bytes).toString('base64'),
+        encoding: 'base64',
+      })) as { sha: string };
+      checked(isSha(sha));
+      return sha;
     },
 
     async repository() {

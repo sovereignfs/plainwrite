@@ -126,6 +126,8 @@ describe('schema parity', () => {
       'member',
       'invitation',
       'repo_cache',
+      'github_token',
+      'notice',
     ]) {
       expect(Object.keys(sqliteShape()), table).toContain(table);
       expect(Object.keys(pgShape()), table).toContain(table);

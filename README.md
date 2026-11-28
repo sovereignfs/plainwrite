@@ -3,8 +3,8 @@
 Write for your static site in forms and a friendly editor, and publish straight to its GitHub repository. Plainwrite is a git-backed
 headless CMS, for Astro first and Jekyll later, and an app of the [Sovereign](https://github.com/sovereignfs/sovereign) suite.
 
-**It is being built, and does none of that yet.** What runs today is sign-in, and projects that so far have a name and members and no
-repository, on the suite's app template.
+**It is being built, and does none of that yet.** What runs today is sign-in, and projects with members whose owner connects a GitHub
+repository with a token, from which nothing is yet read, on the suite's app template.
 [DESIGN.md](DESIGN.md) says what Plainwrite will do, and [ROADMAP.md](ROADMAP.md) in what order.
 
 ## What is here
@@ -16,8 +16,9 @@ repository, on the suite's app template.
 | `app/`                                           | The pages and routes                                                                                                                         |
 | `src/auth/`                                      | The sign-in ([`@sovereignfs/auth`](https://www.npmjs.com/package/@sovereignfs/auth)): its ways in, who may sign up, the session, its store   |
 | `src/provider/`                                  | GitHub behind one interface: reads, kept by commit (writing comes next)                                                                      |
+| `src/tokens/`, `src/crypto/`                     | GitHub tokens: checked when saved, sealed under the server's key, never shown back; their owners told before they end                        |
 | `src/projects/`, `src/access/`                   | Projects, and who may use what: the list of every page, route and action, and the condition that holds a statement to a project's members    |
-| `src/people/`, `src/mail/`, `src/crypto/`        | The person each account makes; the mail that confirms an address and resets a password; and sealing what is stored (core's refresh tokens)   |
+| `src/people/`, `src/mail/`                       | The person each account makes, and the mail that confirms an address, resets a password and invites                                          |
 | `src/sovereign/`, `app/api/sovereign/`           | Core's back-channel logout, its notice that a person deleted their account, and its request for a person's export                            |
 | `instrumentation-node.ts`, `src/db/`             | The settings checked and the two stores made, opened and migrated when the server starts                                                     |
 | `migrations/`, `scripts/db-generate.mjs`         | The app store's migrations, generated from `src/db/schema/` (`pnpm db:generate <name>`), never written by hand                               |
@@ -79,7 +80,7 @@ app its address, port, database and secrets, and registers it with core. Publish
 [`deploy/`](deploy/README.md) runs Plainwrite on its own, with sqld, a database file or PostgreSQL:
 
 ```bash
-cd deploy && cp .env.example .env     # set at least PLAINWRITE_URL and PLAINWRITE_AUTH_SECRET
+cd deploy && cp .env.example .env     # set at least PLAINWRITE_URL, PLAINWRITE_AUTH_SECRET and PLAINWRITE_ENCRYPTION_KEY
 docker compose up -d --build          # http://localhost:3012
 ```
 

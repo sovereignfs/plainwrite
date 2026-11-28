@@ -1,0 +1,48 @@
+import { notFound } from 'next/navigation';
+import { may } from '@/src/access/membership';
+import { requirePerson } from '@/src/auth/session';
+import { getDatabase } from '@/src/db/boot';
+import { getProject } from '@/src/projects/projects';
+import { ownToken } from '@/src/tokens/store';
+import { ButtonLink, PageHeader } from '../../../ui';
+import { RemoveToken, SaveTokenForm } from './forms';
+import { TokenHelp, TokenSummaryView } from './summary';
+
+export const dynamic = 'force-dynamic';
+
+/** A member's own GitHub token for a project, for whoever may publish. The owner's connects the repository, in the settings. */
+export default async function TokenPage({ params }: { params: Promise<{ projectId: string }> }) {
+  const { projectId } = await params;
+  const { person } = await requirePerson(`/projects/${encodeURIComponent(projectId)}/token`);
+  const database = await getDatabase();
+  const project = await getProject(database, person.id, projectId);
+  if (!project || !may(project.role, 'publish')) notFound();
+  const token = await ownToken(database, person.id, project.id);
+  return (
+    <main className="page">
+      <PageHeader
+        title="Your GitHub token"
+        action={
+          <ButtonLink href={`/projects/${project.id}`} variant="secondary">
+            Back
+          </ButtonLink>
+        }
+      />
+      {project.repository ? (
+        <>
+          <p>
+            For {project.repository.owner}/{project.repository.name}, which {project.name} is
+            connected to. What you publish with it is committed by your GitHub account.
+          </p>
+          {token ? <TokenSummaryView token={token} now={Date.now()} /> : null}
+          <h2>{token ? 'Replace it' : 'Add one'}</h2>
+          <TokenHelp />
+          <SaveTokenForm projectId={project.id} />
+          {token ? <RemoveToken projectId={project.id} /> : null}
+        </>
+      ) : (
+        <p>The project has no repository yet. Its owner connects one first.</p>
+      )}
+    </main>
+  );
+}

@@ -5,9 +5,12 @@ import { type Config, loadConfig } from './index';
 const SECRET = 'x'.repeat(48);
 
 /** The smallest settings that start Plainwrite alone, with a database file. */
+const KEY = Buffer.alloc(32, 7).toString('base64url');
+
 const alone = {
   PLAINWRITE_URL: 'https://plainwrite.example.com',
   PLAINWRITE_AUTH_SECRET: SECRET,
+  PLAINWRITE_ENCRYPTION_KEY: KEY,
   PLAINWRITE_DB_DIALECT: 'sqlite',
   PLAINWRITE_SQLITE_URL: 'file:/data/plainwrite.db',
 };
@@ -58,6 +61,9 @@ describe('loading the settings', () => {
   it('names a missing setting', () => {
     expect(problems(without(alone, 'PLAINWRITE_URL'))).toContain('PLAINWRITE_URL');
     expect(problems(without(alone, 'PLAINWRITE_AUTH_SECRET'))).toContain('PLAINWRITE_AUTH_SECRET');
+    expect(problems(without(alone, 'PLAINWRITE_ENCRYPTION_KEY'))).toContain(
+      'PLAINWRITE_ENCRYPTION_KEY',
+    );
     expect(problems(without(alone, 'PLAINWRITE_SQLITE_URL'))).toContain('PLAINWRITE_SQLITE_URL');
   });
 

@@ -1,6 +1,6 @@
 # Plainwrite with an sqld database: the default setup (DESIGN.md §18.1).
 #
-#   cp .env.example .env     # then edit it: at least PLAINWRITE_URL and PLAINWRITE_AUTH_SECRET
+#   cp .env.example .env     # then edit it: at least PLAINWRITE_URL, PLAINWRITE_AUTH_SECRET and PLAINWRITE_ENCRYPTION_KEY
 #   docker compose up -d --build
 #
 # Other setups: `-f compose.file.yaml` is one container with a database file (the smallest), and

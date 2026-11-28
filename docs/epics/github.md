@@ -36,7 +36,7 @@ GitHub Enterprise Server and the tests' fake, which now has links, submodules, a
 **Left out:** writing (4.4); caching parsed configs (5.2, 5.3); nothing here has met real GitHub, whose answers the fake follows from its
 documentation and the spike.
 
-#### 📋 4.2 — Tokens: storing, checking, expiry
+#### ✅ 4.2 — Tokens: storing, checking, expiry
 
 **Goal:** a member's token for a project, checked, encrypted, never shown back. **Design:** §11.2. **Depends on:** 4.1, 3.2.
 
@@ -46,6 +46,16 @@ marking a token GitHub refuses. The owner's first token connects the project to 
 
 **Accepts when:** a token without write access is refused with the reason, a stored token is found in no row in plain text, base64 or hex, it never
 reaches a browser response or a log (a test greps both), and the expiry notices fire once each.
+
+**Done as:** `github_token` and `notice`, and the repository's columns on `project` (migration `0005_add_tokens`). `src/crypto/keys.ts` and
+`envelope.ts`, from Shopper's under Plainwrite's own names; `PLAINWRITE_ENCRYPTION_KEY` is required at start-up and the manifest has the
+instance generate it. `src/tokens/`: the check on saving (`check.ts`), in the order role, rate limit, GitHub, seal, store (`service.ts`); the
+one place a stored token is opened (`secret.ts`, held by a test); and `watch.ts`, a job that raises a notice a week and a day before a token
+ends and for one marked refused, each claimed once, and moves tokens to a new key. The owner connects, replaces and removes theirs in a
+project's settings, an editor on the project's token page. Naming another repository drops every member's token. A browser test sends two
+tokens and a wrong one, and searches every answer and the server's log for them. **Left out:** marking a token refused and refreshing its
+end where it is used (4.3, which first uses one); delivering notices in the bell and by mail (8.1, 9.1); changing nothing but the branch
+without a token.
 
 #### 📋 4.3 — Sharing, and choosing a token
 

@@ -422,15 +422,19 @@ found, branch protected, rate limited, GitHub unavailable. It is the only code t
 
 - **A GitHub token is a personal access token.** Fine-grained tokens are recommended and the screens say how to make one: the one repository, with
   **Contents: read and write** and **Metadata: read**, plus **Commit statuses: read** and **Deployments: read** for build status. Classic tokens with `repo` are accepted, with a note that they reach every repository of the account.
-- **Checked when saved:** the token's account, that it reaches the repository, and that it may write to it. No way to check write access without writing is documented (research 0001 §3.2), so the check makes an unreferenced blob, which
-  changes no branch, and the screen says so.
+- **Checked when saved:** the token's account, that it reaches the repository and its branch, and that it may write to it. No way to check write access without writing is documented (research 0001 §3.2), so the check makes an unreferenced blob, which
+  changes no branch, and the screen says so. A token that cannot read build reports is accepted with a warning. The person's role and a limit of
+  tries come before any call to GitHub.
 - **Stored encrypted** with the server's key ring (`src/crypto/`, `PLAINWRITE_ENCRYPTION_KEY`, rotated with `PLAINWRITE_ENCRYPTION_KEY_PREVIOUS`; a key an instance can generate, where the
-  contract's key ring cannot be: epic 13), never shown back: the
-  screen shows its account, its kind, its last four characters, when it was last used, and when it expires if GitHub says.
-- **Expiry:** a job reads the expiry GitHub reports in the `github-authentication-token-expiration` header (its exact form unconfirmed) and
-  tells the token's owner 7 days and 1 day before. A token GitHub refuses is marked as not
-  working, and its owner is told.
+  contract's key ring cannot be: epic 13), each token bound to its row, never shown back: the
+  screen shows its account, its kind, its last four characters, when it was last used, and when it expires if GitHub says. While a previous key is
+  set, a job seals every token anew under the current one.
+- **Expiry:** the end GitHub reports in the `github-authentication-token-expiration` header (its exact form unconfirmed) is kept when the token is
+  saved and whenever it is used, and a job tells the token's owner 7 days and 1 day before, each once. A token GitHub refuses when used is marked
+  as not working, and its owner is told.
 - **A token is a person's, for a project.** A member's token is stored for that project and used only for it.
+- **Connecting a project** is its owner saving a token with a repository and a branch. **Naming another repository later drops every member's
+  token** and what was read of the old one: nobody gave a token for the new one.
 
 ### 11.3 Sharing the owner's token
 
@@ -561,15 +565,15 @@ Back-channel logout and account deleted, as Shopper's §15.2: `@sovereignfs/auth
     "scopes": ["openid", "profile", "email", "offline_access", "directory"]
   },
   "database": true,
-  "generate": ["PLAINWRITE_AUTH_SECRET"],
+  "generate": ["PLAINWRITE_AUTH_SECRET", { "name": "PLAINWRITE_ENCRYPTION_KEY", "bytes": 32 }],
   "core": ">=0.126.0 <1.0.0"
 }
 ```
 
 This is the template's manifest with Plainwrite's name, description and the `directory` scope, and with `database` asking for session
 connections, since the sign-in's tables are reached through a schema's `search_path` (§18.1). Plainwrite keeps no files of its own (§9) and sends
-no push notifications, so it declares no `data` path and no `storage`. The key that encrypts tokens (§11.2) joins
-`generate` as `PLAINWRITE_ENCRYPTION_KEY` (32 bytes) when tokens are stored (task 4.2). The `core` range is the template's; task 2.2 checks it against core's changelog.
+no push notifications, so it declares no `data` path and no `storage`. The instance generates both secrets, the second the 32-byte key that
+tokens are sealed under (§11.2). The `core` range is the template's; task 2.2 checks it against core's changelog.
 
 ## 14. Interface
 
@@ -634,17 +638,18 @@ foreign key of Plainwrite's own; every deletion names what it deletes, in a tran
 
 The app's tables, in its own store; better-auth's are in the sign-in's (§18.1). Ids are UUIDs made by the server; times `epochMs`.
 
-| Table                                                | Columns                                                                                                                                                                                                                      |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `person`                                             | `id`, `account_id`, `name`, `email`, `core_sub`, `commit_name`, `commit_email`, `deleted_at`, `created_at`, `updated_at`                                                                                                     |
-| `project`                                            | `id`, `name`, `provider` (`github`), `repo_owner`, `repo_name`, `branch`, `token_shared`, `owner_id`, `created_at`, `updated_at`                                                                                             |
-| `member`                                             | `project_id`, `person_id` (the key), `role`, `added_by`, `added_at`                                                                                                                                                          |
-| `invitation`                                         | `id`, `project_id`, `email`, `role`, `token_hash`, `created_by`, `created_at`, `expires_at`, `accepted_by`, `accepted_at`, `revoked_at`                                                                                      |
-| `github_token`                                       | `id`, `project_id`, `person_id`, `secret` (encrypted), `kind` (`fine_grained`, `classic`), `login`, `github_id`, `last4`, `expires_at`, `state`, `checked_at`, `last_used_at`, `created_at`                                  |
-| `draft`                                              | `id`, `project_id`, `collection`, `path`, `new_path`, `kind` (`create`, `edit`, `move`, `delete`), `base_sha`, `fields` (JSON), `body`, `format`, `ready`, `version`, `created_by`, `updated_by`, `created_at`, `updated_at` |
-| `publish`                                            | `id`, `project_id`, `commit_sha`, `published_by`, `token_id`, `paths` (JSON), `message`, `state`, `error`, `created_at`                                                                                                      |
-| `repo_cache`                                         | `project_id`, `kind` (`tree`, `blob`, `config`, `astro`), `sha` (the key), `value`, `read_at` — pruned by a job                                                                                                              |
-| `notice`, `mail_outbox`, `credential`, `rate_bucket` | As Shopper's                                                                                                                                                                                                                 |
+| Table                                      | Columns                                                                                                                                                                                                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `person`                                   | `id`, `account_id`, `name`, `email`, `core_sub`, `commit_name`, `commit_email`, `deleted_at`, `created_at`, `updated_at`                                                                                                                          |
+| `project`                                  | `id`, `name`, `provider` (`github`), `repo_owner`, `repo_name`, `branch`, `token_shared`, `owner_id`, `created_at`, `updated_at`                                                                                                                  |
+| `member`                                   | `project_id`, `person_id` (the key), `role`, `added_by`, `added_at`                                                                                                                                                                               |
+| `invitation`                               | `id`, `project_id`, `email`, `role`, `token_hash`, `created_by`, `created_at`, `expires_at`, `accepted_by`, `accepted_at`, `revoked_at`                                                                                                           |
+| `github_token`                             | `id`, `project_id`, `person_id`, `secret` (encrypted), `kind` (`fine_grained`, `classic`), `login`, `github_id`, `last4`, `expires_at`, `state`, `checked_at`, `last_used_at`, `warned_week_at`, `warned_day_at`, `refused_told_at`, `created_at` |
+| `draft`                                    | `id`, `project_id`, `collection`, `path`, `new_path`, `kind` (`create`, `edit`, `move`, `delete`), `base_sha`, `fields` (JSON), `body`, `format`, `ready`, `version`, `created_by`, `updated_by`, `created_at`, `updated_at`                      |
+| `publish`                                  | `id`, `project_id`, `commit_sha`, `published_by`, `token_id`, `paths` (JSON), `message`, `state`, `error`, `created_at`                                                                                                                           |
+| `repo_cache`                               | `project_id`, `kind` (`tree`, `blob`, `config`, `astro`), `sha` (the key), `value`, `read_at` — pruned by a job                                                                                                                                   |
+| `notice`                                   | `id`, `person_id`, `project_id`, `kind`, `created_at`, `read_at`                                                                                                                                                                                  |
+| `mail_outbox`, `credential`, `rate_bucket` | As Shopper's                                                                                                                                                                                                                                      |
 
 `repo_cache` is a cache only: deleting it loses nothing.
 

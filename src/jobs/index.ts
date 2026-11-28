@@ -1,6 +1,8 @@
 import type { Config } from '../config';
+import { getConfig } from '../config/current';
 import { getDatabase } from '../db/boot';
 import { pruneRepoCache } from '../provider/cache';
+import { watchTokens } from '../tokens/watch';
 import { JobRunner, realDeps, type JobDefinition, type RunnerDeps } from './runner';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -12,6 +14,12 @@ export const jobs: readonly JobDefinition[] = [
     everyMs: DAY_MS,
     runAtStart: true,
     run: async ({ now }) => pruneRepoCache(await getDatabase(), now.getTime()),
+  },
+  {
+    name: 'watch-tokens',
+    everyMs: DAY_MS / 24,
+    runAtStart: true,
+    run: async ({ now }) => watchTokens(await getDatabase(), getConfig().keys, now.getTime()),
   },
 ];
 

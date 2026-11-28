@@ -5,9 +5,9 @@ disagrees with this file, this file is stale and should be corrected. The detail
 in [`docs/epics/`](docs/epics/README.md). Phase 1 is run leg by leg by [workstream 0001](docs/workstreams/0001-mvp.md); its legs are this file's
 milestones.
 
-State as of 2026-11-28: **milestones A, B and C are done:** a person signs up alone, makes a project and invites others as editors and contributors.
-No project has a repository yet; GitHub and the site's model (leg 4) are next. Every question raised so far is settled (`DESIGN.md` §22). The first
-row not done, with its dependencies met, is what the order recommends.
+State as of 2026-11-28: **milestones A, B and C are done,** and GitHub and the site's model (leg 4) are under way: a project's owner connects a
+repository with a token, and nothing is read from it or written to it for a person yet. Every question raised so far is settled (`DESIGN.md` §22).
+The first row not done, with its dependencies met, is what the order recommends.
 
 _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a decision · ➖ Superseded_
 
@@ -76,7 +76,7 @@ lands on the fake and on a sandbox repository.
 | #   | ID                            | Task                                      | Priority | Depends on | Status |
 | --- | ----------------------------- | ----------------------------------------- | -------- | ---------- | ------ |
 | 16  | [4.1](docs/epics/github.md)   | The provider and its reads                | P0       | 1.9, 5.1   | ✅     |
-| 17  | [4.2](docs/epics/github.md)   | Tokens: storing, checking, expiry         | P0       | 4.1, 3.2   | 📋     |
+| 17  | [4.2](docs/epics/github.md)   | Tokens: storing, checking, expiry         | P0       | 4.1, 3.2   | ✅     |
 | 18  | [4.3](docs/epics/github.md)   | Sharing, and choosing a token             | P0       | 4.2        | 📋     |
 | 19  | [4.4](docs/epics/github.md)   | One commit of many files                  | P0       | 4.1, 4.3   | 📋     |
 | 20  | [3.4](docs/epics/projects.md) | Hand-over, removal and deleting a project | P1       | 3.2, 4.2   | 📋     |

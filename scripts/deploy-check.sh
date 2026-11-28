@@ -36,11 +36,13 @@ if [ -e .env ]; then
 fi
 
 secret="$(openssl rand -base64 48)"
+key="$(openssl rand -base64 32)"
 password="$(openssl rand -hex 16)"
 
 cat >.env <<ENV
 PLAINWRITE_URL=http://localhost:$port
 PLAINWRITE_AUTH_SECRET=$secret
+PLAINWRITE_ENCRYPTION_KEY=$key
 PLAINWRITE_AUTH_SIGNUP=invite
 POSTGRES_PASSWORD=$password
 ENV
@@ -83,6 +85,7 @@ stop_and_check() {
 
 # $1 the setup's name, $2 the compose files, $3 the database it must be on.
 check_compose() {
+  local logs
   echo "== $1"
   project="plainwrite-check-$1"
   files="$2"
@@ -94,7 +97,9 @@ check_compose() {
   docker compose -p "$project" $files down >/dev/null 2>&1 || fail "$1: could not stop"
   up "$1 (again)"
   [ "$(database)" = "$3" ] || fail "$1: after a restart the database is '$(database)', not '$3'"
-  docker compose -p "$project" $files logs web 2>&1 | grep -q 'migrations applied' || fail "$1: the migrations were not reported as applied"
+  # Read whole before it is searched: a search that stops at its first match leaves the writer a closed pipe, which `pipefail` counts.
+  logs="$(docker compose -p "$project" $files logs web 2>&1)"
+  grep -q 'migrations applied' <<<"$logs" || fail "$1: the migrations were not reported as applied"
 
   stop_and_check "$(docker compose -p "$project" $files ps -q web)" "$1"
   docker compose -p "$project" $files down -v --remove-orphans >/dev/null 2>&1 || true
@@ -109,7 +114,7 @@ check_run() {
   docker volume rm plainwrite-check-run >/dev/null 2>&1 || true
   docker run -d --name plainwrite-check-run -p "127.0.0.1:$port:3012" -v plainwrite-check-run:/data \
     -e PLAINWRITE_DB_DIALECT=sqlite -e PLAINWRITE_SQLITE_URL=file:/data/plainwrite.db \
-    -e PLAINWRITE_URL="https://plainwrite.example.com" -e PLAINWRITE_AUTH_LOCAL=true -e PLAINWRITE_AUTH_SECRET="$secret" \
+    -e PLAINWRITE_URL="https://plainwrite.example.com" -e PLAINWRITE_AUTH_LOCAL=true -e PLAINWRITE_AUTH_SECRET="$secret" -e PLAINWRITE_ENCRYPTION_KEY="$key" \
     "$image" >/dev/null
   for attempt in $(seq 1 60); do
     if [ "$(database)" = sqlite ]; then break; fi
@@ -139,6 +144,8 @@ check_sovereign() {
   pw="$(openssl rand -hex 16)"
   secrets_dir="$(mktemp -d)"
   printf '%s' "$secret" >"$secrets_dir/auth_secret"
+  # As an instance makes a `generate` entry of 32 bytes: URL-safe base64, no padding.
+  openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n' >"$secrets_dir/encryption_key"
   printf '%s' "$(openssl rand -hex 16)" >"$secrets_dir/core_secret"
   printf '%s' "postgres://plainwrite:$pw@plainwrite-check-sov-pg:5432/plainwrite" >"$secrets_dir/postgres_url"
   chmod 644 "$secrets_dir"/*
@@ -156,7 +163,7 @@ check_sovereign() {
   docker run -d --name plainwrite-check-sov --network plainwrite-check-sov -p "127.0.0.1:$port:$sov_port" -v "$secrets_dir:/run/secrets:ro" \
     -e PORT="$sov_port" -e PLAINWRITE_URL="$base" \
     -e PLAINWRITE_DB_DIALECT=postgres -e PLAINWRITE_POSTGRES_URL_FILE=/run/secrets/postgres_url \
-    -e PLAINWRITE_AUTH_SECRET_FILE=/run/secrets/auth_secret \
+    -e PLAINWRITE_AUTH_SECRET_FILE=/run/secrets/auth_secret -e PLAINWRITE_ENCRYPTION_KEY_FILE=/run/secrets/encryption_key \
     -e PLAINWRITE_CORE_URL=https://core.sovereign.invalid -e PLAINWRITE_CORE_CLIENT_ID=plainwrite -e PLAINWRITE_CORE_CLIENT_SECRET_FILE=/run/secrets/core_secret \
     "$image" >/dev/null
   for attempt in $(seq 1 90); do
@@ -172,7 +179,7 @@ check_sovereign() {
   want="$base/api/auth/sign-in/sovereign?returnTo=%2F"
   [ "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 10 "$base/sign-in")" = "307 $want" ] || fail "sovereign: /sign-in does not send the browser to core: $(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 10 "$base/sign-in")"
   page="$(curl -sSL --max-time 20 "$base/sign-in")"
-  if echo "$page" | grep -qi 'type="password"'; then fail "sovereign: the sign-in page asks for a password"; fi
+  if grep -qi 'type="password"' <<<"$page"; then fail "sovereign: the sign-in page asks for a password"; fi
 
   # The addresses of core's notices are there: a request with no token is refused, and not a 404.
   for address in backchannel-logout account-deleted; do
@@ -200,8 +207,8 @@ check_refusal() {
   status=$?
   set -e
   [ "$status" -ne 0 ] || fail "a plain-http PLAINWRITE_URL did not stop the image"
-  echo "$out" | grep -q 'PLAINWRITE_URL' || fail "the refusal does not name PLAINWRITE_URL: $out"
-  if echo "$out" | grep -q 'plainwrite.example.com'; then fail "the refusal repeats the value"; fi
+  grep -q 'PLAINWRITE_URL' <<<"$out" || fail "the refusal does not name PLAINWRITE_URL: $out"
+  if grep -q 'plainwrite.example.com' <<<"$out"; then fail "the refusal repeats the value"; fi
   echo "   ok"
 }
 

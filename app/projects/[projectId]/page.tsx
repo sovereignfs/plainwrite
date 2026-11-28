@@ -24,11 +24,24 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
         }
       />
       <p>Your role: {ROLE_NAMES[project.role]}.</p>
-      <p>Not connected to a repository yet.</p>
+      {project.repository ? (
+        <p className="identity">
+          Connected to {project.repository.owner}/{project.repository.name}, branch{' '}
+          {project.repository.branch}.
+        </p>
+      ) : (
+        <p>Not connected to a repository yet.</p>
+      )}
       {may(project.role, 'manage') ? (
         <p>
           <ButtonLink href={`/projects/${project.id}/settings`} variant="secondary">
             Settings
+          </ButtonLink>
+        </p>
+      ) : may(project.role, 'publish') ? (
+        <p>
+          <ButtonLink href={`/projects/${project.id}/token`} variant="secondary">
+            Your GitHub token
           </ButtonLink>
         </p>
       ) : null}

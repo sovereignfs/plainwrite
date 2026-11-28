@@ -6,14 +6,24 @@ import {
   renameProjectAction,
   revokeInvitationAction,
 } from '@/app/projects/actions';
+import {
+  connectRepositoryAction,
+  removeTokenAction,
+  saveTokenAction,
+} from '@/app/projects/token-actions';
+import TokenPage from '@/app/projects/[projectId]/token/page';
 import ProjectPage from '@/app/projects/[projectId]/page';
 import ProjectSettingsPage from '@/app/projects/[projectId]/settings/page';
+import type { KeyRing } from '../crypto/keys';
 import type { Database } from '../db/client';
 import { dbAll, dbRun } from '../db/exec';
 import { appTable } from '../db/tables';
 import { makeStore, testTarget } from '../db/test-support';
 import { ensurePerson, type Person } from '../people/people';
 import { createInvitation } from '../projects/invitations';
+import type { FakeGitHub } from '../testing/github/server';
+import { connect, saveOwnToken } from '../tokens/service';
+import { depsFor, startGitHub, testRing, TOKENS } from '../tokens/test-support';
 import { createProject, NOT_FOUND } from '../projects/projects';
 import type { Role } from './membership';
 import { ACCESS, type Access, type Who } from './routes';
@@ -21,8 +31,8 @@ import { ACCESS, type Access, type Who } from './routes';
 /**
  * **Everything of a project, called as someone who may not** (DESIGN.md §5.2). Each entry of `routes.ts` that belongs to a project is
  * called as a person who is not a member, and as each member whose role is short of what it needs, and must answer not found and change
- * nothing; and as the least role that may, so that a call that never works cannot pass for one that refuses. A new entry has no call here
- * until one is written, and the first test fails.
+ * nothing, here or on GitHub; and as the least role that may, so that a call that never works cannot pass for one that refuses. A new
+ * entry has no call here until one is written, and the first test fails.
  */
 const { leg } = testTarget();
 
@@ -30,6 +40,7 @@ const { leg } = testTarget();
 const acting = vi.hoisted(() => ({
   person: undefined as unknown,
   database: undefined as unknown,
+  config: undefined as unknown,
 }));
 vi.mock('@/src/auth/session', () => ({
   actingPerson: () => Promise.resolve(acting.person),
@@ -37,9 +48,7 @@ vi.mock('@/src/auth/session', () => ({
 }));
 vi.mock('@/src/db/boot', () => ({ getDatabase: () => Promise.resolve(acting.database) }));
 vi.mock('next/cache', () => ({ refresh: () => undefined }));
-vi.mock('@/src/config/current', () => ({
-  getConfig: () => ({ url: 'http://localhost:3012', mail: undefined }),
-}));
+vi.mock('@/src/config/current', () => ({ getConfig: () => acting.config }));
 vi.mock('@/src/mail/current', () => ({ getMailer: () => undefined }));
 
 type ProjectWho = Extract<Who, 'member' | 'editor' | 'owner'>;
@@ -66,6 +75,12 @@ const form = (fields: Record<string, string>) => {
   return data;
 };
 
+/** A call of one entry, and what has to be there before it, which the call does not itself change. */
+interface Call {
+  readonly setup?: (target: Target, person: Person | undefined) => Promise<void>;
+  readonly call: (target: Target) => Promise<Answer>;
+}
+
 /** What a call answered: `not-found` is the one refusal; anything it did or showed is `answered`. */
 type Answer = 'not-found' | 'answered';
 
@@ -90,18 +105,72 @@ async function action(call: () => Promise<{ ok: boolean; error?: string }>): Pro
 
 const params = ({ projectId }: Target) => ({ params: Promise.resolve({ projectId }) });
 
-const CALLS: Readonly<Record<string, (target: Target) => Promise<Answer>>> = {
-  'page /projects/[projectId]': (target) => page(() => ProjectPage(params(target))),
-  'page /projects/[projectId]/settings': (target) =>
-    page(() => ProjectSettingsPage(params(target))),
-  'action app/projects/actions.ts#renameProjectAction': ({ projectId }) =>
-    action(() => renameProjectAction(projectId, null, form({ name: 'Taken over' }))),
-  'action app/projects/actions.ts#changeRoleAction': ({ projectId, otherId }) =>
-    action(() => changeRoleAction(projectId, otherId, null, form({ role: 'editor' }))),
-  'action app/projects/actions.ts#inviteAction': ({ projectId }) =>
-    action(() => inviteAction(projectId, null, form({ email: 'new@example.com', role: 'editor' }))),
-  'action app/projects/actions.ts#revokeInvitationAction': ({ projectId, invitationId }) =>
-    action(() => revokeInvitationAction(projectId, invitationId, null, form({}))),
+/** The project's repository connected, with the owner's token. */
+let github: FakeGitHub;
+let owner: Person;
+const deps = () =>
+  depsFor(acting.database as Database, github, (acting.config as { keys: KeyRing }).keys);
+
+async function connected({ projectId }: Target) {
+  const outcome = await connect(deps(), owner.id, projectId, {
+    repository: 'asha/site',
+    branch: '',
+    token: TOKENS.owner,
+  });
+  if (!outcome.ok) throw new Error(outcome.error);
+}
+
+const CALLS: Readonly<Record<string, Call>> = {
+  'page /projects/[projectId]': { call: (target) => page(() => ProjectPage(params(target))) },
+  'page /projects/[projectId]/settings': {
+    call: (target) => page(() => ProjectSettingsPage(params(target))),
+  },
+  'page /projects/[projectId]/token': {
+    call: (target) => page(() => TokenPage(params(target))),
+  },
+  'action app/projects/actions.ts#renameProjectAction': {
+    call: ({ projectId }) =>
+      action(() => renameProjectAction(projectId, null, form({ name: 'Taken over' }))),
+  },
+  'action app/projects/actions.ts#changeRoleAction': {
+    call: ({ projectId, otherId }) =>
+      action(() => changeRoleAction(projectId, otherId, null, form({ role: 'editor' }))),
+  },
+  'action app/projects/actions.ts#inviteAction': {
+    call: ({ projectId }) =>
+      action(() =>
+        inviteAction(projectId, null, form({ email: 'new@example.com', role: 'editor' })),
+      ),
+  },
+  'action app/projects/actions.ts#revokeInvitationAction': {
+    call: ({ projectId, invitationId }) =>
+      action(() => revokeInvitationAction(projectId, invitationId, null, form({}))),
+  },
+  'action app/projects/token-actions.ts#connectRepositoryAction': {
+    call: ({ projectId }) =>
+      action(() =>
+        connectRepositoryAction(
+          projectId,
+          null,
+          form({ repository: 'asha/site', branch: '', token: TOKENS.owner }),
+        ),
+      ),
+  },
+  'action app/projects/token-actions.ts#saveTokenAction': {
+    setup: connected,
+    call: ({ projectId }) =>
+      action(() => saveTokenAction(projectId, null, form({ token: TOKENS.editor }))),
+  },
+  'action app/projects/token-actions.ts#removeTokenAction': {
+    // A token of the person's own to remove, for those who may have one.
+    setup: async (target, person) => {
+      await connected(target);
+      if (person) {
+        await saveOwnToken(deps(), person.id, target.projectId, { token: TOKENS.editor });
+      }
+    },
+    call: ({ projectId }) => action(() => removeTokenAction(projectId, null, form({}))),
+  },
 };
 
 describe(`who may use what of a project (${leg})`, () => {
@@ -115,16 +184,29 @@ describe(`who may use what of a project (${leg})`, () => {
     store = await makeStore();
     database = store.database;
     acting.database = database;
+    github = await startGitHub();
+    acting.config = {
+      url: 'http://localhost:3012',
+      mail: undefined,
+      github: { apiUrl: github.url },
+      keys: testRing(),
+    };
     for (const name of ['owner', 'editor', 'contributor', 'stranger', 'other'] as const) {
       const account = { id: `account-${name}`, name, email: `${name}@example.com` };
       people[name] = await ensurePerson(database, account);
     }
+    owner = people.owner;
   });
-  afterAll(async () => store.close());
+  afterAll(async () => {
+    await github.close();
+    await store.close();
+  });
 
   // A project of its own for each test, with a member of every role, so that what one changes the next does not see.
   beforeEach(async () => {
     made += 1;
+    // One test's tries at a limit are not the next's.
+    await dbRun(database, sql`DELETE FROM ${appTable(database, 'rate_bucket')}`);
     const outcome = await createProject(database, people.owner.id, `Project ${made}`, {
       projectsPerPerson: 1000,
     });
@@ -165,6 +247,10 @@ describe(`who may use what of a project (${leg})`, () => {
       database,
       sql`SELECT * FROM ${appTable(database, 'invitation')} WHERE project_id = ${target.projectId} ORDER BY id`,
     ),
+    tokens: await dbAll(
+      database,
+      sql`SELECT * FROM ${appTable(database, 'github_token')} WHERE project_id = ${target.projectId} ORDER BY id`,
+    ),
   });
 
   it('has a call for everything of a project that is listed, and no other', () => {
@@ -174,10 +260,10 @@ describe(`who may use what of a project (${leg})`, () => {
   });
 
   describe.each(ofProjects)('$kind $address', (entry) => {
-    const call = () => {
-      const found = CALLS[`${entry.kind} ${entry.address}`];
-      if (!found) throw new Error('no call for this entry');
-      return found(target);
+    const found = () => {
+      const call = CALLS[`${entry.kind} ${entry.address}`];
+      if (!call) throw new Error('no call for this entry');
+      return call;
     };
     const refused: readonly (Role | 'stranger')[] = [
       'stranger',
@@ -188,14 +274,18 @@ describe(`who may use what of a project (${leg})`, () => {
 
     it.each(refused)('is not found, and changes nothing, for: %s', async (who) => {
       acting.person = people[who];
+      await found().setup?.(target, people[who]);
       const before = await state();
-      await expect(call()).resolves.toBe('not-found');
+      const asked = github.requests.length;
+      await expect(found().call(target)).resolves.toBe('not-found');
       await expect(state()).resolves.toEqual(before);
+      expect(github.requests).toHaveLength(asked);
     });
 
     it.each(MAY[entry.who])('answers the %s', async (role) => {
       acting.person = people[role];
-      await expect(call()).resolves.toBe('answered');
+      await found().setup?.(target, people[role]);
+      await expect(found().call(target)).resolves.toBe('answered');
     });
   });
 });

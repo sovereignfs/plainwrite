@@ -16,6 +16,6 @@
     "scopes": ["openid", "profile", "email", "offline_access", "directory"]
   },
   "database": true,
-  "generate": ["PLAINWRITE_AUTH_SECRET"],
+  "generate": ["PLAINWRITE_AUTH_SECRET", { "name": "PLAINWRITE_ENCRYPTION_KEY", "bytes": 32 }],
   "core": ">=0.126.0 <1.0.0"
 }

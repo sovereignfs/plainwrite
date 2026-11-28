@@ -39,6 +39,8 @@ const database = given
 /** What both instances are given, besides their address and database. */
 const instance = {
   PLAINWRITE_AUTH_SECRET: 'e2e-only-secret-not-for-anything-real-0123456789',
+  // 32 bytes in hex, for these throwaway instances only.
+  PLAINWRITE_ENCRYPTION_KEY: 'e2e0'.repeat(16),
   PLAINWRITE_AUTH_LOCAL: 'true',
   PLAINWRITE_AUTH_SIGNUP: 'open',
   // The tests report each browser's address as a proxy in front of the instance would (e2e/helpers.ts).
@@ -74,7 +76,8 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: `node scripts/serve-standalone.mjs ${PORTS.app}`,
+      // What the server writes goes to a file too, which the tests of tokens read.
+      command: `node scripts/serve-standalone.mjs ${PORTS.app} > "${join(folder, 'app.log')}" 2>&1`,
       url: `http://localhost:${PORTS.app}/api/health`,
       timeout: 90_000,
       reuseExistingServer: false,

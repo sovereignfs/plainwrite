@@ -91,3 +91,20 @@ body {
   overflow-wrap: anywhere;
   font-weight: var(--sv-font-weight-semibold);
 }
+
+/* What is shown of a stored thing, label beside value, one under another where there is no room. */
+.facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: var(--sv-space-1) var(--sv-space-4);
+}
+
+.facts dt {
+  color: var(--sv-color-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

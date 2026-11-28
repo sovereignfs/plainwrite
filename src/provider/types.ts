@@ -14,6 +14,13 @@ export interface Account {
   readonly id: number;
 }
 
+/** What the host says of a token: whose it is, what kind, and when it ends, where it says. */
+export interface TokenInfo extends Account {
+  readonly kind: 'fine_grained' | 'classic';
+  /** In milliseconds since the epoch; nothing where none is reported. */
+  readonly expiresAt: number | undefined;
+}
+
 export interface RepositoryInfo extends RepositoryRef {
   readonly id: number;
   readonly private: boolean;
@@ -78,7 +85,7 @@ export interface Deployment {
 }
 
 export interface Provider {
-  account(): Promise<Account>;
+  token(): Promise<TokenInfo>;
   repository(): Promise<RepositoryInfo>;
   /** The commit a branch is at. */
   head(branch: string): Promise<string>;
@@ -87,6 +94,8 @@ export interface Provider {
   tree(commitSha: string, folders: readonly string[]): Promise<TreeListing>;
   /** A file's bytes, exactly as they are. */
   blob(sha: string): Promise<Uint8Array>;
+  /** Writes a file's bytes to the repository, on no branch, and answers their SHA. */
+  createBlob(bytes: Uint8Array): Promise<string>;
   /** What a build said of a commit; `null` where this token may not read it. */
   statuses(sha: string): Promise<readonly CommitStatus[] | null>;
   checkRuns(sha: string): Promise<readonly CheckRun[] | null>;

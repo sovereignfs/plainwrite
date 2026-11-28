@@ -44,6 +44,11 @@ export const project = app.table(
     id: id('id'),
     name: text('name').notNull(),
     ownerId: ref('owner_id').notNull(),
+    // The repository, once the owner has connected it (§11.2): all four or none.
+    provider: text('provider'),
+    repoOwner: text('repo_owner'),
+    repoName: text('repo_name'),
+    branch: text('branch'),
     createdAt: epochMs('created_at').notNull(),
     updatedAt: epochMs('updated_at').notNull(),
   },
@@ -102,4 +107,45 @@ export const repoCache = app.table(
     primaryKey({ name: 'repo_cache_pk', columns: [table.projectId, table.kind, table.sha] }),
     index('repo_cache_read_at_idx').on(table.readAt),
   ],
+);
+
+/** See `schema/sqlite/app.ts`. */
+export const githubToken = app.table(
+  'github_token',
+  {
+    id: id('id'),
+    projectId: ref('project_id').notNull(),
+    personId: ref('person_id').notNull(),
+    secret: text('secret').notNull(),
+    kind: text('kind').notNull(),
+    login: text('login').notNull(),
+    githubId: counter('github_id').notNull(),
+    last4: text('last4').notNull(),
+    expiresAt: epochMs('expires_at'),
+    state: text('state').notNull(),
+    checkedAt: epochMs('checked_at').notNull(),
+    lastUsedAt: epochMs('last_used_at'),
+    warnedWeekAt: epochMs('warned_week_at'),
+    warnedDayAt: epochMs('warned_day_at'),
+    refusedToldAt: epochMs('refused_told_at'),
+    createdAt: epochMs('created_at').notNull(),
+  },
+  (table) => [
+    uniqueIndex('github_token_member_idx').on(table.projectId, table.personId),
+    index('github_token_expires_idx').on(table.expiresAt),
+  ],
+);
+
+/** See `schema/sqlite/app.ts`. */
+export const notice = app.table(
+  'notice',
+  {
+    id: id('id'),
+    personId: ref('person_id').notNull(),
+    projectId: ref('project_id'),
+    kind: text('kind').notNull(),
+    createdAt: epochMs('created_at').notNull(),
+    readAt: epochMs('read_at'),
+  },
+  (table) => [index('notice_person_idx').on(table.personId, table.createdAt)],
 );
