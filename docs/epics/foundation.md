@@ -42,8 +42,8 @@ writes them. The workbench's manifest was left alone (the owner said not now). V
 
 - The template now has the three database forms and `@sovereignfs/auth`, which this epic was written to take from Shopper (settled since, `DESIGN.md` §22).
 - The template's notes page, file routes and Web Push are still there (removed since, §22).
-- The environment contract has new apps read `FIELD_ENCRYPTION_KEYS` (`env.md` §3); the design names `PLAINWRITE_ENCRYPTION_KEY`. The
-  contract wins: for 1.3.
+- The environment contract has new apps read `FIELD_ENCRYPTION_KEYS` (`env.md` §3); the design names `PLAINWRITE_ENCRYPTION_KEY`
+  (settled since, `DESIGN.md` §22).
 - The template keeps its code in `lib/`; §5.1 puts it in `src/`.
 - No `LICENSE` file or `license` field (the suite is AGPL-3.0-or-later), and the template's changelog entry is dated 2026-01-01: for 1.2.
 - The owner asked for a media library that commits at upload; settled the same day as a branch of its own (`DESIGN.md` §9, §22).
@@ -78,7 +78,7 @@ wrong setting; no secret has a default.
 `src/mail/config.ts`; the limits of `DESIGN.md` §17 as `PLAINWRITE_LIMIT_*`. Sign-in is checked by `@sovereignfs/auth`'s own rules, with one
 way in: a core turns Plainwrite's accounts off, and the settings that then do nothing are named once. `instrumentation-node.ts` stops the
 server on a wrong setting. `.env.example` gives every setting, held by a test. The template's `lib/config.ts` is gone. **Left out:** the
-encryption key, whose setting waits on §21 #16; the sign-in's database setting is still read by `@sovereignfs/auth` itself until 1.4.
+encryption key, whose setting was open then (settled since, `DESIGN.md` §22); the sign-in's database setting is still read by `@sovereignfs/auth` itself until 1.4.
 Verified: the standalone server exits 1 on one missing and one malformed setting, naming both and printing neither value; a test of the
 environment rule and one of silent values were seen to fail with their safeguards off.
 

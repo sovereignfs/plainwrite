@@ -261,8 +261,9 @@ reads any other date string in the build machine's local time. A date it did not
 - the Zod calls of §6.2, with `.optional()` (or `z.optional(x)`), `.default()`, `.nullable()`, `.min()` and `.max()` read as field options.
 
 What it cannot see statically (a schema built in another module, a computed `base`, a custom loader, `.refine()`, `.transform()`, a spread) is
-**reported, not guessed**: the drafted field or collection is marked "declare this in `plainwrite.json`", and the owner fills it. The file is `src/content.config.ts` (`.js`, `.mjs` and `.mts` too); whether the older `src/content/config.ts`, which Astro 6 and later refuse, is
-read as well is open (§21 #19), as is whether Starlight's `docsLoader()` and `docsSchema()` are known by name (§21 #18). An entry's id is
+**reported, not guessed**: the drafted field or collection is marked "declare this in `plainwrite.json`", and the owner fills it. The file is `src/content.config.ts` (`.js`, `.mjs` and `.mts` too); only that location is read, so a site on an Astro old enough for `src/content/config.ts` is set up from its folders (§6.3). Starlight's
+`docsLoader()` and `docsSchema()` are known by name: the loader's folder and pattern, and the fields people write (`title`, `description`,
+`draft`, `sidebar`), the rest left as it is. An entry's id is
 Astro's: its `slug`, else its path under the collection's base, slugged, without the extension or a trailing `/index` (research 0001 §2).
 
 ### 6.5 Drift
@@ -405,7 +406,8 @@ shows the head commit as **building**, **live** or **failed**, with the address 
 build reported", not an error.
 
 **A fine-grained token cannot read check runs** (research 0001 §3.2). Statuses and deployments are enough for Vercel and GitHub Pages, and for
-Netlify's pull requests (its main branch's report is unconfirmed); Cloudflare's builds report check runs alone, which is open (§21 #17). Status is read when the page is open, and after a publish every few seconds for a few minutes, then stops.
+Netlify's pull requests (its main branch's report is unconfirmed). Cloudflare's builds report check runs alone: where only a fine-grained token
+reads and nothing is reported, Plainwrite says that this host's build status needs a classic token, and links to the commit on GitHub. Status is read when the page is open, and after a publish every few seconds for a few minutes, then stops.
 
 ## 11. GitHub access
 
@@ -421,7 +423,8 @@ found, branch protected, rate limited, GitHub unavailable. It is the only code t
   **Contents: read and write** and **Metadata: read**, plus **Commit statuses: read** and **Deployments: read** for build status. Classic tokens with `repo` are accepted, with a note that they reach every repository of the account.
 - **Checked when saved:** the token's account, that it reaches the repository, and that it may write to it. No way to check write access without writing is documented (research 0001 §3.2), so the check makes an unreferenced blob, which
   changes no branch, and the screen says so.
-- **Stored encrypted** with the server's key ring (`src/crypto/`, `PLAINWRITE_ENCRYPTION_KEY`, rotated with `_PREVIOUS`; the setting's name is open, §21 #16), never shown back: the
+- **Stored encrypted** with the server's key ring (`src/crypto/`, `PLAINWRITE_ENCRYPTION_KEY`, rotated with `PLAINWRITE_ENCRYPTION_KEY_PREVIOUS`; a key an instance can generate, where the
+  contract's key ring cannot be: epic 13), never shown back: the
   screen shows its account, its kind, its last four characters, when it was last used, and when it expires if GitHub says.
 - **Expiry:** a job reads the expiry GitHub reports in the `github-authentication-token-expiration` header (its exact form unconfirmed) and
   tells the token's owner 7 days and 1 day before. A token GitHub refuses is marked as not
@@ -557,8 +560,8 @@ Back-channel logout and account deleted, as Shopper's §15.2: `@sovereignfs/auth
 
 This is the template's manifest with Plainwrite's name, description and the `directory` scope, and with `database` asking for session
 connections, since the sign-in's tables are reached through a schema's `search_path` (§18.1). Plainwrite keeps no files of its own (§9) and sends
-no push notifications, so it declares no `data` path and no `storage`. The key that encrypts tokens (§11.2) joins `generate` once its
-name is settled (§21 #16). The `core` range is the template's; task 2.2 checks it against core's changelog.
+no push notifications, so it declares no `data` path and no `storage`. The key that encrypts tokens (§11.2) joins
+`generate` as `PLAINWRITE_ENCRYPTION_KEY` (32 bytes) when tokens are stored (task 4.2). The `core` range is the template's; task 2.2 checks it against core's changelog.
 
 ## 14. Interface
 
@@ -588,7 +591,7 @@ and three-way merge view) is built there first (epic 13).
 
 Per account: as §14's account settings. Per project: as §14's project settings. Per operator, by environment: the shared names of
 `contracts/env.md` (the address, the sign-in, core, the database, mail), and Plainwrite's own: `PLAINWRITE_WORKER` (`on` or `off`),
-`PLAINWRITE_MIGRATIONS_DIR` and the limits of §17. The key that encrypts tokens is named once §21 #16 is settled. Each is declared once
+`PLAINWRITE_MIGRATIONS_DIR` and the limits of §17. `PLAINWRITE_ENCRYPTION_KEY` and `_PREVIOUS` encrypt tokens (§11.2). Each is declared once
 through `@sovereignfs/config` (`src/config/`), given in `.env.example`, and read nowhere else; a wrong or missing one stops the server at
 start-up, naming it and never its value.
 
@@ -654,14 +657,7 @@ app for local accounts.
 
 ## 21. Open questions
 
-Proposals, waiting on the owner; nothing here is decided until it moves to §22.
-
-| #   | Question                                                                                                                                                                                                                                                                                                                                                          | Proposal                                                                                                                                                                                             |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 16  | **The encryption key's setting.** The environment contract has new apps read a key ring, `PLAINWRITE_FIELD_ENCRYPTION_KEYS` (`id:key` entries, `env.md` §3), but what an instance's `generate` makes is bare random bytes (`app-manifest.md` §2.5), which is not a ring: a hosted Plainwrite would need its operator to set it by hand. Which? (Before task 4.2.) | The older pair, `PLAINWRITE_ENCRYPTION_KEY` and `_PREVIOUS`, which `generate` can make and Wallet reads, so that hosting needs nothing by hand; and raise the gap in `sovereign`                     |
-| 17  | **Build status for Cloudflare.** A fine-grained token, which Plainwrite advises, cannot read check runs, and Cloudflare's builds report nothing else. (Before task 4.5.)                                                                                                                                                                                          | Show what statuses and deployments give; where there is only a fine-grained token and nothing is reported, say that this host's build status needs a classic token, and link to the commit on GitHub |
-| 18  | **Starlight.** Its collection is declared with `docsLoader()` and `docsSchema()`, which parsing cannot follow. (Before task 5.3.)                                                                                                                                                                                                                                 | Know the two by name: the folder and pattern of the loader, and the fields people write (`title`, `description`, `draft`, `sidebar`), the rest left as it is                                         |
-| 19  | **The older content config,** `src/content/config.ts`, which Astro 6 and later refuse. (Before task 5.3.)                                                                                                                                                                                                                                                         | Read only the current location; a site on an older Astro is set up from its folders and frontmatter, as one with no config is (§6.3)                                                                 |
+None at present. Every question raised so far is settled in §22. A new question goes here as a proposal until the owner answers it.
 
 ## 22. Decision log
 
@@ -699,3 +695,7 @@ Proposals, waiting on the owner; nothing here is decided until it moves to §22.
 | 2026-11-28 | **The template's notes page, file routes, storage and Web Push are removed**                                                                                                                                                 | Keeping Web Push (the design's notices are the bell and email)                                                                                                                                     |
 | 2026-11-28 | **The MVP only adds to the media library**                                                                                                                                                                                   | Removing not-yet-published files from the library                                                                                                                                                  |
 | 2026-11-28 | **Testing, for now:** reading against the sample site `sovereignfs/fjord-sample-ssg-astro`, publishing against the fake GitHub, with no live write. The sample is private, so none of its content is committed here          | A sandbox repository with test tokens now (it waits until later)                                                                                                                                   |
+| 2026-11-28 | **Tokens are encrypted under `PLAINWRITE_ENCRYPTION_KEY`** (and `_PREVIOUS`), which an instance can generate; the gap is raised in `sovereign`                                                                               | The contract's key ring, which an instance cannot generate, so a hosted operator would set it by hand                                                                                              |
+| 2026-11-28 | **Cloudflare's build status needs a classic token:** with a fine-grained one alone and nothing reported, Plainwrite says so and links to the commit                                                                          | Showing nothing without saying why; advising classic tokens to everyone                                                                                                                            |
+| 2026-11-28 | **Starlight is known by name:** `docsLoader()` and `docsSchema()` give its folder, pattern and the fields people write                                                                                                       | Setting Starlight sites up from their folders                                                                                                                                                      |
+| 2026-11-28 | **Only `src/content.config.ts` (and its `.js`, `.mjs`, `.mts` forms) is read;** an older site is set up from its folders                                                                                                     | Reading the older `src/content/config.ts` as well                                                                                                                                                  |

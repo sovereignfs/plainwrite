@@ -5,9 +5,8 @@ disagrees with this file, this file is stale and should be corrected. The detail
 in [`docs/epics/`](docs/epics/README.md). Phase 1 is run leg by leg by [workstream 0001](docs/workstreams/0001-mvp.md); its legs are this file's
 milestones.
 
-State as of 2026-11-28: **the foundation (milestone A) is done and the spike answered;** none of Plainwrite's own features exist yet. Leg 3 waits
-for the owner at the spike's gate. Four questions wait on the owner (`DESIGN.md` §21), and the rows they block are marked 🚧. The first row not
-done, with its dependencies met, is what the order recommends.
+State as of 2026-11-28: **milestones A and B are done;** none of Plainwrite's own features exist yet, and accounts and projects (leg 3) are next. Every
+question raised so far is settled (`DESIGN.md` §22). The first row not done, with its dependencies met, is what the order recommends.
 
 _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a decision · ➖ Superseded_
 
@@ -47,7 +46,7 @@ fake GitHub answers a commit.
 | 8   | [1.7](docs/epics/foundation.md) | Browser tests                     | P0       | 1.4, 1.9   | ✅     |
 | 9   | [1.8](docs/epics/foundation.md) | The image and deployment setups   | P0       | 1.4, 1.6   | ✅     |
 
-### Milestone B — The spike
+### Milestone B — The spike ✅
 
 **Done when** every question of 5.1 has an answer with its source, and the owner has seen any answer that changes a decision. **A gate.**
 
@@ -76,13 +75,11 @@ lands on the fake and on a sandbox repository.
 | #   | ID                            | Task                                      | Priority | Depends on | Status |
 | --- | ----------------------------- | ----------------------------------------- | -------- | ---------- | ------ |
 | 16  | [4.1](docs/epics/github.md)   | The provider and its reads                | P0       | 1.9, 5.1   | 📋     |
-| 17  | [4.2](docs/epics/github.md)   | Tokens: storing, checking, expiry         | P0       | 4.1, 3.2   | 🚧     |
+| 17  | [4.2](docs/epics/github.md)   | Tokens: storing, checking, expiry         | P0       | 4.1, 3.2   | 📋     |
 | 18  | [4.3](docs/epics/github.md)   | Sharing, and choosing a token             | P0       | 4.2        | 📋     |
 | 19  | [4.4](docs/epics/github.md)   | One commit of many files                  | P0       | 4.1, 4.3   | 📋     |
 | 20  | [3.4](docs/epics/projects.md) | Hand-over, removal and deleting a project | P1       | 3.2, 4.2   | 📋     |
 | 21  | [2.4](docs/epics/accounts.md) | Deleting an account                       | P0       | 3.4, 4.2   | 📋     |
-
-4.2 waits on `DESIGN.md` §21 #16 (the encryption key's setting).
 
 ### Milestone E — The site's model
 
@@ -92,11 +89,9 @@ is warned of.
 | #   | ID                              | Task                                           | Priority | Depends on    | Status |
 | --- | ------------------------------- | ---------------------------------------------- | -------- | ------------- | ------ |
 | 22  | [5.2](docs/epics/site-model.md) | `plainwrite.json`: its schema and loading      | P0       | 5.1           | 📋     |
-| 23  | [5.3](docs/epics/site-model.md) | Reading `content.config.ts` without running it | P0       | 5.1           | 🚧     |
-| 24  | [5.4](docs/epics/site-model.md) | Setting up a site                              | P0       | 5.2, 5.3, 4.4 | 🚧     |
+| 23  | [5.3](docs/epics/site-model.md) | Reading `content.config.ts` without running it | P0       | 5.1           | 📋     |
+| 24  | [5.4](docs/epics/site-model.md) | Setting up a site                              | P0       | 5.2, 5.3, 4.4 | 📋     |
 | 25  | [5.5](docs/epics/site-model.md) | Drift between Astro and Plainwrite             | P2       | 5.3, 5.4      | 📋     |
-
-5.3 waits on `DESIGN.md` §21 #18 and #19, 5.4 on #18.
 
 ### Milestone F — Entries
 
@@ -126,9 +121,7 @@ status read.
 | 37  | [7.4](docs/epics/publishing.md) | Publish                          | P0       | 7.2, 7.3, 4.4, 6.3, 2.5 | 📋     |
 | 38  | [7.5](docs/epics/publishing.md) | Conflicts                        | P0       | 7.4, 13.2               | 📋     |
 | 39  | [7.6](docs/epics/publishing.md) | Ready for review                 | P2       | 7.1                     | 📋     |
-| 40  | [4.5](docs/epics/github.md)     | Build status                     | P1       | 4.1                     | 🚧     |
-
-4.5 waits on `DESIGN.md` §21 #17.
+| 40  | [4.5](docs/epics/github.md)     | Build status                     | P1       | 4.1                     | 📋     |
 
 ### Milestone H — The screens
 

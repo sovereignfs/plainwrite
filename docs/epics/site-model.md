@@ -42,7 +42,7 @@ found, and any answer that changes a decision is brought to the owner before the
 **Done as** (2026-11-28): [research 0001](../research/0001-astro-and-github.md), from builds of the blog and Starlight templates on Astro
 7.4.13, GitHub's and the hosts' documentation, and reading public commits; the configs and ids as fixtures (`src/testing/astro/`) and the
 hosts' reports (`src/testing/github/host-reports.ts`); the fake GitHub now refuses a fine-grained token the check runs. The design's lines that
-waited on the spike say what was found; three answers go to the owner (`DESIGN.md` §21 #17 to #19). **Unconfirmed, waiting for the sandbox:**
+waited on the spike say what was found; three answers went to the owner, and were settled the same day (`DESIGN.md` §22). **Unconfirmed, waiting for the sandbox:**
 how GitHub shows author and committer; a tree naming a blob only the media branch holds; branch protection's answers; the Workflows
 permission; a check of write access; the expiry header's form; Cloudflare Pages' report; the media branch's own `vercel.json`.
 
@@ -57,9 +57,7 @@ in the file and say why; `version` checked, a newer one refused in words.
 **Accepts when:** the example of §6.1 loads, each malformed case in a table of fixtures fails with its own message, and the served schema validates
 the example in a stock JSON Schema validator.
 
-#### 🚧 5.3 — Reading `content.config.ts` without running it
-
-**Waits on** `DESIGN.md` §21 #18 (Starlight) and #19 (the older config).
+#### 📋 5.3 — Reading `content.config.ts` without running it
 
 **Goal:** collections and fields from Astro's config, by parsing. **Design:** §6.4. **Depends on:** 5.1.
 
@@ -70,9 +68,7 @@ the output is a draft of `plainwrite.json`'s collections. A test file whose eval
 **Accepts when:** the spike's real configs parse to the expected drafts, each unsupported form in a fixture table is reported with its line, and the
 side-effect test passes.
 
-#### 🚧 5.4 — Setting up a site
-
-**Waits on** `DESIGN.md` §21 #18 (Starlight).
+#### 📋 5.4 — Setting up a site
 
 **Goal:** from a connected repository to a committed `plainwrite.json`. **Design:** §6.3, journey 1. **Depends on:** 5.2, 5.3, 4.4.
 

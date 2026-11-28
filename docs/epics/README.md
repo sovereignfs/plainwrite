@@ -39,4 +39,4 @@ _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a deci
 | 10  | [Release 0.1.0](release.md)               | Seed and demo site, documents, security review, release, hosting                                                         | 5     |
 | 11  | [Phase 2](phase-2.md)                     | Jekyll, GitLab, Forgejo, previews, pull requests, data collections, MDX blocks, review                                   | 8     |
 | 12  | [Later](later.md)                         | GitHub App, content API, visual editing, object storage, scheduling, generators, encryption, offline, passkeys           | 9     |
-| 13  | [Upstream, in `sovereign`](upstream.md)   | The Markdown editor, the source editor and compare view, the port table                                                  | 3     |
+| 13  | [Upstream, in `sovereign`](upstream.md)   | The Markdown editor, the source editor and compare view, the port table, a key ring an instance can generate             | 4     |

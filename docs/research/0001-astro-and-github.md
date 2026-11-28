@@ -21,7 +21,7 @@ Each answer says how it is known:
 | 4   | A `reference()` to an entry that is not there does not fail the build; an image that is not there does. An `image()` field takes only a path relative to the entry: a public path fails. | Validation and media references (applied to `DESIGN.md` §6 and §9)             |
 | 5   | Vercel builds every push to every branch, and no commit message marker that stops it is documented.                                                                                      | The media branch needs a setting on Vercel's side (`DESIGN.md` §9 says so)     |
 
-Items 1 to 3 are decisions for the owner (`DESIGN.md` §21 #17 to #19). Nothing found contradicts a locked decision outright: a commit's author and
+Items 1 to 3 were decisions for the owner, settled the same day (`DESIGN.md` §22). Nothing found contradicts a locked decision outright: a commit's author and
 committer can both be set.
 
 ## 2. Astro
