@@ -410,7 +410,7 @@ found, branch protected, rate limited, GitHub unavailable. It is the only code t
   settles). Classic tokens with `repo` are accepted, with a note that they reach every repository of the account.
 - **Checked when saved:** the token's account, that it reaches the repository, and that it may write to it. How to check write access without
   writing is settled by the spike (5.1); if none exists, the check makes an unreferenced blob, which changes no branch, and the screen says so.
-- **Stored encrypted** with the server's key ring (`src/crypto/`, `PLAINWRITE_ENCRYPTION_KEY`, rotated with `_PREVIOUS`), never shown back: the
+- **Stored encrypted** with the server's key ring (`src/crypto/`, `PLAINWRITE_ENCRYPTION_KEY`, rotated with `_PREVIOUS`; the setting's name is open, §21 #16), never shown back: the
   screen shows its account, its kind, its last four characters, when it was last used, and when it expires if GitHub says.
 - **Expiry:** a job reads the expiry GitHub reports and tells the token's owner 7 days and 1 day before. A token GitHub refuses is marked as not
   working, and its owner is told.
@@ -492,8 +492,9 @@ the spike (5.1).
   mail set up. With no end-to-end encryption, the password is better-auth's as it is: Plainwrite derives nothing from it.
 - **Both configured** starts in suite mode and logs, once at start-up, which setting to remove.
 - A session from core is checked against it every hour; signing out goes through core's sign-out.
-- **Who may sign up** standalone is `PLAINWRITE_AUTH_SIGNUP`: `open`, `closed` or `invite` (the default is `invite`: the first account, then
-  invitation holders). Signing in through core always gets an account.
+- **Who may sign up** standalone is `PLAINWRITE_AUTH_SIGNUP`: `open`, `closed` (the first account only) or `invite` (the first account, then
+  invitation holders). Unset, it is `closed`, as the contract has it; Plainwrite's own setups set `invite`. Signing in through core always gets
+  an account.
 - **Making an account** makes its person (name and email, kept in step with core in suite mode) and nothing else; there is no project until one is
   made or an invitation is claimed.
 
@@ -542,8 +543,8 @@ Back-channel logout and account deleted, as Shopper's §15.2: `@sovereignfs/auth
 ```
 
 This is the template's manifest with Plainwrite's name, description and the `directory` scope. Plainwrite keeps no files of its own (§9) and sends
-no push notifications, so it declares no `data` path and no `storage`. The key that encrypts tokens (§11.2) joins `generate` when it is made
-(task 1.3). The `core` range is the template's; task 2.2 checks it against core's changelog.
+no push notifications, so it declares no `data` path and no `storage`. The key that encrypts tokens (§11.2) joins `generate` once its
+name is settled (§21 #16). The `core` range is the template's; task 2.2 checks it against core's changelog.
 
 ## 14. Interface
 
@@ -572,8 +573,10 @@ and three-way merge view) is built there first (epic 13).
 ## 15. Settings
 
 Per account: as §14's account settings. Per project: as §14's project settings. Per operator, by environment: the shared names of
-`contracts/env.md`, and Plainwrite's own: `PLAINWRITE_WORKER`, `PLAINWRITE_ENCRYPTION_KEY_PREVIOUS`, the media limit, projects per
-person. Each declared once in `@sovereignfs/config`, in `.env.example` and in the README; names settled in task 1.3.
+`contracts/env.md` (the address, the sign-in, core, the database, mail), and Plainwrite's own: `PLAINWRITE_WORKER` (`on` or `off`),
+`PLAINWRITE_MIGRATIONS_DIR` and the limits of §17. The key that encrypts tokens is named once §21 #16 is settled. Each is declared once
+through `@sovereignfs/config` (`src/config/`), given in `.env.example`, and read nowhere else; a wrong or missing one stops the server at
+start-up, naming it and never its value.
 
 ## 16. A person's data
 
@@ -586,8 +589,8 @@ person. Each declared once in `@sovereignfs/config`, in `.env.example` and in th
 
 ## 17. Limits
 
-Every limit is the operator's to raise or lower: projects per person (20), members per project (50), media per file (10 MB), a draft's body
-(1 MB), drafts per project (1 000), files per publish (100). GitHub's own limits (rate, tree size, file size) are said in words when met.
+Every limit is the operator's to raise or lower, with a `PLAINWRITE_LIMIT_*` setting: projects per person (20), members per project (50),
+media per file (10 MB), a draft's body (1 MB), drafts per project (1 000), files per publish (100). GitHub's own limits (rate, tree size, file size) are said in words when met.
 
 ## 18. Data model and database
 
@@ -634,7 +637,11 @@ app for local accounts.
 
 ## 21. Open questions
 
-None at present. Every question raised so far is settled in §22. A new question goes here as a proposal until the owner answers it.
+Proposals, waiting on the owner; nothing here is decided until it moves to §22.
+
+| #   | Question                                                                                                                                                                                                                                                                                                                                                          | Proposal                                                                                                                                                                         |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 16  | **The encryption key's setting.** The environment contract has new apps read a key ring, `PLAINWRITE_FIELD_ENCRYPTION_KEYS` (`id:key` entries, `env.md` §3), but what an instance's `generate` makes is bare random bytes (`app-manifest.md` §2.5), which is not a ring: a hosted Plainwrite would need its operator to set it by hand. Which? (Before task 4.2.) | The older pair, `PLAINWRITE_ENCRYPTION_KEY` and `_PREVIOUS`, which `generate` can make and Wallet reads, so that hosting needs nothing by hand; and raise the gap in `sovereign` |
 
 ## 22. Decision log
 

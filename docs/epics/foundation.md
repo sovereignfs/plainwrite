@@ -63,7 +63,7 @@ workstream's "How work lands"). The first test holds the port to 3012 in the man
 licence (`LICENSE`, AGPL-3.0-or-later) and `license`; the changelog's template entry became `[Unreleased]`. Verified: formatting, linting,
 types, the tests and the manifest check each failed on a planted fault and passed without it; the build and the shared-file check pass.
 
-#### 📋 1.3 — Configuration and start-up
+#### ✅ 1.3 — Configuration and start-up
 
 **Goal:** Plainwrite's settings, declared once. **Design:** §15. **Depends on:** 1.2.
 
@@ -72,6 +72,15 @@ types, the tests and the manifest check each failed on a planted fault and passe
 wrong setting; no secret has a default.
 
 **Accepts when:** a missing or malformed setting stops start-up with a message naming it, and every setting is in `.env.example`.
+
+**Done as** (2026-11-28): `src/config/` in Shopper's shape (`env.ts` the one place the environment is read, `loadConfig` that never throws,
+`edge.ts` for the proxy), with the database's settings from Shopper's `src/db/config.ts`, plus the direct address, and mail's from its
+`src/mail/config.ts`; the limits of `DESIGN.md` §17 as `PLAINWRITE_LIMIT_*`. Sign-in is checked by `@sovereignfs/auth`'s own rules, with one
+way in: a core turns Plainwrite's accounts off, and the settings that then do nothing are named once. `instrumentation-node.ts` stops the
+server on a wrong setting. `.env.example` gives every setting, held by a test. The template's `lib/config.ts` is gone. **Left out:** the
+encryption key, whose setting waits on §21 #16; the sign-in's database setting is still read by `@sovereignfs/auth` itself until 1.4.
+Verified: the standalone server exits 1 on one missing and one malformed setting, naming both and printing neither value; a test of the
+environment rule and one of silent values were seen to fail with their safeguards off.
 
 #### 📋 1.4 — The database layer
 

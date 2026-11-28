@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, scryptSync } from 'node:crypto';
-import { required } from './config';
+import { authSecret } from '@/src/config/current';
 
 const keys = new Map<string, Buffer>();
 
@@ -10,7 +10,7 @@ const keys = new Map<string, Buffer>();
 function secretKey(purpose: string): Buffer {
   let key = keys.get(purpose);
   if (!key) {
-    key = scryptSync(required('PLAINWRITE_AUTH_SECRET'), `plainwrite ${purpose}`, 32);
+    key = scryptSync(authSecret(), `plainwrite ${purpose}`, 32);
     keys.set(purpose, key);
   }
   return key;

@@ -26,7 +26,9 @@ mapped to a few kinds (no access, not found, protected, rate limited, unavailabl
 **Accepts when:** a second read at an unchanged head makes one call (the ref), a truncated tree is read whole for the folders asked, and each error
 kind is shown by a test against the fake.
 
-#### 📋 4.2 — Tokens: storing, checking, expiry
+#### 🚧 4.2 — Tokens: storing, checking, expiry
+
+**Waits on** `DESIGN.md` §21 #16 (the encryption key's setting).
 
 **Goal:** a member's token for a project, checked, encrypted, never shown back. **Design:** §11.2. **Depends on:** 4.1, 3.2.
 

@@ -33,7 +33,7 @@ types, tests and the manifest check. CI also builds the app.
 
 ```bash
 pnpm install
-cp .env.example .env     # choose a database (a SQLite file needs no server), and a core you can reach to sign in through one
+cp .env.example .env     # every setting: choose a database (a SQLite file needs no server) and how people sign in
 pnpm run dev              # http://localhost:3012
 ```
 
@@ -42,11 +42,10 @@ test holds them to it.
 
 ## How people sign in
 
-`PLAINWRITE_AUTH_LOCAL` turns on accounts of the app's own: a password the browser derives before it is sent, so the app never receives
-the one a person types, and their sessions. `PLAINWRITE_CORE_URL` turns on core as a way in, "Continue with Sovereign"; with core the only
-way in, the sign-in page sends a person straight on to it. Without a core address the app's own accounts are on; with one they are off unless
-`PLAINWRITE_AUTH_LOCAL=true`. `PLAINWRITE_AUTH_SIGNUP` says who may make an account: `open`, or `closed` (the first account only). Signing out
-of an app an instance hosts signs out of core too. [DESIGN.md](DESIGN.md) §13 says how sign-in will work when it is built.
+One way, never both. With a core set (`PLAINWRITE_CORE_URL` and its client), people sign in through it alone, and signing out signs out
+of core too. Without one, Plainwrite has accounts of its own (`PLAINWRITE_AUTH_LOCAL`, on by default): a password the browser derives before
+it is sent, so the server never receives the one a person types. `PLAINWRITE_AUTH_SIGNUP` says who may make an account: `open`, `closed` (the
+first account only, the default) or `invite`. [DESIGN.md](DESIGN.md) §13 says how sign-in will work when it is built.
 
 ## Build and host it
 

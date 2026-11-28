@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { contentSecurityPolicy, newNonce, originOf } from './lib/csp';
+import { contentSecurityPolicy, newNonce } from './lib/csp';
+import { edgeSettings } from './src/config/edge';
 
 /**
  * **Every page is sent with a Content-Security-Policy** with a nonce of its own (`lib/csp.ts`). The proxy makes the nonce and puts the
@@ -11,12 +12,8 @@ import { contentSecurityPolicy, newNonce, originOf } from './lib/csp';
  */
 export function proxy(request: NextRequest) {
   const nonce = newNonce();
-  const policy = contentSecurityPolicy({
-    nonce,
-    secure: (process.env.PLAINWRITE_URL ?? '').startsWith('https://'),
-    development: process.env.NODE_ENV === 'development',
-    core: originOf(process.env.PLAINWRITE_CORE_URL),
-  });
+  const { secure, development, coreOrigin } = edgeSettings();
+  const policy = contentSecurityPolicy({ nonce, secure, development, core: coreOrigin });
   const headers = new Headers(request.headers);
   headers.set('x-nonce', nonce);
   headers.set('content-security-policy', policy);

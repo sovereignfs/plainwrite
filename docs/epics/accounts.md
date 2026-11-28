@@ -22,7 +22,8 @@ nothing is derived from it.
 
 **Technical:** Shopper's `src/auth/` on `@sovereignfs/auth`'s preset, renamed, without the vault and password derivation; the design system's
 `SignInForm`, `SignUpForm` and reset pair; `PLAINWRITE_AUTH_LOCAL=true`; `PLAINWRITE_AUTH_SIGNUP` (`open`, `closed`, `invite`) as one policy in the
-user-creation hook, its default `invite` (`DESIGN.md` §13); making an account makes its `person`.
+user-creation hook (`DESIGN.md` §13); until this task, `lib/sign-in.ts` treats `invite` as the first account only; making an account makes its
+`person`.
 
 **Accepts when:** the first account is made, a second is refused or allowed as the policy says, one holding an invitation is made under `invite`,
 and a password is reset only with mail set up.

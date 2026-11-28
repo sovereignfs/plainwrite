@@ -1,6 +1,6 @@
 import { coreNotices, userIdForSub } from '@sovereignfs/auth/core';
 import pkg from '../package.json' with { type: 'json' };
-import { required } from './config';
+import { getConfig } from '@/src/config/current';
 import { signIn } from './sign-in';
 import { sovereign } from './sovereign';
 import { tokenStore } from './stores';
@@ -11,11 +11,13 @@ import { tokenStore } from './stores';
  */
 export async function notices() {
   const { auth, database } = await signIn();
+  const { core } = getConfig().signIn;
+  if (!core) throw new Error('Core’s notices are answered only with a core.');
   return coreNotices({
     database,
     auth,
-    coreUrl: required('PLAINWRITE_CORE_URL'),
-    clientId: required('PLAINWRITE_CORE_CLIENT_ID'),
+    coreUrl: core.url,
+    clientId: core.clientId,
     dropRefreshToken: async (sub) => {
       await tokenStore.delete?.(sub);
     },

@@ -11,53 +11,23 @@ import {
   accountTables,
   createAuthPreset,
   keySecrets,
-  resolveAuthSettings,
-  resolveWaysIn,
   runMigrations,
   signUpPolicy,
 } from '@sovereignfs/auth/server';
 import { AppVault, VAULT_MIGRATIONS_TABLE, vaultMigrations } from '@sovereignfs/sdk/vault';
-import { required, setting } from './config';
+import { getConfig } from '@/src/config/current';
 import type { Database } from '@sovereignfs/auth/database';
 import { database as appDatabase } from './db';
 import { sovereign } from './sovereign';
 
-/** How this app signs people in (`@sovereignfs/auth`, auth.md §5): accounts of its own, core, or both, from its settings. */
+/** How this app signs people in (DESIGN.md §13.1): core only, or accounts of its own, as its settings say (src/config/sign-in.ts). */
 export function waysIn() {
-  return resolveWaysIn({
-    local: setting('PLAINWRITE_AUTH_LOCAL'),
-    signUp: setting('PLAINWRITE_AUTH_SIGNUP'),
-    coreUrl: setting('PLAINWRITE_CORE_URL'),
-  });
+  return getConfig().signIn.ways;
 }
 
-/** The password policy and the rest of the sign-in's settings, read with the app's prefix (auth.md §5). */
+/** The password policy and the rest of the sign-in's settings (auth.md §5). */
 export function signInSettings() {
-  const list = (name: string) =>
-    (setting(name) ?? '')
-      .split(',')
-      .map((entry) => entry.trim())
-      .filter(Boolean);
-  const number = (name: string, fallback: number) => Number(setting(name) ?? fallback) || fallback;
-  return resolveAuthSettings(
-    {
-      url: required('PLAINWRITE_URL'),
-      authSecret: { reveal: () => required('PLAINWRITE_AUTH_SECRET') },
-      authTrustedOrigins: list('PLAINWRITE_AUTH_TRUSTED_ORIGINS'),
-      authTrustedProxies: list('PLAINWRITE_AUTH_TRUSTED_PROXIES'),
-      authCookieDomain: undefined,
-      authPasswordMinLength: number('PLAINWRITE_AUTH_PASSWORD_MIN_LENGTH', 8),
-      authPasswordRequireUppercase: false,
-      authPasswordRequireLowercase: false,
-      authPasswordRequireNumber: false,
-      authPasswordRequireSymbol: false,
-      authRequireEmailVerification: false,
-      authWebauthnRpId: undefined,
-      authWebauthnRpName: 'Plainwrite',
-      authWebauthnOrigin: [],
-    },
-    { prefix: 'PLAINWRITE', appName: 'Plainwrite' },
-  );
+  return getConfig().signIn.settings;
 }
 
 async function make() {
@@ -78,6 +48,7 @@ async function make() {
         passwordReset: () => Promise.resolve(),
         accountCreated: () => Promise.resolve(),
       },
+      // `invite` admits the first account only, as `closed` does, until there are invitations to claim.
       registration: signUpPolicy(database, ways.signUp === 'open' ? 'open' : 'closed'),
       localAccounts: ways.local,
       plugins: [
