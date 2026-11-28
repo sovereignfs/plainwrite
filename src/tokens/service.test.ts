@@ -194,6 +194,36 @@ describe(`saving a token (${leg})`, () => {
     await expect(ownToken(database, t.editor.id, t.projectId)).resolves.toBeUndefined();
   });
 
+  it('keeps no token checked against a repository the project left while GitHub was asked', async () => {
+    const t = await team(database);
+    await connect(deps(), t.owner.id, t.projectId, to('asha/site', TOKENS.owner));
+    const real = deps();
+    let moved = false;
+    const outcome = await saveOwnToken(
+      {
+        ...real,
+        provider: (...args) => {
+          const provider = real.provider(...args);
+          return {
+            ...provider,
+            // The check's write: the owner connects another repository before it answers.
+            createBlob: async (bytes) => {
+              const another = to('asha/another', TOKENS.owner);
+              moved = (await connect(deps(), t.owner.id, t.projectId, another)).ok;
+              return provider.createBlob(bytes);
+            },
+          };
+        },
+      },
+      t.editor.id,
+      t.projectId,
+      { token: TOKENS.editor },
+    );
+    expect(moved).toBe(true);
+    expect(outcome).toEqual({ ok: false, error: expect.stringContaining('repository changed') });
+    await expect(ownToken(database, t.editor.id, t.projectId)).resolves.toBeUndefined();
+  });
+
   it('forgets a person’s own token and nobody else’s', async () => {
     const t = await team(database);
     await connect(deps(), t.owner.id, t.projectId, to('asha/site', TOKENS.owner));

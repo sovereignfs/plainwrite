@@ -1,6 +1,15 @@
 import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { CryptoError, fingerprintOfSealed, open, rewrap, seal } from './envelope';
+import {
+  CryptoError,
+  decrypt,
+  fingerprintOfSealed,
+  open,
+  payloadAad,
+  rewrap,
+  seal,
+  wrapAad,
+} from './envelope';
 import { ringOf } from './keys';
 
 const ring = (current = randomBytes(32), previous?: Buffer) => {
@@ -44,6 +53,24 @@ describe('a sealed secret', () => {
     const unknown = failure(() => open(sealed, binding, ring()));
     expect(unknown.failure).toBe('unknown_key');
     expect(unknown.message).not.toContain(SECRET);
+  });
+
+  // Opening fails if either layer refuses, so each is tried by itself: neither may lean on the other.
+  it('binds each of its two layers to the row and the purpose, and the wrapping to its key', () => {
+    const [, fingerprint = '', wrapped = '', payload = ''] = sealed.split('.');
+    const bytes = (text: string) => Buffer.from(text, 'base64url');
+    const unwrap = (aad: Buffer) => decrypt(keys.current.key, bytes(wrapped), aad);
+    const dataKey = unwrap(wrapAad(binding, fingerprint));
+    const read = (aad: Buffer) => decrypt(dataKey, bytes(payload), aad).toString();
+    expect(read(payloadAad(binding))).toBe(SECRET);
+    for (const other of [
+      { ...binding, id: 'row-2' },
+      { ...binding, purpose: 'other' },
+    ]) {
+      expect(failure(() => unwrap(wrapAad(other, fingerprint))).failure).toBe('cannot_open');
+      expect(failure(() => read(payloadAad(other))).failure).toBe('cannot_open');
+    }
+    expect(failure(() => unwrap(wrapAad(binding, '0'.repeat(16)))).failure).toBe('cannot_open');
   });
 
   it('does not open once any part of it is changed', () => {
