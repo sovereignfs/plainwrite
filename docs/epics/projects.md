@@ -30,7 +30,7 @@ once take turns (a test fails without it on PostgreSQL). `app/not-found.tsx` say
 not the person's. **Left out:** the repository's columns and `token_shared` (4.2, 4.3, 5.4); the other roles' operations and the access test of
 every route (3.2); the suite's frame (8.1).
 
-#### 📋 3.2 — Members and access: the permission in the statement
+#### ✅ 3.2 — Members and access: the permission in the statement
 
 **Goal:** owner, editor, contributor; nothing of a project reachable without membership. **Design:** §5.2, §12. **Depends on:** 3.1.
 
@@ -39,6 +39,13 @@ not found; the role table of §12, with "publish" an operation of its own that o
 
 **Accepts when:** every listed route, called as a non-member, answers not found, and as a contributor where an editor is needed, is refused; a test
 fails when a route is not listed.
+
+**Done as:** `ROLES` (`src/access/membership.ts`) is §12's table as operations, `publish` one of its own; `memberMay` holds a statement to the
+members who may do one. `src/projects/members.ts` lists a project's members and makes one an editor or a contributor, both for its owner,
+shown in its settings. `src/access/access.test.ts` calls every entry of `routes.ts` that belongs to a project as a stranger and as each role
+short of it, expects not found and nothing changed, and as each role allowed; a new entry fails it until it has a call. Nothing yet needs an
+editor, so that case is held by the test's shape and the roles' own test until media and publishing add one. **Left out:** removing a member
+and handing ownership over (3.4); inviting (3.3).
 
 #### 📋 3.3 — Invitations
 

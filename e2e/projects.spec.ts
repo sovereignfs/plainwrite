@@ -54,6 +54,9 @@ test('a person makes a project, renames it and finds it listed', async ({ page, 
   );
   await page.getByRole('button', { name: 'Rename' }).click();
   await expect(page.getByText('Renamed.')).toBeVisible();
+  // Its maker is its owner, and so far its only member.
+  await expect(page.getByRole('heading', { name: 'Members' })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Asha' })).toContainText('Owner');
   expect(await noSidewaysScroll(page)).toBe(true);
 
   await page.goto('/');

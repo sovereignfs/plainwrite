@@ -1,7 +1,7 @@
 /**
  * **Every page, route and operation, with who may use it** (DESIGN.md §5.2): the one list, which `routes.test.ts` holds to the files in
- * `app/` and to every server action, so that nothing is added without saying who may use it. Once there are projects, a test calls each of
- * their entries as someone who is not a member, and as a contributor where an editor is needed, and expects not found or refused.
+ * `app/` and to every server action, so that nothing is added without saying who may use it. `access.test.ts` calls each entry that
+ * belongs to a project as someone who is not a member, and as each member whose role is short of it, and expects not found.
  *
  * - `public`: anyone, signed in or not.
  * - `signed-in`: any signed-in account; what it touches is the account's own.
@@ -133,6 +133,12 @@ export const ACCESS: readonly Access[] = [
     address: 'app/actions.ts#signOut',
     who: 'public',
     note: 'Ends the caller’s own session, if any, and goes on through core’s sign-out for one from core.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/actions.ts#changeRoleAction',
+    who: 'owner',
+    note: 'Makes a member an editor or a contributor; never changes the owner.',
   },
   {
     kind: 'action',

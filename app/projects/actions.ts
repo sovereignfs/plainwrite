@@ -6,6 +6,7 @@ import type { ActionResult } from '@sovereignfs/ui';
 import { actingPerson } from '@/src/auth/session';
 import { getConfig } from '@/src/config/current';
 import { getDatabase } from '@/src/db/boot';
+import { changeRole } from '@/src/projects/members';
 import { createProject, NOT_FOUND, renameProject } from '@/src/projects/projects';
 
 // A server action is a public endpoint, whatever the page around it checks: each finds the person from the session, and the operation it
@@ -53,4 +54,27 @@ export async function renameProjectAction(
   if (!renamed.ok) return { ok: false, error: renamed.error };
   refresh();
   return { ok: true, message: 'Renamed.' };
+}
+
+export async function changeRoleAction(
+  projectId: string,
+  personId: string,
+  _previous: ActionResult | null,
+  form: FormData,
+): Promise<ActionResult> {
+  const person = await actingPerson();
+  if (!person) return SIGN_IN;
+  if (typeof projectId !== 'string' || typeof personId !== 'string') {
+    return { ok: false, error: NOT_FOUND };
+  }
+  const changed = await changeRole(
+    await getDatabase(),
+    person.id,
+    projectId,
+    personId,
+    text(form, 'role'),
+  );
+  if (!changed.ok) return { ok: false, error: changed.error };
+  refresh();
+  return { ok: true, message: 'Saved.' };
 }

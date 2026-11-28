@@ -1,3 +1,10 @@
+/* A box's padding is part of its width: the design system's rows and fields fill their place and no more. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: var(--sv-font-family);
@@ -11,6 +18,8 @@ body {
   margin: 0 auto;
   padding: var(--sv-space-6) var(--sv-space-4);
   display: grid;
+  /* One column that never grows past the page, whatever long word a child holds. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sv-space-4);
 }
 
@@ -25,6 +34,7 @@ body {
 
 .page h2 {
   margin: 0;
+  font-size: var(--sv-font-size-lg);
 }
 
 /* A form of its own on a page: its fields one under another. */
@@ -46,4 +56,18 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   gap: var(--sv-space-3);
+}
+
+.members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-2);
+}
+
+/* An address is one long word: it breaks where it must. */
+.members li {
+  overflow-wrap: anywhere;
 }

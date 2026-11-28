@@ -10,13 +10,27 @@ import { appTable } from '../db/tables';
 export type Role = 'owner' | 'editor' | 'contributor';
 
 /**
- * What can be done in a project, and who may: `view` it, as every member does; `manage` it (its repository and token, sharing, the site's
- * model, its members, deleting it), as its owner does.
+ * What can be done in a project (DESIGN.md §12), and so what a statement is held to:
+ *
+ * - `view`: see the project, its drafts and its library.
+ * - `draft`: make and edit drafts, and mark one ready.
+ * - `discardOthers`: discard a draft someone else wrote.
+ * - `upload`: put a file in the media library.
+ * - `publish`: commit to the site. **An operation of its own,** whoever's token carries it: a shared token lends GitHub access, never
+ *   the right to publish.
+ * - `manage`: the repository and its token, sharing, the site's model, the members, deleting the project.
  */
-export type Operation = 'view' | 'manage';
+export type Operation = 'view' | 'draft' | 'discardOthers' | 'upload' | 'publish' | 'manage';
+
+const EVERYONE: readonly Role[] = ['owner', 'editor', 'contributor'];
+const EDITORS: readonly Role[] = ['owner', 'editor'];
 
 export const ROLES: Readonly<Record<Operation, readonly Role[]>> = {
-  view: ['owner', 'editor', 'contributor'],
+  view: EVERYONE,
+  draft: EVERYONE,
+  discardOthers: EDITORS,
+  upload: EDITORS,
+  publish: EDITORS,
   manage: ['owner'],
 };
 
