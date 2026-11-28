@@ -5,7 +5,8 @@ body {
   background: var(--sv-color-surface);
 }
 
-main {
+/* The app's own plain pages. The sign-in pages are the design system's card, which lays itself out. */
+.page {
   max-width: 40rem;
   margin: 0 auto;
   padding: var(--sv-space-6) var(--sv-space-4);
@@ -13,15 +14,11 @@ main {
   gap: var(--sv-space-4);
 }
 
-form {
-  display: flex;
-  gap: var(--sv-space-2);
+.page p {
+  margin: 0;
 }
 
-ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
+.page form {
+  display: flex;
   gap: var(--sv-space-2);
 }

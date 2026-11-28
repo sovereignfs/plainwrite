@@ -12,8 +12,10 @@ export default async function Home() {
   const name = user.name ?? user.email;
 
   return (
-    <main>
-      <PageHeader title="Plainwrite" description={`Signed in as ${name}`} />
+    <main className="page">
+      <PageHeader title="Plainwrite" />
+      {/* In the page and not the header's description, which a phone's width leaves out. */}
+      <p>Signed in as {name}.</p>
       <p>Your projects will be listed here.</p>
       <form action={signOut}>
         <ButtonLink href="/security" variant="secondary">

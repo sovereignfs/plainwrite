@@ -195,6 +195,12 @@ export class FakeGitHub {
       for await (const chunk of request) chunks.push(chunk as Buffer);
       const text = Buffer.concat(chunks).toString('utf8');
 
+      // For whatever waits for the server to be up; not part of GitHub.
+      if (url.pathname === '/__fake/health') {
+        send(200, { status: 'ok' });
+        return;
+      }
+
       const planted = this.failures.findIndex(
         (f) => (!f.method || f.method === method) && (!f.path || f.path.test(url.pathname)),
       );

@@ -26,7 +26,7 @@ export default async function SecurityPage({
   const outcome = OUTCOMES.find((each) => each === link);
   const sessions = await listSessions(database, session.user.id, session.session.id);
   return (
-    <main>
+    <main className="page">
       <PageHeader
         title="Security"
         action={

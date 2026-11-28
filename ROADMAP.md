@@ -43,7 +43,7 @@ fake GitHub answers a commit.
 | 5   | [1.5](docs/epics/foundation.md) | Headers, CSP and the access list  | P0       | 1.3        | ✅     |
 | 6   | [1.6](docs/epics/foundation.md) | The job runner                    | P0       | 1.4        | ✅     |
 | 7   | [1.9](docs/epics/foundation.md) | A fake GitHub for tests           | P0       | 1.2        | ✅     |
-| 8   | [1.7](docs/epics/foundation.md) | Browser tests                     | P0       | 1.4, 1.9   | 📋     |
+| 8   | [1.7](docs/epics/foundation.md) | Browser tests                     | P0       | 1.4, 1.9   | ✅     |
 | 9   | [1.8](docs/epics/foundation.md) | The image and deployment setups   | P0       | 1.4, 1.6   | 📋     |
 
 ### Milestone B — The spike

@@ -1,5 +1,8 @@
 node_modules/
 .next/
+# Browser tests' output.
+playwright-report/
+test-results/
 # Made by Next.js and TypeScript on each build.
 next-env.d.ts
 tsconfig.tsbuildinfo

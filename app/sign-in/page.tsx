@@ -34,7 +34,7 @@ export default async function SignInPage({
   // Sign-up is open, or closed to everyone but the first account (auth.md §5).
   const first = (await database.run('SELECT 1 AS found FROM users LIMIT 1')).rows.length === 0;
   return (
-    <main>
+    <>
       <AuthCard
         brand={<BrandBadge name="Plainwrite" />}
         title="Sign in to Plainwrite"
@@ -48,6 +48,6 @@ export default async function SignInPage({
           problem={error}
         />
       </AuthCard>
-    </main>
+    </>
   );
 }

@@ -19,7 +19,7 @@ export default async function SignUpPage({
   const open = ways.local && (ways.signUp === 'open' || first);
   const policy = signInSettings().passwordPolicy;
   return (
-    <main>
+    <>
       <AuthCard brand={<BrandBadge name="Plainwrite" />} title="Create your account" legal={false}>
         {open ? (
           <SignUpPanel returnTo={returnTo} policy={policy} hint={describePasswordPolicy(policy)} />
@@ -34,6 +34,6 @@ export default async function SignUpPage({
           </>
         )}
       </AuthCard>
-    </main>
+    </>
   );
 }

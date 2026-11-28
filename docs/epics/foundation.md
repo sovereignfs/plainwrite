@@ -132,7 +132,7 @@ and the policy test failing on `'unsafe-inline'`.
 claim won by exactly one of several connections racing, as separate processes would, on a file, sqld and PostgreSQL, and failing when every
 claimer is told it won; the built server stopping on `SIGTERM`.
 
-#### 📋 1.7 — Browser tests
+#### ✅ 1.7 — Browser tests
 
 **Goal:** Playwright in Chromium and WebKit, at desktop and phone widths, against a built Plainwrite. **Design:** §14. **Depends on:** 1.4, 1.9.
 
@@ -140,6 +140,15 @@ claimer is told it won; the built server stopping on `SIGTERM`.
 network.
 
 **Accepts when:** one test signs up and sees the empty home on both browsers and both widths.
+
+**Done as** (2026-11-28): Shopper's Playwright setup: the built app started by `scripts/serve-standalone.mjs` on a SQLite file of its own (or
+the database the environment names), every setting blanked so that a developer's `.env` cannot reach it, and the fake GitHub beside it
+(`e2e/fake-github-server.ts`); Chromium and WebKit at a desktop's and a phone's width; CI runs them. Tests: a person signs up, sees the empty
+home and signs out with no refusal by the policy, no console error and nothing from another site; the password as typed is never sent; the
+security headers on a page, an API answer and a 404; an inline handler refused. Each test has its own address, as a proxy would report it, so
+that the sign-in's rate limits do not meet one another. Changed in the template's pages on the way: the sign-in pages no longer nest the
+card's `main` in another, the home page says who is signed in in the page (a phone hides the header's description), and the page styles no
+longer reach into the design system's forms. Verified: 20 tests, on both browsers and widths.
 
 #### 📋 1.8 — The image and deployment setups
 

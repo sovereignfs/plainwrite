@@ -1,0 +1,59 @@
+import { expect, type Page, test as base } from '@playwright/test';
+
+/** What the browser tests share. */
+
+/**
+ * `test`, with each test's browser at an address of its own, as the proxy in front of an instance would report it: the sign-in's rate limits
+ * count by address, and every test here signs up.
+ */
+export const test = base.extend<{ ownAddress: null }>({
+  ownAddress: [
+    async ({ context }, use) => {
+      const part = () => Math.floor(Math.random() * 250);
+      await context.setExtraHTTPHeaders({
+        'x-forwarded-for': `10.${part()}.${part()}.${1 + part()}`,
+      });
+      await use(null);
+    },
+    { auto: true },
+  ],
+});
+export const PASSWORD = 'correct horse battery';
+
+let counter = 0;
+/** An address no other test has used: the instance is shared, and an account is made once. */
+export const newEmail = (label = 'person'): string =>
+  `${label}-${process.pid}-${Date.now()}-${++counter}@example.com`;
+
+/** Collects what the browser refuses under the page's policy, from the first page the context opens. */
+export async function recordViolations(page: Page): Promise<() => Promise<string[]>> {
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    (window as unknown as { __violations: string[] }).__violations = seen;
+    document.addEventListener('securitypolicyviolation', (event) => {
+      seen.push(`${event.effectiveDirective} ${event.blockedURI}`);
+    });
+  });
+  return () =>
+    page.evaluate(() => (window as unknown as { __violations?: string[] }).__violations ?? []);
+}
+
+/**
+ * Fills the sign-up form on the open page. The page is rendered by the server and then hydrated, and React sets a controlled field back to
+ * its state when it hydrates, so the fields are filled until they hold what was typed.
+ */
+export async function fillSignUp(
+  page: Page,
+  { name, email, password }: { name: string; email: string; password: string },
+): Promise<void> {
+  const fields = [
+    [page.getByLabel('Name'), name],
+    [page.getByLabel('Email'), email],
+    [page.getByLabel('Password', { exact: true }), password],
+    [page.getByLabel('Confirm password'), password],
+  ] as const;
+  await expect(async () => {
+    for (const [field, value] of fields) await field.fill(value);
+    for (const [field, value] of fields) await expect(field).toHaveValue(value, { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+}
