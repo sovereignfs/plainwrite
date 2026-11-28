@@ -152,24 +152,38 @@ async function findWaiting(
   database: Database,
   token: string,
   now: number,
-): Promise<{ createdBy: string } | undefined> {
+): Promise<{ createdBy: string; email: string } | undefined> {
   if (!TOKEN_PATTERN.test(token)) return undefined;
   const hash = hashToken(token);
-  const row = await dbGet<{ tokenHash: string; createdBy: string }>(
+  const row = await dbGet<{ tokenHash: string; createdBy: string; email: string }>(
     database,
-    sql`SELECT token_hash AS "tokenHash", created_by AS "createdBy" FROM ${appTable(database, 'invitation')}
-        WHERE token_hash = ${hash} AND ${waiting(now)}`,
+    sql`SELECT token_hash AS "tokenHash", created_by AS "createdBy", email
+        FROM ${appTable(database, 'invitation')} WHERE token_hash = ${hash} AND ${waiting(now)}`,
   );
   return row && sameHash(row.tokenHash, hash) ? row : undefined;
 }
 
-/** Whether a link is waiting to be accepted: what lets its holder make an account where sign-up is by invitation (§13.1). */
+/** Whether a link is waiting to be accepted. */
 export async function invitationIsWaiting(
   database: Database,
   token: string,
   now = Date.now(),
 ): Promise<boolean> {
   return (await findWaiting(database, token, now)) !== undefined;
+}
+
+/**
+ * Whether an account may be made for `email` with this link, where sign-up is by invitation (§13.1): the invitation is waiting and was sent
+ * to that address. One address makes one account, so one link does.
+ */
+export async function invitationAdmits(
+  database: Database,
+  token: string,
+  email: string,
+  now = Date.now(),
+): Promise<boolean> {
+  const found = await findWaiting(database, token, now);
+  return found !== undefined && found.email.toLowerCase() === email.toLowerCase();
 }
 
 /**

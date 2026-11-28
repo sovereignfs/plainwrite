@@ -5,7 +5,12 @@ import { appTable } from '../db/tables';
 import { testTarget } from '../db/test-support';
 import { MemoryMailer } from '../mail/memory';
 import { ensurePerson } from '../people/people';
-import { createInvitation, invitationIsWaiting, revokeInvitation } from '../projects/invitations';
+import {
+  createInvitation,
+  invitationAdmits,
+  invitationIsWaiting,
+  revokeInvitation,
+} from '../projects/invitations';
 import { createProject } from '../projects/projects';
 import { heldInRequest, registrationFor } from './policy';
 import { resetAddress } from './reset';
@@ -118,7 +123,7 @@ describe(`sign-up by invitation (${leg})`, () => {
     expect((await signUp(t, 'first@example.com')).reply.status).toBe(200);
     const stranger = await signUp(t, 'stranger@example.com');
     expect(stranger.reply.status).toBe(422);
-    expect(stranger.reply.body).toMatchObject({ code: 'SIGNUP_CLOSED' });
+    expect(stranger.reply.body).toMatchObject({ code: 'INVITE_REQUIRED' });
     const invited = await signUp(t, 'invited@example.com');
     expect(invited.reply.status).toBe(200);
     expect(invited.client.signedIn()).toBe(true);
@@ -134,7 +139,7 @@ describe(`sign-up by invitation (${leg})`, () => {
       name: 'Core',
     });
     await expect(decide(user, null, { name: 'Core' }, { via: 'local' })).rejects.toMatchObject({
-      body: { code: 'SIGNUP_CLOSED' },
+      body: { code: 'INVITE_REQUIRED' },
     });
   });
 });
@@ -144,7 +149,7 @@ describe(`sign-up with an invitation’s link (${leg})`, () => {
   beforeAll(async () => {
     t = await makeAuth({
       signUp: 'invite',
-      holdsInvitation: heldInRequest((token) => invitationIsWaiting(t.app, token)),
+      holdsInvitation: heldInRequest((token, email) => invitationAdmits(t.app, token, email)),
     });
   });
   afterAll(async () => t.close());
@@ -157,7 +162,7 @@ describe(`sign-up with an invitation’s link (${leg})`, () => {
       ...(invitation === undefined ? {} : { invitation }),
     });
 
-  it('makes an account for whoever sends the token of a waiting invitation, whatever their address', async () => {
+  it('makes an account for the address a waiting invitation was sent to, with its token, and for no other', async () => {
     expect((await signUp(t, 'asha@example.com')).reply.status).toBe(200);
     const asha = await ensurePerson(t.app, {
       id: String((await t.store.run('SELECT id FROM users')).rows[0]?.id),
@@ -179,20 +184,25 @@ describe(`sign-up with an invitation’s link (${leg})`, () => {
     const waiting = await invite();
 
     for (const [email, token] of [
-      ['none@example.com', undefined],
-      ['wrong@example.com', 'a'.repeat(43)],
-      ['revoked@example.com', taken.token],
-      ['number@example.com', 7],
-      ['list@example.com', [waiting.token]],
+      ['invited@example.com', undefined],
+      ['invited@example.com', 'a'.repeat(43)],
+      ['invited@example.com', taken.token],
+      ['invited@example.com', 7],
+      ['invited@example.com', [waiting.token]],
+      // A link passed on to someone else makes them no account.
+      ['elsewhere@example.com', waiting.token],
     ] as const) {
       const refused = await join(email, token);
-      expect(refused.body, email).toMatchObject({ code: 'SIGNUP_CLOSED' });
+      expect(refused.body, `${email} ${String(token)}`).toMatchObject({ code: 'INVITE_REQUIRED' });
     }
-    const made = await join('elsewhere@example.com', waiting.token);
+    const made = await join('Invited@Example.com', waiting.token);
     expect(made.status).toBe(200);
-    // Making the account joins nothing: the link still waits to be accepted.
+    // Making the account joins nothing: the link still waits to be accepted, and makes no second account.
     await expect(invitationIsWaiting(t.app, waiting.token)).resolves.toBe(true);
-    expect(await accounts(t)).toEqual(['asha@example.com', 'elsewhere@example.com']);
+    expect((await join('another@example.com', waiting.token)).body).toMatchObject({
+      code: 'INVITE_REQUIRED',
+    });
+    expect(await accounts(t)).toEqual(['asha@example.com', 'invited@example.com']);
   });
 });
 

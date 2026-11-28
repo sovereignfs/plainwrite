@@ -488,7 +488,7 @@ So history says who wrote each change and whose access pushed it. Without a comm
   gives an address and a role; the link is shown once to send by hand, and mailed to the address where there is mail. It is a random token of
   which only the hash is stored, works for 14 days and for one acceptance, and the owner can revoke it; a project has at most 20 waiting.
   `/invite/<token>` says who invited and nothing else, one page for every link that does not work. **Whoever holds the link can accept it,**
-  whatever address it was sent to.
+  whatever address it was sent to, once signed in (making an account by it is narrower, §13.1).
 - **Leaving and removal:** a member's drafts stay with the project. A removed member's token for the project is deleted.
 - **Deleting a project** deletes its drafts, tokens, members and history in Plainwrite, after its name is typed. The repository is not
   touched: `plainwrite.json` and the media branch stay in it.
@@ -515,8 +515,8 @@ So history says who wrote each change and whose access pushed it. Without a comm
 - A session from core is checked against it every hour; signing out goes through core's sign-out.
 - **Who may sign up** standalone is `PLAINWRITE_AUTH_SIGNUP`: `open`, `closed` (the first account only) or `invite` (the first account, then
   invitation holders). Unset, it is `closed`, as the contract has it; Plainwrite's own setups set `invite`. Signing in through core always gets
-  an account. An invitation holder is whoever sends the token of a waiting invitation, whatever address they sign up with; making the account
-  does not use the link up, joining its project does.
+  an account. **Under `invite` a link makes an account only for the address its invitation was sent to,** so that a link passed on makes none
+  of its own; making the account does not use the link up, joining its project does.
 - **Making an account** makes its person (name and email, kept in step with core in suite mode) and nothing else; there is no project until one is
   made or an invitation is claimed. A person that could not be made then is made on the account's next signed-in page; the sign-up never fails for
   it.

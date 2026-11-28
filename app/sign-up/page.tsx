@@ -1,6 +1,6 @@
 import { describePasswordPolicy, safeReturnTo } from '@sovereignfs/auth';
 import { sendOnIfSignedIn } from '@/src/auth/session';
-import { signInSettings, signUpOffered } from '@/src/auth/server';
+import { signInSettings, signUpOffered, waysIn } from '@/src/auth/server';
 import { invitationIn } from '@/src/projects/invite-path';
 import { AuthCard, AuthFooter, AuthLink, AuthNotice, BrandBadge } from '../ui';
 import { SignUpPanel } from './panel';
@@ -20,12 +20,17 @@ export default async function SignUpPage({
     <>
       <AuthCard brand={<BrandBadge name="Plainwrite" />} title="Create your account" legal={false}>
         {open ? (
-          <SignUpPanel
-            returnTo={returnTo}
-            invitation={invitationIn(returnTo)}
-            policy={policy}
-            hint={describePasswordPolicy(policy)}
-          />
+          <>
+            {waysIn().signUp === 'invite' && invitationIn(returnTo) !== undefined ? (
+              <AuthNotice>Use the email address your invitation was sent to.</AuthNotice>
+            ) : null}
+            <SignUpPanel
+              returnTo={returnTo}
+              invitation={invitationIn(returnTo)}
+              policy={policy}
+              hint={describePasswordPolicy(policy)}
+            />
+          </>
         ) : (
           <>
             <AuthNotice tone="warning">Making an account here is closed.</AuthNotice>

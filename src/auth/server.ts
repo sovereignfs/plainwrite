@@ -11,7 +11,7 @@ import type { Mailer } from '../mail/mailer';
 import { getMailer } from '../mail/current';
 import { resetMessage, verificationMessage } from '../mail/templates';
 import { type Account, ensurePerson } from '../people/people';
-import { invitationIsWaiting } from '../projects/invitations';
+import { invitationAdmits, invitationIsWaiting } from '../projects/invitations';
 import { invitationIn } from '../projects/invite-path';
 import { heldInRequest, type HoldsInvitation, registrationFor } from './policy';
 import { sovereign } from './sovereign';
@@ -124,8 +124,8 @@ async function make() {
     config: config.signIn,
     database,
     mailer: getMailer(),
-    holdsInvitation: heldInRequest(async (token) =>
-      invitationIsWaiting(await getDatabase(), token),
+    holdsInvitation: heldInRequest(async (token, email) =>
+      invitationAdmits(await getDatabase(), token, email),
     ),
     onAccountCreated: async (account) => {
       await ensurePerson(await getDatabase(), account);

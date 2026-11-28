@@ -17,7 +17,7 @@ export function invitationMessage(to: string, invitedBy: string, link: string): 
   return {
     to,
     subject: 'An invitation on Plainwrite',
-    text: `${invitedBy} invites you to work with them on Plainwrite:\n\n${link}\n\nThe link can be used once and works for 14 days. If you did not expect it, ignore it: you join nothing until you accept.\n`,
+    text: `${invitedBy} invites you to work with them on Plainwrite:\n\n${link}\n\nIf you need an account there, make it with this email address. The link can be used once and works for 14 days. If you did not expect it, ignore it: you join nothing until you accept.\n`,
   };
 }
 

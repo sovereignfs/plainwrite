@@ -11,6 +11,7 @@ import {
   createInvitation,
   hashToken,
   INVITATION_TTL_MS,
+  invitationAdmits,
   invitationIsWaiting,
   MAX_WAITING_INVITATIONS,
   previewInvitation,
@@ -100,6 +101,17 @@ describe(`invitations (${leg})`, () => {
     const { token } = await invite(asha.id, projectId);
     await expect(previewInvitation(database, token, NOW)).resolves.toEqual({ invitedBy: 'Asha' });
     await expect(invitationIsWaiting(database, token, NOW)).resolves.toBe(true);
+  });
+
+  it('admits a new account only for the address it was sent to, while it waits', async () => {
+    const { asha, projectId } = await setUp();
+    const { token } = await invite(asha.id, projectId, 'editor', 'Ben.Silva@example.com');
+    const admits = (email: string, now = NOW) => invitationAdmits(database, token, email, now);
+    await expect(admits('ben.silva@example.com')).resolves.toBe(true);
+    await expect(admits('chen@example.com')).resolves.toBe(false);
+    await expect(admits('ben.silva@example.com', NOW + INVITATION_TTL_MS)).resolves.toBe(false);
+    await accept((await someone('Ben')).id, token);
+    await expect(admits('ben.silva@example.com')).resolves.toBe(false);
   });
 
   it('does not work once expired, revoked, used or made up, and says nothing of which', async () => {
