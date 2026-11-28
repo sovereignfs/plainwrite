@@ -1,11 +1,11 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { GITHUB_TOKENS } from './github-tokens.ts';
 import { fillSignUp, newEmail, PASSWORD, recordViolations, test } from './helpers.ts';
+import { PORTS } from './ports.ts';
 
 /**
  * Journey 1 (DESIGN.md §3): a project connected to an Astro site gets a model drafted from its content config, changed and committed. The
- * built server parses the config, so this also shows the parser is in it. The fake GitHub is one for the whole run, so the repository is
- * set up by whichever browser comes first and is read by the others.
+ * built server parses the config, so this also shows the parser is in it.
  */
 async function fill(field: Locator, value: string) {
   await expect(async () => {
@@ -30,12 +30,25 @@ async function connected(page: Page, repository: string) {
   await page.getByRole('link', { name: 'Back' }).click();
 }
 
+/**
+ * A repository of this attempt's own on the fake GitHub, made from a template: the fake is one for the whole run, and a test tried again
+ * must find the site as the first attempt did.
+ */
+async function repository(request: APIRequestContext, template: 'site' | 'drifted') {
+  const name = `${template}-${process.pid}-${Date.now()}`;
+  const made = await request.post(`http://127.0.0.1:${PORTS.github}/__fake/repositories`, {
+    data: { template, name },
+  });
+  expect(made.status()).toBe(201);
+  return `asha/${name}`;
+}
+
 test('an owner sets up a site from its content config, and members see its collections', async ({
   page,
-}, info) => {
+  request,
+}) => {
   const violations = await recordViolations(page);
-  // A repository of this browser's own, so that each finds it without a model.
-  await connected(page, `asha/site-${info.project.name}`);
+  await connected(page, await repository(request, 'site'));
   await expect(page.getByText('The site has no plainwrite.json yet')).toBeVisible();
   await page.getByRole('link', { name: 'Set up the site' }).click();
   const file = page.getByLabel('plainwrite.json');
@@ -65,9 +78,10 @@ test('an owner sets up a site from its content config, and members see its colle
 
 test('an owner is warned where Astro requires what the model leaves out, and commits the fix', async ({
   page,
-}, info) => {
+  request,
+}) => {
   const violations = await recordViolations(page);
-  await connected(page, `asha/drifted-${info.project.name}`);
+  await connected(page, await repository(request, 'drifted'));
   const warning = '“posts.date” is required in Astro and not in Plainwrite.';
   await expect(page.getByText(warning)).toBeVisible();
   await page.getByRole('link', { name: `Fix in plainwrite.json: ${warning}` }).click();

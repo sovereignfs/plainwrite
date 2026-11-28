@@ -141,6 +141,11 @@ export class FakeGitHub {
   private failures: PlantedFailure[] = [];
   private server: Server | undefined;
   private truncateOver: number | undefined;
+  /**
+   * Repositories a test of the running server may ask for, by a template's name: `POST /__fake/repositories` with `{ template, name }`.
+   * Not part of GitHub.
+   */
+  readonly templates = new Map<string, Omit<RepositoryOptions, 'name'>>();
   /** Every request answered, in order, for a test that counts calls. */
   readonly requests: Seen[] = [];
   url = '';
@@ -202,6 +207,17 @@ export class FakeGitHub {
       // For whatever waits for the server to be up; not part of GitHub.
       if (url.pathname === '/__fake/health') {
         send(200, { status: 'ok' });
+        return;
+      }
+      if (method === 'POST' && url.pathname === '/__fake/repositories') {
+        const { template, name } = JSON.parse(text) as { template: string; name: string };
+        const options = this.templates.get(template);
+        if (!options || this.repositories.has(`${options.owner}/${name}`.toLowerCase())) {
+          send(422, { message: 'no such template, or the name is taken' });
+          return;
+        }
+        this.createRepository({ ...options, name });
+        send(201, { name });
         return;
       }
 
