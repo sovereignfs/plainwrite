@@ -26,7 +26,8 @@ export interface Project {
   } | null;
 }
 
-interface Row {
+/** A row of a statement that selects `PROJECT_COLUMNS`. */
+export interface ProjectRow {
   id: string;
   name: string;
   role: Role;
@@ -36,7 +37,15 @@ interface Row {
   tokenShared: number | string;
 }
 
-const project = ({ id, name, role, repoOwner, repoName, branch, tokenShared }: Row): Project => ({
+export const projectOf = ({
+  id,
+  name,
+  role,
+  repoOwner,
+  repoName,
+  branch,
+  tokenShared,
+}: ProjectRow): Project => ({
   id,
   name,
   role,
@@ -47,7 +56,8 @@ const project = ({ id, name, role, repoOwner, repoName, branch, tokenShared }: R
       : null,
 });
 
-const columns = sql`p.id AS id, p.name AS name, m.role AS role, p.repo_owner AS "repoOwner", p.repo_name AS "repoName", p.branch AS branch, p.token_shared AS "tokenShared"`;
+/** What a statement over a person's `member` row, as `m`, and its `project`, as `p`, selects to make a `Project` of. */
+export const PROJECT_COLUMNS = sql`p.id AS id, p.name AS name, m.role AS role, p.repo_owner AS "repoOwner", p.repo_name AS "repoName", p.branch AS branch, p.token_shared AS "tokenShared"`;
 
 /** What an act did, or why not, in words for the person. `not-found` is also every refusal. */
 export type Outcome<T> =
@@ -57,15 +67,15 @@ export const NOT_FOUND = 'That project was not found.';
 
 /** The person's projects, by name. */
 export async function listProjects(database: Database, personId: string): Promise<Project[]> {
-  const rows = await dbAll<Row>(
+  const rows = await dbAll<ProjectRow>(
     database,
-    sql`SELECT ${columns}
+    sql`SELECT ${PROJECT_COLUMNS}
         FROM ${appTable(database, 'member')} AS m
         JOIN ${appTable(database, 'project')} AS p ON p.id = m.project_id
         WHERE m.person_id = ${personId}
         ORDER BY lower(p.name), p.id`,
   );
-  return rows.map(project);
+  return rows.map(projectOf);
 }
 
 /** One project, for a member of it; nothing for anyone else. */
@@ -74,14 +84,14 @@ export async function getProject(
   personId: string,
   projectId: string,
 ): Promise<Project | undefined> {
-  const row = await dbGet<Row>(
+  const row = await dbGet<ProjectRow>(
     database,
-    sql`SELECT ${columns}
+    sql`SELECT ${PROJECT_COLUMNS}
         FROM ${appTable(database, 'member')} AS m
         JOIN ${appTable(database, 'project')} AS p ON p.id = m.project_id
         WHERE m.person_id = ${personId} AND m.project_id = ${projectId}`,
   );
-  return row && project(row);
+  return row && projectOf(row);
 }
 
 /** Makes a project with a name, and its maker as its owner, within the number of projects one person may own (§17). */

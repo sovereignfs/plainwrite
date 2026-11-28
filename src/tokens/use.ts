@@ -1,19 +1,26 @@
 import { sql } from 'drizzle-orm';
-import { may, memberMay } from '../access/membership';
+import { may, roleMay } from '../access/membership';
 import type { Database } from '../db/client';
 import { dbAll } from '../db/exec';
 import { appTable } from '../db/tables';
 import { ProviderError } from '../provider/errors';
 import type { Provider } from '../provider/types';
-import { getProject, NOT_FOUND, type Project } from '../projects/projects';
+import {
+  NOT_FOUND,
+  type Project,
+  PROJECT_COLUMNS,
+  type ProjectRow,
+  projectOf,
+} from '../projects/projects';
 import { type Candidate, chooseToken, type Purpose } from './choose';
 import { openToken } from './secret';
 import type { TokenDeps } from './service';
 
 /**
- * **The one way to a project's repository** (DESIGN.md §11.4): the acting person's role is asked first, in the statement that reads the
- * tokens, then one token is chosen and opened for the work, and what GitHub says of it on the way is kept. A caller never holds a token,
- * only a provider.
+ * **The one way to a project's repository** (DESIGN.md §11.4): one statement reads the acting person's role, the project's repository and
+ * the tokens that may be chosen, so that **no token reaches a repository other than the one the project had when it was read**, however
+ * the project changes meanwhile. One token is chosen and opened for the work, and what GitHub says of it on the way is kept. A caller
+ * never holds a token, only a provider.
  */
 export type WithRepository<T> =
   | {
@@ -34,17 +41,22 @@ export interface UsedToken {
   readonly githubId: number;
 }
 
-interface Row {
-  id: string;
+interface TokenRow {
+  tokenId: string;
   login: string;
   githubId: number | string;
-  personId: string;
+  holderId: string;
   secret: string;
   state: Candidate['state'];
   expiresAt: number | string | null;
   lastUsedAt: number | string | null;
   isOwners: number | boolean;
 }
+
+/** The project, once for each token read with it; once, with nothing in a token's columns, where none was. */
+type Row = ProjectRow & (TokenRow | { [Column in keyof TokenRow]: null });
+
+const holdsToken = (row: Row): row is ProjectRow & TokenRow => row.tokenId !== null;
 
 /** `last_used_at` is written again only when it is this old: a use need not be a write. */
 const TOUCH_AFTER_MS = 60 * 60 * 1000;
@@ -62,43 +74,47 @@ export async function withRepository<T>(
   // Only the two tokens that may be chosen are read, and only for someone whose role allows the operation.
   const rows = await dbAll<Row>(
     database,
-    sql`SELECT t.id AS id, t.login AS login, t.github_id AS "githubId", t.person_id AS "personId", t.secret AS secret,
-               t.state AS state, t.expires_at AS "expiresAt",
-               t.last_used_at AS "lastUsedAt", CASE WHEN t.person_id = p.owner_id THEN 1 ELSE 0 END AS "isOwners"
-        FROM ${appTable(database, 'github_token')} AS t
-        JOIN ${appTable(database, 'project')} AS p ON p.id = t.project_id
-        WHERE t.project_id = ${projectId} AND (t.person_id = ${personId} OR t.person_id = p.owner_id)
-          AND ${memberMay(database, sql`${projectId}`, personId, operation)}`,
+    sql`SELECT ${PROJECT_COLUMNS}, t.id AS "tokenId", t.login AS login, t.github_id AS "githubId", t.person_id AS "holderId",
+               t.secret AS secret, t.state AS state, t.expires_at AS "expiresAt", t.last_used_at AS "lastUsedAt",
+               CASE WHEN t.person_id = p.owner_id THEN 1 ELSE 0 END AS "isOwners"
+        FROM ${appTable(database, 'member')} AS m
+        JOIN ${appTable(database, 'project')} AS p ON p.id = m.project_id
+        LEFT JOIN ${appTable(database, 'github_token')} AS t
+          ON t.project_id = p.id AND (t.person_id = m.person_id OR t.person_id = p.owner_id)
+            AND ${roleMay(sql`m.role`, operation)}
+        WHERE m.person_id = ${personId} AND m.project_id = ${projectId}`,
   );
-  const project = await getProject(database, personId, projectId);
-  if (!project || !may(project.role, operation)) return { status: 'not-found', error: NOT_FOUND };
+  const [first] = rows;
+  if (!first || !may(first.role, operation)) return { status: 'not-found', error: NOT_FOUND };
+  const project = projectOf(first);
   if (!project.repository) return { status: 'no-repository' };
-  const candidate = (row: Row | undefined): Candidate | undefined =>
+  const tokens = rows.filter(holdsToken);
+  const candidate = (row: TokenRow | undefined): Candidate | undefined =>
     row && {
-      id: row.id,
+      id: row.tokenId,
       state: row.state,
       expiresAt: row.expiresAt === null ? null : Number(row.expiresAt),
     };
-  const owners = rows.find((row) => Number(row.isOwners) === 1);
-  const own = rows.find((row) => row.personId === personId);
+  const owners = tokens.find((row) => Number(row.isOwners) === 1);
+  const own = tokens.find((row) => row.holderId === personId);
   const choice = chooseToken(
     purpose,
     { shared: project.tokenShared, owners: candidate(owners), own: candidate(own) },
     now(),
   );
   if ('needs' in choice) return { status: 'needs-token', whose: choice.needs };
-  const row = rows.find((each) => each.id === choice.use);
+  const row = tokens.find((each) => each.tokenId === choice.use);
   if (!row) throw new Error('the token chosen is not among those read');
 
-  const provider = deps.provider(openToken(row.secret, row.id, deps.ring), project.repository);
+  const provider = deps.provider(openToken(row.secret, row.tokenId, deps.ring), project.repository);
   try {
     const value = await work(provider, project, {
-      id: row.id,
+      id: row.tokenId,
       login: row.login,
       githubId: Number(row.githubId),
     });
     await noteUse(database, row, provider.expiresAt(), now());
-    return { status: 'done', value, tokenId: row.id };
+    return { status: 'done', value, tokenId: row.tokenId };
   } catch (error) {
     // GitHub does not accept it: marked, and its owner told by the job. Only while it is still the token that was refused.
     if (
@@ -109,7 +125,7 @@ export async function withRepository<T>(
       await dbAll(
         database,
         sql`UPDATE ${appTable(database, 'github_token')} SET state = 'refused'
-            WHERE id = ${row.id} AND secret = ${row.secret} RETURNING id`,
+            WHERE id = ${row.tokenId} AND secret = ${row.secret} RETURNING id`,
       );
     }
     throw error;
@@ -119,7 +135,7 @@ export async function withRepository<T>(
 /** Keeps when the token was used, and its end as GitHub now reports it; a new end is warned of afresh. */
 async function noteUse(
   database: Database,
-  row: Row,
+  row: TokenRow,
   expiresAt: number | undefined,
   now: number,
 ): Promise<void> {
@@ -129,7 +145,7 @@ async function noteUse(
     await dbAll(
       database,
       sql`UPDATE ${table} SET expires_at = ${expiresAt}, warned_week_at = NULL, warned_day_at = NULL, last_used_at = ${now}
-          WHERE id = ${row.id} AND secret = ${row.secret} RETURNING id`,
+          WHERE id = ${row.tokenId} AND secret = ${row.secret} RETURNING id`,
     );
     return;
   }
@@ -137,6 +153,6 @@ async function noteUse(
   if (used !== null && now - used < TOUCH_AFTER_MS) return;
   await dbAll(
     database,
-    sql`UPDATE ${table} SET last_used_at = ${now} WHERE id = ${row.id} AND secret = ${row.secret} RETURNING id`,
+    sql`UPDATE ${table} SET last_used_at = ${now} WHERE id = ${row.tokenId} AND secret = ${row.secret} RETURNING id`,
   );
 }

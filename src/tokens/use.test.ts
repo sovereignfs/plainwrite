@@ -153,6 +153,84 @@ describe(`reaching a project’s repository (${leg})`, () => {
     expect(github.requests).toHaveLength(from);
   });
 
+  /** The database, with `change` made as soon as its statement number `after` has answered. */
+  function interrupted(after: number, change: () => Promise<unknown>): Database {
+    let answered = 0;
+    const db = new Proxy(database.db as object, {
+      get(target, key) {
+        const value: unknown = Reflect.get(target, key);
+        if (typeof value !== 'function') return value;
+        // The methods `db/exec.ts` runs a statement with, on either dialect.
+        if (key !== 'all' && key !== 'run' && key !== 'execute') {
+          return value.bind(target) as unknown;
+        }
+        return async (...args: unknown[]) => {
+          const rows: unknown = await value.apply(target, args);
+          if (++answered === after) await change();
+          return rows;
+        };
+      },
+    });
+    return { ...database, db } as Database;
+  }
+
+  it.each([
+    ['read', 1],
+    ['read', 2],
+    ['publish', 1],
+    ['publish', 2],
+  ] as const)(
+    'hands a token to its own repository alone when another is connected during a %s, after statement %i',
+    async (purpose, after) => {
+      // The owner's token for the other repository is a second one, so that each token here was given for one repository.
+      const second = 'ghp_test_owner_second_token';
+      github.addToken(second, {
+        user: { login: 'asha', id: 101 },
+        kind: 'classic',
+        scopes: ['repo'],
+      });
+      const givenFor = new Map<string, string>([
+        [TOKENS.owner, 'site'],
+        [TOKENS.editor, 'site'],
+        [second, 'another'],
+      ]);
+      const t = await connected();
+      await saveOwnToken(deps(), t.editor.id, t.projectId, { token: TOKENS.editor });
+      let moved = false;
+      const meanwhile = interrupted(after, async () => {
+        const outcome = await connect(deps(), t.owner.id, t.projectId, {
+          repository: 'asha/another',
+          branch: '',
+          token: second,
+        });
+        moved = outcome.ok;
+      });
+      const handed: [string, string][] = [];
+      const real = deps();
+      await withRepository(
+        {
+          ...real,
+          database: meanwhile,
+          provider: (token, repository) => {
+            handed.push([token, repository.name]);
+            return real.provider(token, repository);
+          },
+        },
+        purpose === 'publish' ? t.editor.id : t.owner.id,
+        t.projectId,
+        purpose,
+        (_provider, project) => {
+          // What the work is told of the project is the repository its provider is for.
+          expect(project.repository?.name).toBe(handed[0]?.[1]);
+          return Promise.resolve();
+        },
+      );
+      expect(moved).toBe(true);
+      expect(handed).toHaveLength(1);
+      for (const [token, repository] of handed) expect(repository).toBe(givenFor.get(token));
+    },
+  );
+
   it('says a project with no repository has none', async () => {
     const t = await team(database);
     await expect(as(t.owner.id, t.projectId, 'read')).resolves.toEqual({

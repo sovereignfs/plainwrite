@@ -44,6 +44,18 @@ export const ROLE_NAMES: Readonly<Record<Role, string>> = {
 };
 
 /**
+ * The condition that a role allows `operation`. `role` is a column of the acting person's own membership, for a statement that already
+ * reads that row.
+ */
+export function roleMay(role: SQL, operation: Operation): SQL {
+  const roles = sql.join(
+    ROLES[operation].map((each) => sql`${each}`),
+    sql`, `,
+  );
+  return sql`${role} IN (${roles})`;
+}
+
+/**
  * The condition that holds a statement to the projects `personId` may do `operation` in. `projectId` is the statement's own column (or a
  * bound value) naming the project.
  */
@@ -53,9 +65,5 @@ export function memberMay(
   personId: string,
   operation: Operation,
 ): SQL {
-  const roles = sql.join(
-    ROLES[operation].map((role) => sql`${role}`),
-    sql`, `,
-  );
-  return sql`EXISTS (SELECT 1 FROM ${appTable(database, 'member')} AS acting WHERE acting.project_id = ${projectId} AND acting.person_id = ${personId} AND acting.role IN (${roles}))`;
+  return sql`EXISTS (SELECT 1 FROM ${appTable(database, 'member')} AS acting WHERE acting.project_id = ${projectId} AND acting.person_id = ${personId} AND ${roleMay(sql`acting.role`, operation)})`;
 }

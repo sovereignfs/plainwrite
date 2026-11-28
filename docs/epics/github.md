@@ -72,9 +72,10 @@ the next publish of a member without a token ask for one.
 **Done as:** `project.token_shared` (migration `0006_add_token_sharing`), set by the owner in the settings (`src/tokens/sharing.ts`), off
 until chosen and off again when the repository changes. `chooseToken` (`choose.ts`) is §11.4's table, pure; a token refused or ended counts
 as none, so a member whose own has stopped working publishes with a shared one. `withRepository` (`use.ts`) is the one way to a project's
-repository: the role in the statement that reads the tokens, one chosen, opened for the work, its use and reported end kept, and one GitHub
-answers 401 to marked refused. Turning sharing off raises `sharing-off` for each member who may publish and has no working token. **Left
-out:** recording whose token a publish used (7.4's `publish` row); delivering the notice (8.1, 9.1).
+repository: one statement reads the role, the repository and the tokens, so that no token reaches a repository other than the one the
+project then had; one is chosen, opened for the work, its use and reported end kept, and one GitHub answers 401 to marked refused. Turning
+sharing off raises `sharing-off` for each member who may publish and has no working token. **Left out:** recording whose token a publish
+used (7.4's `publish` row); delivering the notice (8.1, 9.1).
 
 #### ⏳ 4.4 — One commit of many files
 
