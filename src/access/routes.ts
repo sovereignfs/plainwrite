@@ -1,0 +1,119 @@
+/**
+ * **Every page, route and operation, with who may use it** (DESIGN.md §5.2): the one list, which `routes.test.ts` holds to the files in
+ * `app/` and to every server action, so that nothing is added without saying who may use it. Once there are projects, a test calls each of
+ * their entries as someone who is not a member, and as a contributor where an editor is needed, and expects not found or refused.
+ *
+ * - `public`: anyone, signed in or not.
+ * - `signed-in`: any signed-in account; what it touches is the account's own.
+ * - `member`, `editor`, `owner`: a member of the project the request names, an editor or owner of it, or its owner. Anyone else gets not
+ *   found.
+ * - `core`: core's own signed requests (auth.md §8); anyone else is refused.
+ */
+export type Who = 'public' | 'signed-in' | 'member' | 'editor' | 'owner' | 'core';
+
+export interface Access {
+  readonly kind: 'page' | 'route' | 'action';
+  /** A page's or route's address as the files of `app/` make it, or an action as `<file>#<name>`. */
+  readonly address: string;
+  readonly who: Who;
+  readonly note: string;
+}
+
+export const ACCESS: readonly Access[] = [
+  {
+    kind: 'page',
+    address: '/',
+    who: 'signed-in',
+    note: 'The person’s home; a visitor is sent to sign in.',
+  },
+  {
+    kind: 'page',
+    address: '/security',
+    who: 'signed-in',
+    note: 'The person’s own password, link to core and sessions.',
+  },
+  {
+    kind: 'page',
+    address: '/sign-in',
+    who: 'public',
+    note: 'Signing in; with core the only way in, it sends a person on to core.',
+  },
+  {
+    kind: 'page',
+    address: '/sign-up',
+    who: 'public',
+    note: 'Making an account, as the sign-up policy allows.',
+  },
+  {
+    kind: 'route',
+    address: '/api/auth/[...all]',
+    who: 'public',
+    note: 'better-auth on @sovereignfs/auth, which checks its own sessions, origins and rate limits.',
+  },
+  {
+    kind: 'route',
+    address: '/api/health',
+    who: 'public',
+    note: 'Says whether the database answers, and its dialect; nothing else.',
+  },
+  {
+    kind: 'route',
+    address: '/api/sign-in-salt',
+    who: 'public',
+    note: 'The salt a page derives the sign-in value with (auth.md §4); it is no secret.',
+  },
+  {
+    kind: 'route',
+    address: '/api/sovereign/account-deleted',
+    who: 'core',
+    note: 'Core’s signed notice that a person deleted their account; 404 without core.',
+  },
+  {
+    kind: 'route',
+    address: '/api/sovereign/backchannel-logout',
+    who: 'core',
+    note: 'Core’s signed logout notice; 404 without core.',
+  },
+  {
+    kind: 'route',
+    address: '/api/sovereign/export',
+    who: 'core',
+    note: 'Core’s signed request for a person’s part of their export; 404 without core.',
+  },
+  {
+    kind: 'route',
+    address: '/manifest.webmanifest',
+    who: 'public',
+    note: 'What a browser reads to install the app: its name and icons.',
+  },
+  {
+    kind: 'route',
+    address: '/pwa-icon/[variant]',
+    who: 'public',
+    note: 'The app’s icons, the same for everyone.',
+  },
+  {
+    kind: 'route',
+    address: '/sw.js',
+    who: 'public',
+    note: 'The service worker, which keeps only what is the same for everyone.',
+  },
+  {
+    kind: 'action',
+    address: 'app/actions.ts#signOut',
+    who: 'public',
+    note: 'Ends the caller’s own session, if any, and goes on through core’s sign-out for one from core.',
+  },
+  {
+    kind: 'action',
+    address: 'app/security/actions.ts#endSessionAction',
+    who: 'signed-in',
+    note: 'Ends one of the person’s own sessions; another’s is not found.',
+  },
+  {
+    kind: 'action',
+    address: 'app/security/actions.ts#endOtherSessionsAction',
+    who: 'signed-in',
+    note: 'Ends every session of the person’s but this one.',
+  },
+];

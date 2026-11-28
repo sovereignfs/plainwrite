@@ -127,6 +127,7 @@ Not used on screens: "repo" (repository), "commit" except in history and errors 
 | `src/db/`                               | Configuration, clients, schemas per dialect, migrations at start-up (§18) — **from the template / Shopper** |
 | `src/auth/`                             | `@sovereignfs/auth`, the sign-up policy, the fake Sovereign for tests (§13) — **from Shopper**              |
 | `src/access/`                           | Every page, route and operation with who may use it (§5.2)                                                  |
+| `src/security/`                         | The page policy and the headers every response has (§5.2)                                                   |
 | `src/projects/`                         | Projects, members, invitations, sharing (§12)                                                               |
 | `src/provider/`                         | The provider interface and `github/`: reads, the commit, statuses, rate-limit handling (§11)                |
 | `src/tokens/`                           | Storing, checking and choosing GitHub tokens (§11.2–§11.4)                                                  |
@@ -142,6 +143,10 @@ Not used on screens: "repo" (repository), "commit" except in history and errors 
 | `migrations/`, `deploy/`                | Generated SQL per dialect and store; the Compose setups                                                     |
 
 ### 5.2 Access
+
+**Every page is sent with a Content-Security-Policy** with a nonce of its own, and nothing from another site; every response is told not to be
+sniffed, framed or to say where a link was followed from (`Referrer-Policy: same-origin`), and over https to keep to https. A route that changes
+something checks `Origin`.
 
 **The permission is in the statement.** Every row that belongs to a project is reached through membership of the project, in the same statement:
 never checked first and then touched. **A refusal reads as not found.** `src/access/routes.ts` lists every page, route and operation with the role

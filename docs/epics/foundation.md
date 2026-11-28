@@ -100,15 +100,24 @@ asks for session connections (`DESIGN.md` §13.4, §18.1). CI runs the data laye
 file, sqld 0.24.33 and PostgreSQL 18; the built server starting on each, on PostgreSQL with a role limited to two connections; the parity
 test failing on a column added to one dialect only. **Left out:** CI itself, until the first push.
 
-#### 📋 1.5 — Headers, CSP and the access list
+#### ✅ 1.5 — Headers, CSP and the access list
 
 **Goal:** the security frame every route sits in. **Design:** §5.2, §5.3. **Depends on:** 1.3.
 
 **Technical:** a per-request nonce CSP (`default-src 'self'`, `connect-src 'self'`, `frame-src 'none'`, no `'unsafe-inline'`; `img-src 'self'
-blob:` since images are served by Plainwrite, §9), HSTS over https, `nosniff`, `Referrer-Policy: no-referrer`, `Origin` checked on changes;
+blob:` since images are served by Plainwrite, §9), HSTS over https, `nosniff`, `Referrer-Policy: same-origin`, `Origin` checked on changes;
 `src/access/routes.ts` started, with its test that fails when a route is not listed.
 
 **Accepts when:** headers are read on a page, an API answer and an error, and an unlisted route fails the access test.
+
+**Done as** (2026-11-28): Shopper's `src/security/csp.ts` and `src/access/origin.ts` with their headers, `proxy.ts` on every request but the
+built files, and `next.config.ts` for the headers of every response; `src/access/routes.ts` lists every page, route and server action, and
+its test fails on one that is not listed or on an action declared outside a file of its own. Changed from the plan and from Shopper:
+`Referrer-Policy: same-origin`, since under `no-referrer` a browser sends `Origin: null` with a form's `POST`, which every origin check
+refuses; style attributes are allowed (the design system positions with them), style elements and scripts need the nonce, and WebAssembly is
+allowed for the sign-in value; images come from Plainwrite alone. The template's `lib/csp.ts` is gone. Verified: on the built server, the
+headers on a page, an API answer and a 404, and every script tag carrying the request's nonce; the access test failing on an unlisted route
+and the policy test failing on `'unsafe-inline'`.
 
 #### 📋 1.6 — The job runner
 

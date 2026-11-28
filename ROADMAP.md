@@ -40,7 +40,7 @@ fake GitHub answers a commit.
 | 2   | [1.2](docs/epics/foundation.md) | Format, lint, test tooling and CI | P0       | 1.1        | ✅     |
 | 3   | [1.3](docs/epics/foundation.md) | Configuration and start-up        | P0       | 1.2        | ✅     |
 | 4   | [1.4](docs/epics/foundation.md) | The database layer                | P0       | 1.3        | ✅     |
-| 5   | [1.5](docs/epics/foundation.md) | Headers, CSP and the access list  | P0       | 1.3        | 📋     |
+| 5   | [1.5](docs/epics/foundation.md) | Headers, CSP and the access list  | P0       | 1.3        | ✅     |
 | 6   | [1.6](docs/epics/foundation.md) | The job runner                    | P0       | 1.4        | 📋     |
 | 7   | [1.9](docs/epics/foundation.md) | A fake GitHub for tests           | P0       | 1.2        | 📋     |
 | 8   | [1.7](docs/epics/foundation.md) | Browser tests                     | P0       | 1.4, 1.9   | 📋     |

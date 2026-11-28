@@ -94,6 +94,8 @@ From `DESIGN.md` §5.3. The folders named are where the design puts that code; m
 - **Every feature works with no Sovereign instance.** A call to core that fails or is refused changes nothing but that call.
 - **Nothing of a connected repository is executed.** `content.config.ts` and every other file are read as text. A test plants a config whose
   evaluation would have a side effect and checks none happens.
+- **Every page, route and server action is listed in `src/access/routes.ts`** with who may use it, held by a test; a route that changes
+  something checks `Origin` (`src/access/origin.ts`).
 - **Plainwrite writes only what an act names:** to the site's branch the paths a publish names (entries, the media they use, and
   `plainwrite.json` when the owner commits it); to the media branch the one file an upload names. A test checks the tree of every commit against
   its change set.
