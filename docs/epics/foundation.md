@@ -2,7 +2,7 @@
 
 ## Status
 
-📋 Planned.
+⏳ In progress.
 
 ## Overview
 
@@ -19,7 +19,7 @@ is not empty**, so 1.1 makes the app in a fresh folder and brings it into the re
 
 ## Tasks
 
-#### 📋 1.1 — The repository, from the template
+#### ✅ 1.1 — The repository, from the template
 
 **Goal:** `sovereignfs/plainwrite` holding the app the template makes, beside the planning drafts. **Design:** §5, §13.4. **Depends on:** nothing.
 
@@ -30,6 +30,23 @@ GitHub repository on 2026-11-28; the workbench's manifest gains `plainwrite`.
 
 **Accepts when:** the repository holds both the drafts and the template's app, the template's sync check reports no drift, and the manifest says
 port 3012.
+
+**Done as** (2026-11-28): the app made by `@sovereignfs/create` 0.28.1 (`app plainwrite --port 3012`) in an empty folder, its files copied in
+beside the drafts on `develop`. Changed from the template: the description in the manifest and `package.json`, the `directory` scope, the
+app's sections of `AGENTS.md`, the README's opening, and two build files ignored (`next-env.d.ts`, `tsconfig.tsbuildinfo`) with the changes
+Next.js makes to `tsconfig.json`. The manifest declares no `data` path (`DESIGN.md` §13.4). The shared files are as `sync`
+writes them. The workbench's manifest was left alone (the owner said not now). Verified: a frozen install, `pnpm run verify`, `pnpm run build`,
+`create app sync --check`. Not verified: the app started, or its image built.
+
+**Left for later tasks,** found on the way:
+
+- The template now has the three database forms and `@sovereignfs/auth`, which this epic was written to take from Shopper (`DESIGN.md` §21 #12).
+- The template's notes page, file routes and Web Push are still there (§21 #13).
+- The environment contract has new apps read `FIELD_ENCRYPTION_KEYS` (`env.md` §3); the design names `PLAINWRITE_ENCRYPTION_KEY`. The
+  contract wins: for 1.3.
+- The template keeps its code in `lib/`; §5.1 puts it in `src/`.
+- No `LICENSE` file or `license` field (the suite is AGPL-3.0-or-later), and the template's changelog entry is dated 2026-01-01: for 1.2.
+- The owner asked for a media library that commits at upload; where it commits is open (§21 #14).
 
 #### 📋 1.2 — Format, lint, test tooling and CI
 
@@ -44,12 +61,12 @@ port 3012.
 **Goal:** Plainwrite's settings, declared once. **Design:** §15. **Depends on:** 1.2.
 
 **Technical:** `@sovereignfs/config` with prefix `PLAINWRITE`; the shared names of `contracts/env.md`; Plainwrite's own (`PLAINWRITE_WORKER`,
-`PLAINWRITE_ENCRYPTION_KEY[_PREVIOUS]`, the data folder, the limits of §17), names settled here; `.env.example`. The server refuses to start on a
+`PLAINWRITE_ENCRYPTION_KEY[_PREVIOUS]`, the limits of §17), names settled here; `.env.example`. The server refuses to start on a
 wrong setting; no secret has a default.
 
 **Accepts when:** a missing or malformed setting stops start-up with a message naming it, and every setting is in `.env.example`.
 
-#### 📋 1.4 — The database layer
+#### 🚧 1.4 — The database layer
 
 **Goal:** sqld, a SQLite file and PostgreSQL, for Plainwrite's store and the auth store. **Design:** §18.1. **Depends on:** 1.3.
 
@@ -58,7 +75,7 @@ under a lock, a parity test; tests read `PLAINWRITE_TEST_*`.
 
 **Accepts when:** an empty database of each form migrates and answers, and the parity test fails on a column added to one dialect only.
 
-#### 📋 1.5 — Headers, CSP and the access list
+#### 🚧 1.5 — Headers, CSP and the access list
 
 **Goal:** the security frame every route sits in. **Design:** §5.2, §5.3. **Depends on:** 1.3.
 
@@ -89,7 +106,7 @@ network.
 
 **Goal:** one image, not root, port 3012, three Compose setups. **Design:** §13.4. **Depends on:** 1.4, 1.6.
 
-**Technical:** the template's `Dockerfile` and `deploy/`; `/data` a volume for the SQLite file and draft media; `/api/health` answers `200` once the
+**Technical:** the template's `Dockerfile` and `deploy/`; `/data` a volume for the SQLite file (media: `DESIGN.md` §21 #14); `/api/health` answers `200` once the
 database is ready.
 
 **Accepts when:** each Compose setup boots from the image and answers health.

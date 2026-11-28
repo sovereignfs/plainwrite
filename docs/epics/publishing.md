@@ -35,7 +35,9 @@ deletion offering the entry's media that no other entry uses.
 
 **Accepts when:** each kind builds the change set expected, and a new entry whose path exists by publish is a conflict.
 
-#### 📋 7.3 — Media
+#### 🚧 7.3 — Media
+
+**Waits on** `DESIGN.md` §21 #14: this task is written for uploads held with a draft, and is to be rewritten for the media library.
 
 **Goal:** upload, hold, show and pick an entry's images and files. **Design:** §9. **Depends on:** 7.1, 4.1.
 

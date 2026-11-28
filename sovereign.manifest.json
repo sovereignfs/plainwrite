@@ -1,0 +1,24 @@
+{
+  "manifest": 5,
+  "prefix": "plainwrite",
+  "name": "Plainwrite",
+  "description": "Write for your static site in forms and a friendly editor; publish straight to its GitHub repository",
+  "port": 3012,
+  "health": "/api/health",
+  "icon": "/pwa-icon/192",
+  "launch": "/",
+  "signIn": {
+    "redirect": ["/api/auth/callback/sovereign"],
+    "postLogout": ["/sign-in"],
+    "backChannel": "/api/sovereign/backchannel-logout",
+    "accountDeleted": "/api/sovereign/account-deleted",
+    "export": "/api/sovereign/export",
+    "scopes": ["openid", "profile", "email", "offline_access", "directory"]
+  },
+  "database": {
+    "pooling": "transaction"
+  },
+  "storage": true,
+  "generate": ["PLAINWRITE_AUTH_SECRET", { "name": "PLAINWRITE_VAPID_PRIVATE_KEY", "bytes": 32 }],
+  "core": ">=0.126.0 <1.0.0"
+}

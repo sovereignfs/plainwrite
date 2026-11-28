@@ -1,0 +1,52 @@
+{
+  "name": "@sovereignfs/plainwrite",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Write for your static site in forms and a friendly editor; publish straight to its GitHub repository",
+  "engines": {
+    "node": ">=24.15"
+  },
+  "packageManager": "pnpm@11.28.9",
+  "scripts": {
+    "dev": "next dev --port 3012",
+    "build": "next build",
+    "start": "PORT=${PORT:-3012} node .next/standalone/server.js",
+    "typecheck": "tsc --noEmit",
+    "manifest:check": "sovereign-manifest check",
+    "verify": "pnpm run typecheck && pnpm run manifest:check",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@libsql/client": "^0.18.0",
+    "@sovereignfs/auth": "^0.6.0",
+    "@sovereignfs/config": "^0.1.0",
+    "@sovereignfs/pwa": "^0.3.0",
+    "@sovereignfs/push": "^0.2.0",
+    "@sovereignfs/sdk": "^2.11.1",
+    "@sovereignfs/storage": "^0.1.0",
+    "@sovereignfs/ui": "^0.107.0",
+    "better-auth": "1.7.27",
+    "next": "^16.4.6",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@sovereignfs/manifest": "^0.4.0",
+    "@types/node": "^24.19.2",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "~6.0.3",
+    "@sovereignfs/create": "0.28.1"
+  },
+  "sovereign": {
+    "tagPrefix": "",
+    "requiredChecks": [
+      "Check"
+    ],
+    "unmanaged": []
+  }
+}

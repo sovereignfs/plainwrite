@@ -1,8 +1,8 @@
 # Plainwrite — design
 
-**Status:** draft, written on 2026-11-28 from the owner's direction in planning. Nothing is built yet; the repository holds the planning documents.
-Where this file and a contract Sovereign publishes disagree, the contract wins. §21 holds what still waits on an answer (nothing, at present), and
-§22 what has been decided and why.
+**Status:** draft, written on 2026-11-28 from the owner's direction in planning. None of its features are built yet: the repository holds these documents and the
+app the suite's template makes. Where this file and a contract Sovereign publishes disagree, the contract wins. §21 holds what still waits on an
+answer, and §22 what has been decided and why.
 
 [`ROADMAP.md`](ROADMAP.md) puts the work in order, [`docs/epics/`](docs/epics/README.md) holds each task's detail, and
 [`docs/workstreams/0001-mvp.md`](docs/workstreams/0001-mvp.md) is the path to the MVP, leg by leg.
@@ -94,7 +94,7 @@ Not used on screens: "repo" (repository), "commit" except in history and errors 
                                                           │               │              │
                                          SQLite (sqld or a file)   GitHub's REST API   a Sovereign core,
                                          or PostgreSQL (§18);      (api.github.com)    if one is set
-                                         draft media on disk
+                                         media (§9, §21 #14)
 ```
 
 - **The repository is the source of truth for content; Plainwrite's database holds only what is not published yet** (drafts and their media),
@@ -313,8 +313,12 @@ as text. Components as insertable blocks are phase 2 (§19).
 
 ## 9. Media
 
-- **Into the repository.** An upload is held with its draft (on disk, in Plainwrite's data folder) and committed with it, under
-  `media.folder`, at `<folder>/<collection>/<entry>/<name>` unless the collection says otherwise.
+> **Being redesigned (§21 #14).** The owner has asked for a media library: an upload is committed to the repository at once, every member of the
+> project sees it, and editors and owners upload. Where it is committed, and how it reaches the site, is not settled. Until it is, the bullets
+> below about holding an upload with its draft are not to be built.
+
+- **Into the repository.** An upload is held with its draft and committed with it, under `media.folder`, at
+  `<folder>/<collection>/<entry>/<name>` unless the collection says otherwise.
 - **The reference written into the entry** depends on `media.reference`: `relative` (a path from the entry's file, which Astro's `image()` needs to
   optimise the image) or `public` (an absolute path under `public/`, for sites that serve images as they are). The site's choice, set in the
   config, defaulting to `relative` when the media folder is under `src/`.
@@ -341,7 +345,7 @@ Data API:
    commits that arrived, that is a conflict.
 
 A publish is all or nothing: a failure at any step leaves the branch as it was and every draft as it was. The publish is recorded (`publish` row)
-with its commit, who published, and what it held.
+with its commit, who published, and what it held. Its drafts are then deleted.
 
 - **Branch protection** that refuses a direct push (pull requests required, signed commits required) fails step 6 with GitHub's reason, which the
   person is shown in words: the project cannot publish to this branch in phase 1. Publishing by pull request is phase 2 (§19).
@@ -458,10 +462,10 @@ the spike (5.1).
 **As Shopper's §15.1, which is the suite's current model.** On `@sovereignfs/auth`: better-auth on the package's preset in a store of its own
 (`plainwrite_auth`). **An instance signs people in one way, never both:**
 
-| Mode                                         | Who signs in, and how                                                                                                     |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Suite mode** (`PLAINWRITE_CORE_*` are set) | Everyone, through core: the package's `./core` on the SDK's steps (PKCE, matched by `sub`)                                |
-| **Standalone mode** (no core)                | Everyone, with Plainwrite's own accounts (`PLAINWRITE_AUTH_LOCAL=1`): a password; passkeys and an authenticator app later |
+| Mode                                         | Who signs in, and how                                                                                                        |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Suite mode** (`PLAINWRITE_CORE_*` are set) | Everyone, through core: the package's `./core` on the SDK's steps (PKCE, matched by `sub`)                                   |
+| **Standalone mode** (no core)                | Everyone, with Plainwrite's own accounts (`PLAINWRITE_AUTH_LOCAL=true`): a password; passkeys and an authenticator app later |
 
 - **In suite mode `/sign-in` and `/sign-up` show nothing:** someone with a session goes on; anyone else straight to core's sign-in, keeping an
   invitation's address through the round trip. A failure at core shows its reason and _Try again_, never a redirect loop.
@@ -500,23 +504,28 @@ Back-channel logout and account deleted, as Shopper's §15.2: `@sovereignfs/auth
   "prefix": "plainwrite",
   "name": "Plainwrite",
   "description": "Write for your static site in forms and a friendly editor; publish straight to its GitHub repository",
-  "icon": "/icons/icon.svg",
+  "icon": "/pwa-icon/192",
   "port": 3012,
   "health": "/api/health",
   "launch": "/",
   "signIn": {
     "redirect": ["/api/auth/callback/sovereign"],
+    "postLogout": ["/sign-in"],
     "backChannel": "/api/sovereign/backchannel-logout",
     "accountDeleted": "/api/sovereign/account-deleted",
+    "export": "/api/sovereign/export",
     "scopes": ["openid", "profile", "email", "offline_access", "directory"]
   },
-  "database": true,
-  "generate": ["PLAINWRITE_AUTH_SECRET", { "name": "PLAINWRITE_ENCRYPTION_KEY", "bytes": 32 }]
+  "database": { "pooling": "transaction" },
+  "storage": true,
+  "generate": ["PLAINWRITE_AUTH_SECRET", { "name": "PLAINWRITE_VAPID_PRIVATE_KEY", "bytes": 32 }],
+  "core": ">=0.126.0 <1.0.0"
 }
 ```
 
-`core` (the range of core releases Plainwrite works with) is added by task 2.2, against core's changelog. Draft media are on Plainwrite's own disk
-(`/data`); whether the manifest declares that is settled with the template's current fields in task 1.1.
+This is the template's manifest with Plainwrite's name, description and the `directory` scope. No `data` path is declared; `"storage": true` is
+the template's, and whether Plainwrite keeps it follows §21 #13 and #14. The key that encrypts tokens (§11.2) joins `generate` when it is made
+(task 1.3). The `core` range is the template's; task 2.2 checks it against core's changelog.
 
 ## 14. Interface
 
@@ -544,8 +553,8 @@ and three-way merge view) is built there first (epic 13).
 ## 15. Settings
 
 Per account: as §14's account settings. Per project: as §14's project settings. Per operator, by environment: the shared names of
-`contracts/env.md`, and Plainwrite's own: `PLAINWRITE_WORKER`, `PLAINWRITE_ENCRYPTION_KEY_PREVIOUS`, the media limit, the data folder, projects
-per person. Each declared once in `@sovereignfs/config`, in `.env.example` and in the README; names settled in task 1.3.
+`contracts/env.md`, and Plainwrite's own: `PLAINWRITE_WORKER`, `PLAINWRITE_ENCRYPTION_KEY_PREVIOUS`, the media limit, projects per
+person. Each declared once in `@sovereignfs/config`, in `.env.example` and in the README; names settled in task 1.3.
 
 ## 16. A person's data
 
@@ -582,7 +591,7 @@ Beyond better-auth's, in the auth store. Ids are UUIDs made by the server; times
 | `invitation`                                         | As Shopper's, with `project_id` and `role`                                                                                                                                                                                   |
 | `github_token`                                       | `id`, `project_id`, `person_id`, `secret` (encrypted), `kind` (`fine_grained`, `classic`), `login`, `github_id`, `last4`, `expires_at`, `state`, `checked_at`, `last_used_at`, `created_at`                                  |
 | `draft`                                              | `id`, `project_id`, `collection`, `path`, `new_path`, `kind` (`create`, `edit`, `move`, `delete`), `base_sha`, `fields` (JSON), `body`, `format`, `ready`, `version`, `created_by`, `updated_by`, `created_at`, `updated_at` |
-| `draft_media`                                        | `id`, `draft_id`, `project_id`, `path`, `file` (on disk), `bytes`, `type`, `sha256`, `created_at`                                                                                                                            |
+| `draft_media`                                        | `id`, `draft_id`, `project_id`, `path`, `file` (§9), `bytes`, `type`, `sha256`, `created_at`                                                                                                                                 |
 | `publish`                                            | `id`, `project_id`, `commit_sha`, `published_by`, `token_id`, `paths` (JSON), `message`, `state`, `error`, `created_at`                                                                                                      |
 | `repo_cache`                                         | `project_id`, `kind` (`tree`, `blob`, `config`, `astro`), `sha` (the key), `value`, `read_at` — pruned by a job                                                                                                              |
 | `notice`, `mail_outbox`, `credential`, `rate_bucket` | As Shopper's                                                                                                                                                                                                                 |
@@ -607,8 +616,14 @@ app for local accounts.
 
 ## 21. Open questions
 
-None. The eleven raised in planning were settled on 2026-11-28 and are in §22. A new question goes here as a proposal until the owner
-answers it.
+Proposals, waiting on the owner; nothing here is decided until it moves to §22. The eleven raised in planning are settled; these came up when the
+app was made from the template.
+
+| #   | Question                                                                                                                                                                                                                                                                                                                     | Proposal                                                                                                                                                                                                                                                                                                                                     |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 12  | **The database layer.** The template now has all three database forms through `@sovereignfs/auth/database`: hand-written SQL migrations, the sign-in's tables in the app's database, PostgreSQL by default. §18.1 has Drizzle, a store of its own for the sign-in and sqld by default, as Shopper. Which? (Before task 1.4.) | Keep §18.1: it is the stack of the suite's guide for building an app, and Shopper's; task 1.4 replaces the template's layer                                                                                                                                                                                                                  |
+| 13  | **The template's starting point:** a notes page, a person's files and Web Push. Plainwrite's design has none of them, and its notices are the bell and email (§13.2). (Before task 1.5.)                                                                                                                                     | Remove the notes page and the file routes (keeping storage for draft media), and Web Push, in a change of its own before task 1.5                                                                                                                                                                                                            |
+| 14  | **The media library:** where is an upload committed, so that it does not build the site, and how does it reach the site? The owner suggested a branch of its own, served from there. (Before task 7.3.)                                                                                                                      | A branch for media (`plainwrite/media`) that the library reads and uploads commit to, with `[skip ci]`; a publish copies the images an entry uses into the site's branch in its one commit. The site stays a plain Astro project; serving the live site from the media branch would need public repositories or a change to the site's build |
 
 ## 22. Decision log
 
@@ -640,3 +655,4 @@ answers it.
 | 2026-11-28 | **A "ready for review" flag in phase 1,** with a notice to editors; full review is phase 2                                                                                                                                   | No signal until phase 2                                                                                                                                                |
 | 2026-11-28 | **Online only in phase 1;** unsaved text kept in the browser until saved                                                                                                                                                     | Offline drafting with sync (much larger)                                                                                                                               |
 | 2026-11-28 | **The schema is served by every Plainwrite at `/schema/v1.json`** and published with each release                                                                                                                            | One fixed public address                                                                                                                                               |
+| 2026-11-28 | **Media are a library:** an upload is committed to the repository at once and every member sees it; editors and owners upload (where it is committed: §21 #14)                                                               | Holding uploads with a draft until publish (not available to others until then); contributors uploading                                                                |

@@ -3,13 +3,13 @@
 A **workstream** is an ordered run of epic tasks that together deliver one goal, with the decisions behind it settled, so that it can be picked up
 and run leg by leg without the conversation that produced it. It is what an agent is handed when it is told to run a feature end to end.
 
-| Layer                                      | Organises by   | Answers                                                   |
-| ------------------------------------------ | -------------- | --------------------------------------------------------- |
-| [`ROADMAP.md`](../../ROADMAP.md)           | shipping order | what is next, what is done                                |
-| [`docs/epics/`](../epics/README.md)        | domain         | every task in one area: what it is, when it is done       |
-| [`DESIGN.md`](../../DESIGN.md)             | behaviour      | what Plainwrite does, and the decisions behind it         |
-| `docs/research/`                           | question       | what was found before deciding (from task 5.1)            |
-| **`docs/workstreams/`**                    | **goal**       | **the ordered path to one capability**                    |
+| Layer                               | Organises by   | Answers                                             |
+| ----------------------------------- | -------------- | --------------------------------------------------- |
+| [`ROADMAP.md`](../../ROADMAP.md)    | shipping order | what is next, what is done                          |
+| [`docs/epics/`](../epics/README.md) | domain         | every task in one area: what it is, when it is done |
+| [`DESIGN.md`](../../DESIGN.md)      | behaviour      | what Plainwrite does, and the decisions behind it   |
+| `docs/research/`                    | question       | what was found before deciding (from task 5.1)      |
+| **`docs/workstreams/`**             | **goal**       | **the ordered path to one capability**              |
 
 Epic task IDs stay the permanent identifiers: a workstream refers to them and never renumbers or restates them.
 
@@ -37,8 +37,8 @@ Nothing else should be needed.
 
 ## Index
 
-| Workstream              | Goal                                                                                                      | Status     | Governs                         |
-| ----------------------- | --------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------- |
-| [0001](0001-mvp.md)     | The MVP, 0.1.0: an Astro site's content written in forms and an editor, published to GitHub as one commit | 📋 Planned | `DESIGN.md`, epics 1–10 and 13  |
+| Workstream          | Goal                                                                                                      | Status   | Governs                        |
+| ------------------- | --------------------------------------------------------------------------------------------------------- | -------- | ------------------------------ |
+| [0001](0001-mvp.md) | The MVP, 0.1.0: an Astro site's content written in forms and an editor, published to GitHub as one commit | ⏳ Leg 1 | `DESIGN.md`, epics 1–10 and 13 |
 
 _Status key: ✅ Complete · ⏳ In progress · 📋 Planned · ⏸️ Paused · ❌ Stopped_

@@ -1,0 +1,16 @@
+node_modules/
+.next/
+# Made by Next.js and TypeScript on each build.
+next-env.d.ts
+tsconfig.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.tgz
+.DS_Store
+# People's files, when you run the app on your own machine (see .env.example).
+data/
+# What Yarn keeps of an install that is not the lockfile.
+.yarn/*
+!.yarn/releases
+.pnp.*

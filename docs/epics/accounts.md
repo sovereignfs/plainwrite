@@ -21,7 +21,7 @@ nothing is derived from it.
 **Goal:** sign-up, sign-in and password reset with Plainwrite's own accounts. **Design:** §13.1. **Depends on:** 1.4.
 
 **Technical:** Shopper's `src/auth/` on `@sovereignfs/auth`'s preset, renamed, without the vault and password derivation; the design system's
-`SignInForm`, `SignUpForm` and reset pair; `PLAINWRITE_AUTH_LOCAL=1`; `PLAINWRITE_AUTH_SIGNUP` (`open`, `closed`, `invite`) as one policy in the
+`SignInForm`, `SignUpForm` and reset pair; `PLAINWRITE_AUTH_LOCAL=true`; `PLAINWRITE_AUTH_SIGNUP` (`open`, `closed`, `invite`) as one policy in the
 user-creation hook, its default `invite` (`DESIGN.md` §13); making an account makes its `person`.
 
 **Accepts when:** the first account is made, a second is refused or allowed as the policy says, one holding an invitation is made under `invite`,
