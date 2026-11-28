@@ -147,7 +147,8 @@ const CALLS: Readonly<Record<string, Call>> = {
   },
   'page /projects/[projectId]/model': {
     setup: connected,
-    call: (target) => page(() => ModelPage(params(target))),
+    call: (target) =>
+      page(() => ModelPage({ ...params(target), searchParams: Promise.resolve({}) })),
   },
   'page /projects/[projectId]/setup': {
     setup: connected,

@@ -5,10 +5,11 @@ disagrees with this file, this file is stale and should be corrected. The detail
 in [`docs/epics/`](docs/epics/README.md). Phase 1 is run leg by leg by [workstream 0001](docs/workstreams/0001-mvp.md); its legs are this file's
 milestones.
 
-State as of 2026-11-28: **milestones A, B and C are done,** and GitHub and the site's model (leg 4) are under way: a project's owner connects a
-repository with a token, and a commit can be written to it, shown so far only against the fake GitHub; 4.4, and with it milestone D, waits for a
-sandbox repository. Every question raised so far is settled (`DESIGN.md` §22). The first row not done, with its dependencies met, is what the
-order recommends.
+State as of 2026-11-28: **milestones A, B, C and E are done.** An owner connects a repository with a token and sets its site up with a
+`plainwrite.json` drafted from its content config, and is warned where the two drift apart; no entry is edited yet. **Milestone D is not done:**
+4.4's commit has met only the fake GitHub, and its run against a sandbox repository, which the milestone names, waits for one; the site tasks
+that build on it (5.4, 5.5) are done on that footing. Leg 4 waits at its review gate. Every question raised so far is settled (`DESIGN.md` §22).
+The first row not done, with its dependencies met, is what the order recommends.
 
 _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a decision · ➖ Superseded_
 
@@ -83,7 +84,7 @@ lands on the fake and on a sandbox repository.
 | 20  | [3.4](docs/epics/projects.md) | Hand-over, removal and deleting a project | P1       | 3.2, 4.2   | ✅     |
 | 21  | [2.4](docs/epics/accounts.md) | Deleting an account                       | P0       | 3.4, 4.2   | ✅     |
 
-### Milestone E — The site's model
+### Milestone E — The site's model ✅
 
 **Done when** journey 1 works through routes: a connected Astro site gets a drafted `plainwrite.json` from `content.config.ts`, committed, and drift
 is warned of.
@@ -93,7 +94,7 @@ is warned of.
 | 22  | [5.2](docs/epics/site-model.md) | `plainwrite.json`: its schema and loading      | P0       | 5.1           | ✅     |
 | 23  | [5.3](docs/epics/site-model.md) | Reading `content.config.ts` without running it | P0       | 5.1           | ✅     |
 | 24  | [5.4](docs/epics/site-model.md) | Setting up a site                              | P0       | 5.2, 5.3, 4.4 | ✅     |
-| 25  | [5.5](docs/epics/site-model.md) | Drift between Astro and Plainwrite             | P2       | 5.3, 5.4      | 📋     |
+| 25  | [5.5](docs/epics/site-model.md) | Drift between Astro and Plainwrite             | P2       | 5.3, 5.4      | ✅     |
 
 ### Milestone F — Entries
 

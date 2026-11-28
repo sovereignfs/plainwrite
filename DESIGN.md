@@ -279,8 +279,9 @@ Astro's: its `slug`, else its path under the collection's base, slugged, without
 ### 6.5 Drift
 
 At each new head, Plainwrite parses `content.config.ts` again and compares it with `plainwrite.json`. A collection or a required field that one has
-and the other has not is shown to the owner as a warning on the project ("`blog.author` is required in Astro and not in Plainwrite"), with a
-_Fix in plainwrite.json_ that drafts the change. It is never applied by itself: `plainwrite.json` wins (§22).
+and the other has not, and a field of another kind in each, is shown to the owner as a warning on the project ("`blog.author` is required in
+Astro and not in Plainwrite"), with a _Fix in plainwrite.json_ that drafts the change for the owner to commit. It is never applied by itself:
+`plainwrite.json` wins (§22). What the reader could not see in the config is never called missing.
 
 ## 7. Entries
 

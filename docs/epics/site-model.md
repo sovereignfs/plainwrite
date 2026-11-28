@@ -2,7 +2,7 @@
 
 ## Status
 
-⏳ In progress.
+✅ Done (2026-11-28).
 
 ## Overview
 
@@ -104,7 +104,7 @@ configs and loaded models are kept in `repo_cache` as `astro` and `config`. A br
 drafts come with 7.1, which must keep them while the model is invalid. **Left out:** a form control for every option of a field (the text holds
 them); adding a field or a collection from the form.
 
-#### 📋 5.5 — Drift between Astro and Plainwrite
+#### ✅ 5.5 — Drift between Astro and Plainwrite
 
 **Goal:** the owner is told when the two disagree. **Design:** §6.5. **Depends on:** 5.3, 5.4.
 
@@ -112,3 +112,9 @@ them); adding a field or a collection from the form.
 mismatches, as warnings on the project with a drafted fix; never applied by itself.
 
 **Accepts when:** a required field added in `content.config.ts` shows a warning with a fix that, accepted, commits the change to `plainwrite.json`.
+
+**Done as:** `src/site/drift.ts`, pure: collections and required fields on one side only, fields required in Astro and not in the model, and
+fields of another kind, in groups too, each with the change that ends it, applied to the file's own text and indentation. Nothing is called
+missing where the reader had a note that could hide it. The owner's view of a ready site compares at the branch's head, reading the config
+again only when its file changed; the project's page lists the differences, and _Fix in plainwrite.json_ opens the model with that change
+drafted, which the owner commits as any other. A browser test goes from the warning to its commit.

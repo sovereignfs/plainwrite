@@ -8,6 +8,7 @@ import type { Changes, FakeRepository } from '../testing/github/repository';
 import type { FakeGitHub } from '../testing/github/server';
 import { connect, saveOwnToken } from '../tokens/service';
 import { depsFor, startGitHub, team, testRing, TOKENS } from '../tokens/test-support';
+import { applyFix } from './drift';
 import { loadSite } from './load';
 import { commitSite, viewSite } from './service';
 
@@ -256,5 +257,46 @@ describe(`a project’s site (${leg})`, () => {
       status: 'unreachable',
       message: 'GitHub could not be reached.',
     });
+  });
+
+  it('warns the owner of a field the config requires, with a change that commits and ends it', async () => {
+    const model = text({
+      version: 1,
+      engine: 'astro',
+      collections: [{ name: 'blog', folder: 'src/content/blog', fields: [] }],
+    });
+    const s = await site({ 'plainwrite.json': model, 'src/content.config.ts': BLOG_CONFIG });
+    const view = await s.view();
+    if (view.status !== 'ready') throw new Error('not ready');
+    expect(view.drift?.map((drift) => drift.id)).toEqual([
+      'field-missing:blog:title',
+      'field-missing:blog:description',
+      'field-missing:blog:pubDate',
+    ]);
+    // The others are not told: the model is the owner's.
+    await expect(s.view(s.editor)).resolves.not.toHaveProperty('drift');
+
+    // Nothing is applied by itself.
+    expect(s.repo.read('plainwrite.json')?.toString()).toBe(model);
+    const [first] = view.drift ?? [];
+    const fixed = first && applyFix(view.text, first);
+    await expect(s.commit(fixed ?? '', view.sha)).resolves.toMatchObject({ ok: true });
+    const after = await s.view();
+    expect(after.status === 'ready' && after.drift?.map((drift) => drift.id)).toEqual([
+      'field-missing:blog:description',
+      'field-missing:blog:pubDate',
+    ]);
+
+    // A field added to the config shows at the next head.
+    s.repo.commit({
+      'src/content.config.ts': BLOG_CONFIG.replace(
+        'title: z.string(),',
+        'title: z.string(), author: z.string(),',
+      ),
+    });
+    const moved = await s.view();
+    expect(moved.status === 'ready' && moved.drift?.map((drift) => drift.id)).toContain(
+      'field-missing:blog:author',
+    );
   });
 });

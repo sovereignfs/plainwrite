@@ -21,9 +21,30 @@ github.createRepository({
   collaborators: ['ben'],
   files: SAMPLE_SITE,
 });
-// One for each browser that sets a site up, since setting up changes it (e2e/site.spec.ts).
+// One for each browser that sets a site up, since setting up changes it (e2e/site.spec.ts), and one for each whose model leaves out a
+// field its content config requires, which the owner is warned of and mends.
+const DRIFTED = JSON.stringify(
+  {
+    version: 1,
+    engine: 'astro',
+    collections: [
+      {
+        name: 'posts',
+        folder: 'content/posts',
+        fields: [{ name: 'title', type: 'text', required: true }],
+      },
+    ],
+  },
+  null,
+  2,
+);
 for (const browser of ['chromium', 'chromium-phone', 'webkit', 'webkit-phone']) {
   github.createRepository({ owner: 'asha', name: `site-${browser}`, files: SAMPLE_SITE });
+  github.createRepository({
+    owner: 'asha',
+    name: `drifted-${browser}`,
+    files: { ...SAMPLE_SITE, 'plainwrite.json': `${DRIFTED}\n` },
+  });
 }
 console.log(`fake GitHub on ${github.url}`);
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {

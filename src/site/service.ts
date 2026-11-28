@@ -8,8 +8,16 @@ import { committerOf, writeCommit } from '../publish/commit';
 import type { TokenDeps } from '../tokens/service';
 import { withRepository } from '../tokens/use';
 import { type Loaded, SITE_FILE } from './load';
-import { draftSite, loadFor, readSite, type Repository, type SiteState } from './model';
 import type { Draft } from './draft';
+import { compare, type Drift } from './drift';
+import {
+  draftSite,
+  loadFor,
+  readContentConfig,
+  readSite,
+  type Repository,
+  type SiteState,
+} from './model';
 
 /**
  * A project's site for the people in it, and the one write to it that is not a publish of drafts: committing `plainwrite.json`
@@ -21,9 +29,12 @@ export type SiteView =
   | { readonly status: 'needs-token'; readonly whose: 'own' | 'owners' }
   /** What GitHub did not do, in words. */
   | { readonly status: 'unreachable'; readonly message: string }
-  | (SiteState & { readonly draft?: Draft });
+  | (SiteState & { readonly draft?: Draft; readonly drift?: readonly Drift[] });
 
-/** The site as it is, and, where `drafting` and it has no model yet, a draft of one. Reads with the owner's token. */
+/**
+ * The site as it is; where `drafting` and it has no model yet, a draft of one; and for its owner, where its model and its content config
+ * differ (§6.5). Reads with the owner's token.
+ */
 export async function viewSite(
   deps: TokenDeps,
   personId: string,
@@ -43,6 +54,12 @@ export async function viewSite(
           branch: project.repository?.branch ?? '',
         };
         const state = await readSite(repository);
+        if (state.status === 'ready' && may(project.role, 'manage')) {
+          const listing = await repository.cache.tree(state.head, ['src']);
+          // Read again only when the config's file has changed (`repo_cache`).
+          const astro = await readContentConfig(repository.cache, listing.files);
+          return { ...state, drift: astro ? compare(state.site, astro) : [] };
+        }
         if (state.status !== 'unset' || options.drafting === undefined) return state;
         return { ...state, draft: await draftSite(repository, state.head, options.drafting) };
       },

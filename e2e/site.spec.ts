@@ -1,4 +1,4 @@
-import { expect, type Locator } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { GITHUB_TOKENS } from './github-tokens.ts';
 import { fillSignUp, newEmail, PASSWORD, recordViolations, test } from './helpers.ts';
 
@@ -14,10 +14,8 @@ async function fill(field: Locator, value: string) {
   }).toPass({ timeout: 15_000 });
 }
 
-test('an owner sets up a site from its content config, and members see its collections', async ({
-  page,
-}, info) => {
-  const violations = await recordViolations(page);
+/** A new owner with a project connected to a repository, on its page. */
+async function connected(page: Page, repository: string) {
   await page.goto('/sign-up');
   await fillSignUp(page, { name: 'Asha', email: newEmail('asha'), password: PASSWORD });
   await page.getByRole('button', { name: 'Create account' }).click();
@@ -25,13 +23,19 @@ test('an owner sets up a site from its content config, and members see its colle
   await fill(page.getByLabel('Name'), 'Field notes');
   await page.getByRole('button', { name: 'Make project' }).click();
   await page.getByRole('link', { name: 'Settings' }).click();
-  // A repository of this browser's own, so that each finds it without a model.
-  await fill(page.getByLabel('Repository'), `asha/site-${info.project.name}`);
+  await fill(page.getByLabel('Repository'), repository);
   await fill(page.getByLabel('GitHub token'), GITHUB_TOKENS.owner);
   await page.getByRole('button', { name: 'Connect' }).click();
-  await expect(page.getByText(`Connected to asha/site-${info.project.name}.`)).toBeVisible();
+  await expect(page.getByText(`Connected to ${repository}.`)).toBeVisible();
   await page.getByRole('link', { name: 'Back' }).click();
+}
 
+test('an owner sets up a site from its content config, and members see its collections', async ({
+  page,
+}, info) => {
+  const violations = await recordViolations(page);
+  // A repository of this browser's own, so that each finds it without a model.
+  await connected(page, `asha/site-${info.project.name}`);
   await expect(page.getByText('The site has no plainwrite.json yet')).toBeVisible();
   await page.getByRole('link', { name: 'Set up the site' }).click();
   const file = page.getByLabel('plainwrite.json');
@@ -56,5 +60,27 @@ test('an owner sets up a site from its content config, and members see its colle
   await page.getByRole('button', { name: 'Commit the change' }).click();
   await expect(page.getByText('The file is not right yet.')).toBeVisible();
   await expect(page.getByText('engine:')).toBeVisible();
+  expect(await violations()).toEqual([]);
+});
+
+test('an owner is warned where Astro requires what the model leaves out, and commits the fix', async ({
+  page,
+}, info) => {
+  const violations = await recordViolations(page);
+  await connected(page, `asha/drifted-${info.project.name}`);
+  const warning = '“posts.date” is required in Astro and not in Plainwrite.';
+  await expect(page.getByText(warning)).toBeVisible();
+  await page.getByRole('link', { name: `Fix in plainwrite.json: ${warning}` }).click();
+  await expect(page.getByLabel('plainwrite.json')).toHaveValue(/"name": "date"/);
+  // Nothing is committed until the owner does it.
+  await expect(page.getByText('The change below ends that, once committed.')).toBeVisible();
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Commit the change' }).click();
+    await expect(page.getByRole('heading', { name: 'Collections' })).toBeVisible({
+      timeout: 5_000,
+    });
+  }).toPass({ timeout: 20_000 });
+  await expect(page.getByText('content/posts, 2 fields')).toBeVisible();
+  await expect(page.getByText(warning)).toHaveCount(0);
   expect(await violations()).toEqual([]);
 });

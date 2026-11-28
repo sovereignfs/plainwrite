@@ -51,6 +51,23 @@ export function SiteSection({
     case 'ready':
       return (
         <>
+          {view.drift?.length ? (
+            <Alert variant="warning" heading="Astro and Plainwrite differ">
+              <ul>
+                {view.drift.map((drift) => (
+                  <li key={drift.id}>
+                    {drift.message}{' '}
+                    <a
+                      href={`${to('model')}?fix=${encodeURIComponent(drift.id)}`}
+                      aria-label={`Fix in plainwrite.json: ${drift.message}`}
+                    >
+                      Fix in plainwrite.json
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Alert>
+          ) : null}
           <h2>Collections</h2>
           <ul className="members">
             {view.site.collections.map((collection) => (
