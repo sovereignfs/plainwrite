@@ -25,13 +25,7 @@ export function processEnv(): Env {
  * Which settings are secrets: only these take the `NAME_FILE` form (contracts/env.md §3), are printed as `[redacted]` and are never defaulted.
  * Every other setting is read as text and checked by the code that uses it.
  */
-const SECRETS = [
-  'AUTH_SECRET',
-  'CORE_CLIENT_SECRET',
-  'POSTGRES_URL',
-  'POSTGRES_DIRECT_URL',
-  'SMTP_PASSWORD',
-] as const;
+const SECRETS = ['AUTH_SECRET', 'CORE_CLIENT_SECRET', 'POSTGRES_URL', 'SMTP_PASSWORD'] as const;
 
 /** Every setting the app reads as text, by its name without the prefix. */
 const TEXT = [

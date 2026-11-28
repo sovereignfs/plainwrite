@@ -25,7 +25,9 @@
     "test": "vitest run",
     "manifest:check": "sovereign-manifest check",
     "verify": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run manifest:check",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "prepare": "git config core.hooksPath .githooks || true",
+    "db:generate": "node scripts/db-generate.mjs",
+    "boot-check": "node scripts/boot-check.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -37,6 +39,7 @@
     "@sovereignfs/sdk": "^2.11.1",
     "@sovereignfs/ui": "^0.107.0",
     "better-auth": "1.7.27",
+    "drizzle-orm": "^0.45.4",
     "next": "^16.4.6",
     "pg": "^8.23.1",
     "react": "^19.3.1",
@@ -50,6 +53,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-jsx-a11y": "^6.10.2",

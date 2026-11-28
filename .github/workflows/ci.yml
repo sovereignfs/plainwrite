@@ -52,3 +52,102 @@ jobs:
       - run: pnpm run test
       - run: pnpm run manifest:check
       - run: pnpm run build
+
+      # A schema changed without its migration, or a migration edited by hand, if generating from the committed schemas writes anything
+      # (DESIGN.md §18.1).
+      - name: The committed migrations match the schemas
+        run: |
+          pnpm run db:generate ci_check
+          if [ -n "$(git status --porcelain -- migrations)" ]; then
+            echo "::error::the schemas generate migrations that are not committed (pnpm run db:generate <name>)"
+            git status --short -- migrations
+            exit 1
+          fi
+
+  # The data layer on each form of database, and a server started on it from the documented variables alone (DESIGN.md §18.1).
+  databases:
+    name: Data (${{ matrix.database }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: inputs.ref != '' || github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    strategy:
+      # One database failing says something about it; the others still run, so the failure can be told apart from one that is not about
+      # databases.
+      fail-fast: false
+      matrix:
+        database: [sqld, file, postgres]
+    env:
+      # Pinned, not `latest`: a database that changes under a test run is not something a CI setup should have. sqld must be 0.24.33 or
+      # later: earlier releases ignore the `x-namespace` header, so the app's tables and the sign-in's would share one database.
+      SQLD_IMAGE: ghcr.io/tursodatabase/libsql-server:v0.24.33
+      POSTGRES_IMAGE: postgres:18-alpine
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      # sqld is run with `docker run`, since a service container cannot be given `--enable-namespaces`.
+      - name: Start sqld
+        if: matrix.database == 'sqld'
+        run: |
+          docker run -d --name sqld -p 8080:8080 -p 8081:8081 -e SQLD_NODE=primary -e SQLD_ADMIN_LISTEN_ADDR=0.0.0.0:8081 \
+            "$SQLD_IMAGE" /bin/sqld --enable-namespaces
+          for attempt in $(seq 1 30); do
+            curl -sf -o /dev/null http://localhost:8080/health && break
+            if [ "$attempt" = 30 ]; then docker logs sqld; exit 1; fi
+            sleep 1
+          done
+          {
+            echo "PLAINWRITE_DB_DIALECT=sqld"
+            echo "PLAINWRITE_SQLD_URL=http://localhost:8080"
+            echo "PLAINWRITE_SQLD_ADMIN_URL=http://localhost:8081"
+            echo "PLAINWRITE_TEST_DB_DIALECT=sqlite"
+            echo "PLAINWRITE_TEST_SQLITE_URL=http://localhost:8080"
+            echo "PLAINWRITE_TEST_SQLD_ADMIN_URL=http://localhost:8081"
+          } >> "$GITHUB_ENV"
+
+      - name: Prepare a SQLite file
+        if: matrix.database == 'file'
+        run: |
+          mkdir -p "$RUNNER_TEMP/data"
+          {
+            echo "PLAINWRITE_DB_DIALECT=sqlite"
+            echo "PLAINWRITE_SQLITE_URL=file:$RUNNER_TEMP/data/plainwrite.db"
+            echo "PLAINWRITE_TEST_DB_DIALECT=sqlite"
+            echo "PLAINWRITE_TEST_SQLITE_URL=file:$RUNNER_TEMP/data/plainwrite-test.db"
+          } >> "$GITHUB_ENV"
+
+      # These credentials belong to a container that lives for this job only.
+      - name: Start PostgreSQL
+        if: matrix.database == 'postgres'
+        run: |
+          docker run -d --name postgres -p 5432:5432 -e POSTGRES_USER=plainwrite -e POSTGRES_PASSWORD=plainwrite \
+            -e POSTGRES_DB=plainwrite "$POSTGRES_IMAGE"
+          for attempt in $(seq 1 30); do
+            docker exec postgres pg_isready -q -U plainwrite -h 127.0.0.1 && break
+            if [ "$attempt" = 30 ]; then docker logs postgres; exit 1; fi
+            sleep 1
+          done
+          {
+            echo "PLAINWRITE_DB_DIALECT=postgres"
+            echo "PLAINWRITE_POSTGRES_URL=postgres://plainwrite:plainwrite@localhost:5432/plainwrite"
+            echo "PLAINWRITE_TEST_DB_DIALECT=postgres"
+            echo "PLAINWRITE_TEST_POSTGRES_DB_URL=postgres://plainwrite:plainwrite@localhost:5432/plainwrite"
+          } >> "$GITHUB_ENV"
+
+      # A fresh instance boots from the documented variables. Before the tests, which empty and refill the stores.
+      - run: pnpm run build
+      - name: A fresh instance boots
+        run: pnpm run boot-check
+        env:
+          PLAINWRITE_URL: http://localhost:3999
+          PLAINWRITE_AUTH_SECRET: ci-only-secret-ci-only-secret-ci-only-secret
+
+      # The tests read PLAINWRITE_TEST_* only, because they drop schemas and namespaces (src/db/test-support.ts).
+      - run: pnpm run test

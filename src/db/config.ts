@@ -9,7 +9,6 @@ import type { Read } from '../config/env';
  *   PLAINWRITE_SQLD_ADMIN_URL         its admin API, used to create the namespaces (default http://sqld:8081)
  *   PLAINWRITE_SQLITE_URL             file:/path/plainwrite.db, a database file (required with sqlite)
  *   PLAINWRITE_POSTGRES_URL[_FILE]    postgres://... (required with postgres); a secret, since it can carry a password
- *   PLAINWRITE_POSTGRES_DIRECT_URL    the same database never through a pooler, for the migrations' lock (default: the line above)
  *   PLAINWRITE_POSTGRES_POOL_MAX      connections in the pool, at least 2 (default 10)
  *   PGSSLROOTCERT                     CA file for sslmode=verify-ca / verify-full
  *   PLAINWRITE_DB_CONNECT_TIMEOUT_MS  how long to wait for a database that is still starting (default 30000)
@@ -54,8 +53,7 @@ export interface FileConfig {
 export interface PostgresConfig {
   readonly dialect: 'postgres';
   readonly url: string;
-  /** Where migrations run, so that their lock holds: never through a pooler. */
-  readonly directUrl: string;
+  /** The most connections the app holds in all, shared by the two stores' pools. */
   readonly poolMax: number;
   /** The CA file named by PGSSLROOTCERT, read by the client. */
   readonly sslRootCertPath?: string;
@@ -92,14 +90,12 @@ export function resolveDatabase(
 
   let database: DatabaseConfig | undefined;
   if (dialect === 'postgres') {
-    const url = postgresUrl('PLAINWRITE_POSTGRES_URL', read, problems, true);
-    const directUrl = postgresUrl('PLAINWRITE_POSTGRES_DIRECT_URL', read, problems, false);
+    const url = postgresUrl('PLAINWRITE_POSTGRES_URL', read, problems);
     const poolMax = whole('PLAINWRITE_POSTGRES_POOL_MAX', DEFAULT_POOL_MAX, 2);
     if (url !== undefined) {
       database = {
         dialect: 'postgres',
         url,
-        directUrl: directUrl ?? url,
         poolMax,
         ...(sslRootCert?.trim() ? { sslRootCertPath: sslRootCert.trim() } : {}),
       };
@@ -120,17 +116,10 @@ export function resolveDatabase(
   return { database, connectTimeoutMs, migrationsDir: read('PLAINWRITE_MIGRATIONS_DIR') };
 }
 
-function postgresUrl(
-  name: string,
-  read: Read,
-  problems: string[],
-  required: boolean,
-): string | undefined {
+function postgresUrl(name: string, read: Read, problems: string[]): string | undefined {
   const value = read(name);
   if (value === undefined) {
-    if (required) {
-      problems.push(`PLAINWRITE_DB_DIALECT=postgres requires ${name} (or ${name}_FILE).`);
-    }
+    problems.push(`PLAINWRITE_DB_DIALECT=postgres requires ${name} (or ${name}_FILE).`);
     return undefined;
   }
   // The value is in no message: it can carry a password.

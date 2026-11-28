@@ -180,11 +180,7 @@ describe('loading the settings', () => {
       PLAINWRITE_DB_DIALECT: 'postgres',
       PLAINWRITE_POSTGRES_URL: 'postgres://app:pw@db/plainwrite',
     });
-    expect(postgres.database.database).toMatchObject({
-      dialect: 'postgres',
-      directUrl: 'postgres://app:pw@db/plainwrite',
-      poolMax: 10,
-    });
+    expect(postgres.database.database).toMatchObject({ dialect: 'postgres', poolMax: 10 });
     expect(problems({ ...alone, PLAINWRITE_DB_DIALECT: 'mysql' })).toContain(
       'PLAINWRITE_DB_DIALECT',
     );

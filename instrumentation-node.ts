@@ -6,8 +6,9 @@ import { processEnv } from './src/config/env';
  * person using it:
  *
  * 1. The settings are checked, and a wrong one stops the server, naming it and never its value.
- * 2. The app applies its own migrations and the sign-in's before it takes a request (contracts/app-manifest.md §4), and does not start if
- *    it cannot.
+ * 2. The database's two stores are made, opened and migrated before the server takes a request (DESIGN.md §18.1,
+ *    contracts/app-manifest.md §4), and it does not start if they cannot be. It waits for a database that is still starting, up to
+ *    PLAINWRITE_DB_CONNECT_TIMEOUT_MS, since in a compose file the app and its database come up together.
  */
 export async function start(): Promise<void> {
   const result = loadConfig(processEnv());
@@ -25,8 +26,8 @@ export async function start(): Promise<void> {
   }
 
   try {
-    const { migrate } = await import('./lib/migrate');
-    await migrate();
+    const { getStores } = await import('./src/db/boot');
+    await getStores(result.config.database);
   } catch (error) {
     console.error('Plainwrite cannot start, because its database is not usable:');
     console.error(`  - ${error instanceof Error ? error.message : String(error)}`);

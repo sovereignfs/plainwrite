@@ -489,7 +489,8 @@ the spike (5.1).
 - **In suite mode `/sign-in` and `/sign-up` show nothing:** someone with a session goes on; anyone else straight to core's sign-in, keeping an
   invitation's address through the round trip. A failure at core shows its reason and _Try again_, never a redirect loop.
 - **Standalone, the forms are the design system's** (`SignInForm`, `SignUpForm` and the reset pair). Email is verified and passwords reset only with
-  mail set up. With no end-to-end encryption, the password is better-auth's as it is: Plainwrite derives nothing from it.
+  mail set up. The server never receives a password: the package's pages derive a sign-in value in the browser (`auth.md` §4). With no
+  end-to-end encryption, Plainwrite derives no key from it.
 - **Both configured** starts in suite mode and logs, once at start-up, which setting to remove.
 - A session from core is checked against it every hour; signing out goes through core's sign-out.
 - **Who may sign up** standalone is `PLAINWRITE_AUTH_SIGNUP`: `open`, `closed` (the first account only) or `invite` (the first account, then
@@ -536,13 +537,14 @@ Back-channel logout and account deleted, as Shopper's §15.2: `@sovereignfs/auth
     "export": "/api/sovereign/export",
     "scopes": ["openid", "profile", "email", "offline_access", "directory"]
   },
-  "database": { "pooling": "transaction" },
+  "database": true,
   "generate": ["PLAINWRITE_AUTH_SECRET"],
   "core": ">=0.126.0 <1.0.0"
 }
 ```
 
-This is the template's manifest with Plainwrite's name, description and the `directory` scope. Plainwrite keeps no files of its own (§9) and sends
+This is the template's manifest with Plainwrite's name, description and the `directory` scope, and with `database` asking for session
+connections, since the sign-in's tables are reached through a schema's `search_path` (§18.1). Plainwrite keeps no files of its own (§9) and sends
 no push notifications, so it declares no `data` path and no `storage`. The key that encrypts tokens (§11.2) joins `generate` once its
 name is settled (§21 #16). The `core` range is the template's; task 2.2 checks it against core's changelog.
 
@@ -596,10 +598,13 @@ media per file (10 MB), a draft's body (1 MB), drafts per project (1 000), files
 
 ### 18.1 Database
 
-As Shopper's §20.1, with `PLAINWRITE_`: `PLAINWRITE_DB_DIALECT` is `sqld` (default; namespaces `plainwrite` and `plainwrite_auth`), `sqlite`
-(`file:/data/plainwrite.db`, `plainwrite_auth.db` beside it) or `postgres` (schemas `plainwrite` and `plainwrite_auth`). Drizzle, a schema and a
-migration set per dialect, generated, applied at start-up under a lock; a parity test across dialects; standard SQL, values bound; no trigger,
-extension or foreign key; every deletion names what it deletes, in a transaction. Tests read `PLAINWRITE_TEST_*` only.
+As Shopper's §20.1, with `PLAINWRITE_`. `PLAINWRITE_DB_DIALECT` is `sqld` (default; namespaces `plainwrite` and `plainwrite_auth`), `sqlite`
+(`file:/data/plainwrite.db`, `plainwrite_auth.db` beside it) or `postgres` (schemas `plainwrite` and `plainwrite_auth`). **Two stores:** the
+app's, in Drizzle, with a schema and a migration set per dialect, generated (`pnpm db:generate`), applied at start-up under a lock and held to
+each other by a parity test; and the sign-in's, whose tables are `@sovereignfs/auth`'s, core sign-in's, the SDK's stores and the vault's,
+each migrated by its own history. On PostgreSQL both share **one pool**, so that together they never pass `PLAINWRITE_POSTGRES_POOL_MAX`: the
+app's tables are named with their schema, and the pool's `search_path` is the sign-in's. Standard SQL, values bound; no trigger, extension or
+foreign key of Plainwrite's own; every deletion names what it deletes, in a transaction. Tests read `PLAINWRITE_TEST_*` only.
 
 ### 18.2 Tables
 

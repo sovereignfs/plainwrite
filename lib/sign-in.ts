@@ -1,23 +1,15 @@
 import { betterAuth } from 'better-auth';
 import { nextCookies } from 'better-auth/next-js';
+import { sovereignSignIn } from '@sovereignfs/auth/core';
 import {
-  coreSignInMigrations,
-  CORE_SIGN_IN_MIGRATIONS_TABLE,
-  sovereignSignIn,
-} from '@sovereignfs/auth/core';
-import {
-  ACCOUNT_MIGRATIONS_TABLE,
-  accountMigrations,
   accountTables,
   createAuthPreset,
   keySecrets,
-  runMigrations,
   signUpPolicy,
 } from '@sovereignfs/auth/server';
-import { AppVault, VAULT_MIGRATIONS_TABLE, vaultMigrations } from '@sovereignfs/sdk/vault';
+import { AppVault } from '@sovereignfs/sdk/vault';
 import { getConfig } from '@/src/config/current';
-import type { Database } from '@sovereignfs/auth/database';
-import { database as appDatabase } from './db';
+import { getAuthStore } from '@/src/db/boot';
 import { sovereign } from './sovereign';
 
 /** How this app signs people in (DESIGN.md §13.1): core only, or accounts of its own, as its settings say (src/config/sign-in.ts). */
@@ -31,8 +23,8 @@ export function signInSettings() {
 }
 
 async function make() {
-  // The app's own database, on the form its settings name: the sign-in's tables live in it beside the app's.
-  const database = await appDatabase();
+  // The sign-in's store, a database of its own beside the app's (DESIGN.md §18.1), migrated when the server started.
+  const database = await getAuthStore();
   const ways = waysIn();
   const settings = signInSettings();
   const auth = betterAuth(
@@ -72,24 +64,4 @@ export function signIn(): ReturnType<typeof make> {
     throw error;
   });
   return made;
-}
-
-/**
- * The sign-in's tables, under their own histories (auth.md §10), after the app's own migrations, on the database `lib/migrate.ts` gives:
- * the direct address on PostgreSQL, where the migrations' lock holds.
- */
-export async function migrateSignIn(database: Database): Promise<void> {
-  const ways = waysIn();
-  await runMigrations(database, accountMigrations(database.family), {
-    table: ACCOUNT_MIGRATIONS_TABLE,
-  });
-  if (ways.core) {
-    await runMigrations(database, coreSignInMigrations(database.family), {
-      table: CORE_SIGN_IN_MIGRATIONS_TABLE,
-    });
-  }
-  // The vault id is the salt of the sign-in value (sdk §9.5): the same one the app's vault uses if it adds encryption.
-  await runMigrations(database, vaultMigrations(database.family), {
-    table: VAULT_MIGRATIONS_TABLE,
-  });
 }

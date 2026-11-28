@@ -14,9 +14,10 @@ headless CMS, for Astro first and Jekyll later, and an app of the [Sovereign](ht
 | `sovereign.manifest.json`                        | The manifest, the one copy: what the instance needs to know to host it (its address paths, the scopes it asks for, its port and health path) |
 | `app/`                                           | The pages and routes                                                                                                                         |
 | `lib/sign-in.ts`, `lib/session.ts`               | The sign-in ([`@sovereignfs/auth`](https://www.npmjs.com/package/@sovereignfs/auth)): its ways in, from the settings, and the session        |
-| `lib/sovereign.ts`, `lib/stores.ts`              | Core as a way in: the SDK, and where it keeps refresh tokens (the database; encrypted)                                                       |
+| `lib/sovereign.ts`, `src/auth/`                  | Core as a way in (the SDK), and the sign-in's store: its tables, and sealed refresh tokens                                                   |
 | `lib/notices.ts`, `app/api/sovereign/`           | Core's back-channel logout, its notice that a person deleted their account, and its request for a person's export                            |
-| `instrumentation.ts`, `lib/migrate.ts`           | The app applies its own migrations (`migrations/`) when it starts, each once                                                                 |
+| `instrumentation-node.ts`, `src/db/`             | The settings checked and the two stores made, opened and migrated when the server starts                                                     |
+| `migrations/`, `scripts/db-generate.mjs`         | The app store's migrations, generated from `src/db/schema/` (`pnpm db:generate <name>`), never written by hand                               |
 | `app/api/health/route.ts`                        | Answers 200 when the database does                                                                                                           |
 | `src/`                                           | Code that is not a route, with tests beside it                                                                                               |
 | `Dockerfile`, `compose.yml`                      | The image, not root, on the manifest's port; and the app with a PostgreSQL database on your own machine                                      |
@@ -27,7 +28,12 @@ headless CMS, for Astro first and Jekyll later, and an app of the [Sovereign](ht
 ## Checks
 
 `pnpm run verify` runs what the pre-push hook and CI run before a change goes out: formatting (`pnpm format` fixes it), linting,
-types, tests and the manifest check. CI also builds the app.
+types, tests and the manifest check. CI also builds the app, checks the migrations match the schemas, and runs the data layer and a
+fresh start on sqld, a SQLite file and PostgreSQL.
+
+The tests use a throwaway SQLite file. To run them against another database, set `PLAINWRITE_TEST_DB_DIALECT` and the address
+(`src/db/test-support.ts`); **they empty it.** `pnpm build && pnpm boot-check` starts the built server on the database your settings name
+and waits for it to answer.
 
 ## Run it on your machine
 

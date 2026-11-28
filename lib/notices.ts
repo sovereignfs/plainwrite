@@ -2,8 +2,7 @@ import { coreNotices, userIdForSub } from '@sovereignfs/auth/core';
 import pkg from '../package.json' with { type: 'json' };
 import { getConfig } from '@/src/config/current';
 import { signIn } from './sign-in';
-import { sovereign } from './sovereign';
-import { tokenStore } from './stores';
+import { sovereign, tokenStore } from './sovereign';
 
 /**
  * Core's two notices (auth.md §8): a logout ends this app's sessions of that core session, or of that person; an account deleted at the
@@ -19,7 +18,7 @@ export async function notices() {
     coreUrl: core.url,
     clientId: core.clientId,
     dropRefreshToken: async (sub) => {
-      await tokenStore.delete?.(sub);
+      await tokenStore().delete?.(sub);
     },
     onAccountDeleted: async (sub) => {
       const userId = await userIdForSub(database, sub);

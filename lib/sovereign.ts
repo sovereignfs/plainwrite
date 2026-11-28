@@ -1,7 +1,11 @@
 import { createSovereign, type Sovereign } from '@sovereignfs/sdk';
-import { sessionStore, tokenStore } from './stores';
+import { sdkSessionStore, sdkTokenStore } from '@/src/auth/sdk-stores';
+import { getAuthStore } from '@/src/db/boot';
 
 let client: Sovereign | undefined;
+
+/** A person's refresh token, kept sealed in the sign-in's store. */
+export const tokenStore = () => sdkTokenStore(getAuthStore);
 
 /**
  * The one client for this process, when the app signs people in through core. It reads PLAINWRITE_URL, PLAINWRITE_CORE_URL,
@@ -15,8 +19,8 @@ export function sovereign(): Sovereign {
     // The addresses `@sovereignfs/auth/core` answers at (auth.md §8); the pending sign-in stays in the SDK's store.
     redirectPath: '/api/auth/callback/sovereign',
     postLogoutPath: '/sign-in',
-    sessionStore,
-    tokenStore,
+    sessionStore: sdkSessionStore(getAuthStore),
+    tokenStore: tokenStore(),
   });
   return client;
 }

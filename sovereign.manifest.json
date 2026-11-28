@@ -15,9 +15,7 @@
     "export": "/api/sovereign/export",
     "scopes": ["openid", "profile", "email", "offline_access", "directory"]
   },
-  "database": {
-    "pooling": "transaction"
-  },
+  "database": true,
   "generate": ["PLAINWRITE_AUTH_SECRET"],
   "core": ">=0.126.0 <1.0.0"
 }

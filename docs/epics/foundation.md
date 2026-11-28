@@ -82,7 +82,7 @@ encryption key, whose setting waits on §21 #16; the sign-in's database setting 
 Verified: the standalone server exits 1 on one missing and one malformed setting, naming both and printing neither value; a test of the
 environment rule and one of silent values were seen to fail with their safeguards off.
 
-#### 📋 1.4 — The database layer
+#### ✅ 1.4 — The database layer
 
 **Goal:** sqld, a SQLite file and PostgreSQL, for Plainwrite's store and the auth store. **Design:** §18.1. **Depends on:** 1.3.
 
@@ -90,6 +90,15 @@ environment rule and one of silent values were seen to fail with their safeguard
 under a lock, a parity test; tests read `PLAINWRITE_TEST_*`.
 
 **Accepts when:** an empty database of each form migrates and answers, and the parity test fails on a column added to one dialect only.
+
+**Done as** (2026-11-28): Shopper's `src/db/` renamed (clients, sqld namespaces, provisioning, retry, query helpers, migrations under a lock,
+the parity test and the test support), its `drizzle.*.config.ts`, `scripts/db-generate.mjs`, `scripts/boot-check.mjs` and
+`scripts/serve-standalone.mjs`; the sign-in's store and the SDK's stores from Shopper's `src/auth/`, its tables migrated by the packages.
+The template's `lib/db.ts`, `lib/migrate.ts`, `lib/stores.ts` and hand-written SQL are gone; the first migration holds `rate_bucket`.
+Changed from Shopper: on PostgreSQL both stores share one pool, so that the app keeps within `PLAINWRITE_POSTGRES_POOL_MAX`; the manifest
+asks for session connections (`DESIGN.md` §13.4, §18.1). CI runs the data layer and a fresh start on each form. Verified: the tests on a
+file, sqld 0.24.33 and PostgreSQL 18; the built server starting on each, on PostgreSQL with a role limited to two connections; the parity
+test failing on a column added to one dialect only. **Left out:** CI itself, until the first push.
 
 #### 📋 1.5 — Headers, CSP and the access list
 

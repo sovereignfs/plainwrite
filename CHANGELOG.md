@@ -11,3 +11,4 @@ becomes its GitHub release's notes (RELEASING.md).
 - The app, from the suite's app template.
 - The licence (AGPL-3.0-or-later), formatting, linting and tests.
 - Settings checked at start-up: a wrong or missing one stops the server, naming it.
+- The database on sqld, a SQLite file or PostgreSQL, made and migrated at start-up.
