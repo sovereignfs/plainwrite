@@ -303,6 +303,8 @@ export class FakeGitHub {
   ): boolean {
     const publicRead = !repo.private && level === 'read' && permission !== 'deployments';
     if (!token) return publicRead;
+    // A fine-grained token cannot call the Checks API at all (research 0001 §3.2).
+    if (permission === 'checks' && token.kind === 'fine_grained') return publicRead;
     if (level === 'write' && !repo.pushers.has(token.user.login)) return false;
     if (token.repositories && !token.repositories.includes(repo.fullName)) return publicRead;
     if (token.kind === 'classic') {

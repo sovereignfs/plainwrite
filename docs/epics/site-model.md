@@ -16,7 +16,7 @@ them.
 
 ## Tasks
 
-#### 📋 5.1 — Spike: Astro and GitHub, confirmed
+#### ✅ 5.1 — Spike: Astro and GitHub, confirmed
 
 **Goal:** a research note, `docs/research/0001-astro-and-github.md`, answering each question below from the current releases and real calls, with
 the answers recorded as fixtures for the fake GitHub (1.9) and the parser (5.3). **Design:** §6.4, §10.3, §11.2, §11.5. **Depends on:** nothing.
@@ -39,6 +39,13 @@ use the sample site (`DESIGN.md` §22) for reading; what needs a write or a toke
 **Accepts when:** every question has an answer with its source and date, or is marked unconfirmed where it needs the sandbox, the design's "confirmed by the spike" lines are updated to say what was
 found, and any answer that changes a decision is brought to the owner before the tasks that depend on it start.
 
+**Done as** (2026-11-28): [research 0001](../research/0001-astro-and-github.md), from builds of the blog and Starlight templates on Astro
+7.4.13, GitHub's and the hosts' documentation, and reading public commits; the configs and ids as fixtures (`src/testing/astro/`) and the
+hosts' reports (`src/testing/github/host-reports.ts`); the fake GitHub now refuses a fine-grained token the check runs. The design's lines that
+waited on the spike say what was found; three answers go to the owner (`DESIGN.md` §21 #17 to #19). **Unconfirmed, waiting for the sandbox:**
+how GitHub shows author and committer; a tree naming a blob only the media branch holds; branch protection's answers; the Workflows
+permission; a check of write access; the expiry header's form; Cloudflare Pages' report; the media branch's own `vercel.json`.
+
 #### 📋 5.2 — `plainwrite.json`: its schema and loading
 
 **Goal:** the file's format, its JSON Schema, and a pure loader that validates it. **Design:** §6.1, §6.2. **Depends on:** 5.1.
@@ -50,7 +57,9 @@ in the file and say why; `version` checked, a newer one refused in words.
 **Accepts when:** the example of §6.1 loads, each malformed case in a table of fixtures fails with its own message, and the served schema validates
 the example in a stock JSON Schema validator.
 
-#### 📋 5.3 — Reading `content.config.ts` without running it
+#### 🚧 5.3 — Reading `content.config.ts` without running it
+
+**Waits on** `DESIGN.md` §21 #18 (Starlight) and #19 (the older config).
 
 **Goal:** collections and fields from Astro's config, by parsing. **Design:** §6.4. **Depends on:** 5.1.
 
@@ -61,7 +70,9 @@ the output is a draft of `plainwrite.json`'s collections. A test file whose eval
 **Accepts when:** the spike's real configs parse to the expected drafts, each unsupported form in a fixture table is reported with its line, and the
 side-effect test passes.
 
-#### 📋 5.4 — Setting up a site
+#### 🚧 5.4 — Setting up a site
+
+**Waits on** `DESIGN.md` §21 #18 (Starlight).
 
 **Goal:** from a connected repository to a committed `plainwrite.json`. **Design:** §6.3, journey 1. **Depends on:** 5.2, 5.3, 4.4.
 

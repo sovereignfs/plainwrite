@@ -237,6 +237,11 @@ with a JSON Schema (`$schema`) so that an editor can check it.
 Every type takes `name`, `label`, `help`, `required` and `default`. A field marked `hidden` is kept and not shown. Validation runs in the form and
 again on publish, from the same pure code (`src/entries/validate.ts`).
 
+What Astro does with these (research 0001 §2), which Plainwrite holds to: an `image` field read from `image()` takes a path relative to the
+entry whatever `media.reference` says, since a public path fails the site's build (a `public` reference is for text fields and the body); a
+`reference` to an entry that is not there does **not** fail a build, so validation catches it; and a date Plainwrite writes is ISO, since Astro
+reads any other date string in the build machine's local time. A date it did not edit is left as it is.
+
 ### 6.3 Where it comes from
 
 - **When a project is connected** and the branch has no `plainwrite.json`, Plainwrite drafts one: from `content.config.ts` if there is one (§6.4),
@@ -250,13 +255,15 @@ again on publish, from the same pure code (`src/entries/validate.ts`).
 
 **Parsed, never run.** `src/astro/` parses the file with a TypeScript parser and walks the syntax tree for the shapes Astro's guide uses:
 
-- `defineCollection({ loader: glob({ base, pattern }), schema: z.object({...}) })`, and `schema: ({ image }) => z.object({...})`;
+- `defineCollection({ loader: glob({ base, pattern }), schema: z.object({...}) })`, and `schema: ({ image }) => z.object({...})`; `pattern` a
+  string or a list in which `!` excludes; `z` from `astro/zod` or `astro:content`;
 - the `collections` export, its keys being the collections' names;
-- the Zod calls of §6.2, with `.optional()`, `.default()`, `.nullable()`, `.min()` and `.max()` read as field options.
+- the Zod calls of §6.2, with `.optional()` (or `z.optional(x)`), `.default()`, `.nullable()`, `.min()` and `.max()` read as field options.
 
 What it cannot see statically (a schema built in another module, a computed `base`, a custom loader, `.refine()`, `.transform()`, a spread) is
-**reported, not guessed**: the drafted field or collection is marked "declare this in `plainwrite.json`", and the owner fills it. Where the file
-lives (`src/content.config.ts` in current Astro, and whether older locations still need reading) is confirmed by the spike, task 5.1.
+**reported, not guessed**: the drafted field or collection is marked "declare this in `plainwrite.json`", and the owner fills it. The file is `src/content.config.ts` (`.js`, `.mjs` and `.mts` too); whether the older `src/content/config.ts`, which Astro 6 and later refuse, is
+read as well is open (§21 #19), as is whether Starlight's `docsLoader()` and `docsSchema()` are known by name (§21 #18). An entry's id is
+Astro's: its `slug`, else its path under the collection's base, slugged, without the extension or a trailing `/index` (research 0001 §2).
 
 ### 6.5 Drift
 
@@ -336,8 +343,7 @@ A project's **library** is its media: the files under `media.folder` on the site
 - **Where a file goes:** `<folder>/<collection>/<entry>/<name>` from an entry that has a file name, `<folder>/<name>` otherwise, unless the
   collection says otherwise. A name taken on either branch is given a number.
 - **Publishing brings a file to the site.** A publish includes, in its one commit, each file its entries refer to (in a field, in the body, or in
-  an MDX import) that is on the media branch and not yet on the site's, at the same path, naming the file GitHub already holds rather than
-  sending it again (the spike confirms: 5.1). A different file already at that path is a conflict (§10.2); a path found on neither branch fails
+  an MDX import) that is on the media branch and not yet on the site's, at the same path, naming the file GitHub already holds rather than sending it again (unconfirmed until the sandbox: research 0001 §3.1). A different file already at that path is a conflict (§10.2); a path found on neither branch fails
   validation.
 - **The reference written into the entry** depends on `media.reference`: `relative` (a path from the entry's file, which Astro's `image()` needs to
   optimise the image) or `public` (an absolute path under `public/`, for sites that serve images as they are). The site's choice, set in the config,
@@ -345,8 +351,9 @@ A project's **library** is its media: the files under `media.folder` on the site
   it is published and a rename changes: publishing writes each one from the entry's final path.
 - **Showing media:** files are read through the provider, from whichever branch holds them, and served to the browser by Plainwrite, so a private
   repository's images show without a link to GitHub. The live site has an upload only once a publish that uses it has been built.
-- **Hosts that build other branches:** `[skip ci]` is not honoured everywhere, and a host may build the media branch unless set not to. The spike
-  checks each (5.1), and the screens say what to set.
+- **Hosts that build other branches:** `[skip ci]` at the start of the message stops Cloudflare and GitHub Actions, and Netlify builds no other
+  branch unless set to; **Vercel builds every push and documents no marker,** so its owner turns the branch off, which the screens say
+  (research 0001 §3.4).
 - **Limits:** a file is at most 10 MB in phase 1, images are checked to be images by their bytes, and names are made safe (lower case, no spaces,
   no path parts). The kinds allowed are set per project, images by default.
 - **Phase 1 only adds to the library.**
@@ -397,8 +404,8 @@ status). Each host that builds from GitHub (Cloudflare, Netlify, Vercel, GitHub 
 shows the head commit as **building**, **live** or **failed**, with the address a deployment reports, or `site.url`. Nothing reported is "no
 build reported", not an error.
 
-Which of these a fine-grained token may read is confirmed by the spike (5.1); where check runs cannot be read, status and deployments are enough to
-show building and live. Status is read when the page is open, and after a publish every few seconds for a few minutes, then stops.
+**A fine-grained token cannot read check runs** (research 0001 §3.2). Statuses and deployments are enough for Vercel and GitHub Pages, and for
+Netlify's pull requests (its main branch's report is unconfirmed); Cloudflare's builds report check runs alone, which is open (§21 #17). Status is read when the page is open, and after a publish every few seconds for a few minutes, then stops.
 
 ## 11. GitHub access
 
@@ -411,13 +418,13 @@ found, branch protected, rate limited, GitHub unavailable. It is the only code t
 ### 11.2 Tokens
 
 - **A GitHub token is a personal access token.** Fine-grained tokens are recommended and the screens say how to make one: the one repository, with
-  **Contents: read and write** and **Metadata: read**, plus read access to what build status needs (commit statuses, deployments, checks, as the spike
-  settles). Classic tokens with `repo` are accepted, with a note that they reach every repository of the account.
-- **Checked when saved:** the token's account, that it reaches the repository, and that it may write to it. How to check write access without
-  writing is settled by the spike (5.1); if none exists, the check makes an unreferenced blob, which changes no branch, and the screen says so.
+  **Contents: read and write** and **Metadata: read**, plus **Commit statuses: read** and **Deployments: read** for build status. Classic tokens with `repo` are accepted, with a note that they reach every repository of the account.
+- **Checked when saved:** the token's account, that it reaches the repository, and that it may write to it. No way to check write access without writing is documented (research 0001 §3.2), so the check makes an unreferenced blob, which
+  changes no branch, and the screen says so.
 - **Stored encrypted** with the server's key ring (`src/crypto/`, `PLAINWRITE_ENCRYPTION_KEY`, rotated with `_PREVIOUS`; the setting's name is open, §21 #16), never shown back: the
   screen shows its account, its kind, its last four characters, when it was last used, and when it expires if GitHub says.
-- **Expiry:** a job reads the expiry GitHub reports and tells the token's owner 7 days and 1 day before. A token GitHub refuses is marked as not
+- **Expiry:** a job reads the expiry GitHub reports in the `github-authentication-token-expiration` header (its exact form unconfirmed) and
+  tells the token's owner 7 days and 1 day before. A token GitHub refuses is marked as not
   working, and its owner is told.
 - **A token is a person's, for a project.** A member's token is stored for that project and used only for it.
 
@@ -457,8 +464,8 @@ GitHub records an author and a committer for a commit, and the Git Data API lets
 - **Committer:** the account the token belongs to, with its GitHub no-reply address (`<id>+<login>@users.noreply.github.com`), set explicitly so
   that GitHub shows the token's owner as the committer.
 
-So history says who wrote each change and whose access pushed it. Whether GitHub keeps the committer as set, and how it shows the pair, is checked by
-the spike (5.1).
+So history says who wrote each change and whose access pushed it. Without a committer GitHub would take the author's, so it is always set; how GitHub shows the pair is unconfirmed until the sandbox
+(research 0001 §4).
 
 ## 12. Projects, members and roles
 
@@ -649,9 +656,12 @@ app for local accounts.
 
 Proposals, waiting on the owner; nothing here is decided until it moves to §22.
 
-| #   | Question                                                                                                                                                                                                                                                                                                                                                          | Proposal                                                                                                                                                                         |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 16  | **The encryption key's setting.** The environment contract has new apps read a key ring, `PLAINWRITE_FIELD_ENCRYPTION_KEYS` (`id:key` entries, `env.md` §3), but what an instance's `generate` makes is bare random bytes (`app-manifest.md` §2.5), which is not a ring: a hosted Plainwrite would need its operator to set it by hand. Which? (Before task 4.2.) | The older pair, `PLAINWRITE_ENCRYPTION_KEY` and `_PREVIOUS`, which `generate` can make and Wallet reads, so that hosting needs nothing by hand; and raise the gap in `sovereign` |
+| #   | Question                                                                                                                                                                                                                                                                                                                                                          | Proposal                                                                                                                                                                                             |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 16  | **The encryption key's setting.** The environment contract has new apps read a key ring, `PLAINWRITE_FIELD_ENCRYPTION_KEYS` (`id:key` entries, `env.md` §3), but what an instance's `generate` makes is bare random bytes (`app-manifest.md` §2.5), which is not a ring: a hosted Plainwrite would need its operator to set it by hand. Which? (Before task 4.2.) | The older pair, `PLAINWRITE_ENCRYPTION_KEY` and `_PREVIOUS`, which `generate` can make and Wallet reads, so that hosting needs nothing by hand; and raise the gap in `sovereign`                     |
+| 17  | **Build status for Cloudflare.** A fine-grained token, which Plainwrite advises, cannot read check runs, and Cloudflare's builds report nothing else. (Before task 4.5.)                                                                                                                                                                                          | Show what statuses and deployments give; where there is only a fine-grained token and nothing is reported, say that this host's build status needs a classic token, and link to the commit on GitHub |
+| 18  | **Starlight.** Its collection is declared with `docsLoader()` and `docsSchema()`, which parsing cannot follow. (Before task 5.3.)                                                                                                                                                                                                                                 | Know the two by name: the folder and pattern of the loader, and the fields people write (`title`, `description`, `draft`, `sidebar`), the rest left as it is                                         |
+| 19  | **The older content config,** `src/content/config.ts`, which Astro 6 and later refuse. (Before task 5.3.)                                                                                                                                                                                                                                                         | Read only the current location; a site on an older Astro is set up from its folders and frontmatter, as one with no config is (§6.3)                                                                 |
 
 ## 22. Decision log
 

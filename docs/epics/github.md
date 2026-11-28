@@ -63,7 +63,9 @@ retry; branch protection reported in words.
 it was, and a protected branch's refusal reaches the caller as "protected"; the same is shown once against a real sandbox repository with a test
 token (`PLAINWRITE_TEST_GITHUB_*`, skipped without it).
 
-#### 📋 4.5 — Build status
+#### 🚧 4.5 — Build status
+
+**Waits on** `DESIGN.md` §21 #17 (build status for Cloudflare).
 
 **Goal:** building, live or failed for a commit, and the site's address. **Design:** §10.3. **Depends on:** 4.1.
 

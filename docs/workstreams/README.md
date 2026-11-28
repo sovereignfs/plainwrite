@@ -37,8 +37,8 @@ Nothing else should be needed.
 
 ## Index
 
-| Workstream          | Goal                                                                                                      | Status   | Governs                        |
-| ------------------- | --------------------------------------------------------------------------------------------------------- | -------- | ------------------------------ |
-| [0001](0001-mvp.md) | The MVP, 0.1.0: an Astro site's content written in forms and an editor, published to GitHub as one commit | ⏳ Leg 2 | `DESIGN.md`, epics 1–10 and 13 |
+| Workstream          | Goal                                                                                                      | Status          | Governs                        |
+| ------------------- | --------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------ |
+| [0001](0001-mvp.md) | The MVP, 0.1.0: an Astro site's content written in forms and an editor, published to GitHub as one commit | ⏳ Leg 2's gate | `DESIGN.md`, epics 1–10 and 13 |
 
 _Status key: ✅ Complete · ⏳ In progress · 📋 Planned · ⏸️ Paused · ❌ Stopped_

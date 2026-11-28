@@ -40,7 +40,8 @@ from public Astro sites and themes (licences checked, kept as fixtures).
 **Goal:** one pure validator for the form and the publish. **Design:** §6.2. **Depends on:** 5.2.
 
 **Technical:** `src/entries/validate.ts`, compiled from a collection's fields: required, types, `min`/`max`, choices, list items, references
-existing; messages that name the field.
+existing (a site's build does not fail on a missing one, so this is the only check), image paths relative for `image()` fields (`DESIGN.md`
+§6.2); messages that name the field.
 
 **Accepts when:** a table of cases per type passes, and the same draft gives the same answer in the browser and on the server.
 

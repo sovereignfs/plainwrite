@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { processEnv } from '../../config/env';
 import { filesOf } from './directory';
+import { HOST_REPORTS } from './host-reports';
 import type { FakeRepository } from './repository';
 import { SAMPLE_SITE } from './sample-site';
 import { FakeGitHub, type FakeToken } from './server';
@@ -260,6 +261,20 @@ describe('refusing', () => {
     expect(write).toMatchObject({ status: 403 });
     expect((await call(`${R}/commits/${repo.head()}/check-runs`, { token })).status).toBe(403);
     expect((await call(R, { token })).body).toMatchObject({ permissions: { push: true } });
+  });
+
+  it('refuses a fine-grained token the check runs of a private repository, whatever it was given', async () => {
+    github.addToken('github_pat_everything', {
+      user: { login: 'asha', id: 101 },
+      kind: 'fine_grained',
+      permissions: { contents: 'write', statuses: 'read', checks: 'read', deployments: 'read' },
+    });
+    const token = 'github_pat_everything';
+    const sha = repo.head() as string;
+    repo.report(sha, HOST_REPORTS.cloudflareWorkers);
+    expect((await call(`${R}/commits/${sha}/check-runs`, { token })).status).toBe(403);
+    expect((await call(`${R}/commits/${sha}/status`, { token })).status).toBe(200);
+    expect((await call(`${R}/commits/${sha}/check-runs`)).body).toMatchObject({ total_count: 1 });
   });
 
   it('stops a token with nothing left of its rate limit', async () => {

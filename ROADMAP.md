@@ -5,9 +5,9 @@ disagrees with this file, this file is stale and should be corrected. The detail
 in [`docs/epics/`](docs/epics/README.md). Phase 1 is run leg by leg by [workstream 0001](docs/workstreams/0001-mvp.md); its legs are this file's
 milestones.
 
-State as of 2026-11-28: **the foundation (milestone A) is done**; none of Plainwrite's own features exist yet, and the spike is next. One
-question waits on the owner (`DESIGN.md` §21), and the row it blocks is marked 🚧. The first row not done, with its dependencies met, is what the
-order recommends.
+State as of 2026-11-28: **the foundation (milestone A) is done and the spike answered;** none of Plainwrite's own features exist yet. Leg 3 waits
+for the owner at the spike's gate. Four questions wait on the owner (`DESIGN.md` §21), and the rows they block are marked 🚧. The first row not
+done, with its dependencies met, is what the order recommends.
 
 _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a decision · ➖ Superseded_
 
@@ -53,7 +53,7 @@ fake GitHub answers a commit.
 
 | #   | ID                              | Task                               | Priority | Depends on | Status |
 | --- | ------------------------------- | ---------------------------------- | -------- | ---------- | ------ |
-| 10  | [5.1](docs/epics/site-model.md) | Spike: Astro and GitHub, confirmed | P0       | —          | 📋     |
+| 10  | [5.1](docs/epics/site-model.md) | Spike: Astro and GitHub, confirmed | P0       | —          | ✅     |
 
 ### Milestone C — Accounts and projects
 
@@ -92,9 +92,11 @@ is warned of.
 | #   | ID                              | Task                                           | Priority | Depends on    | Status |
 | --- | ------------------------------- | ---------------------------------------------- | -------- | ------------- | ------ |
 | 22  | [5.2](docs/epics/site-model.md) | `plainwrite.json`: its schema and loading      | P0       | 5.1           | 📋     |
-| 23  | [5.3](docs/epics/site-model.md) | Reading `content.config.ts` without running it | P0       | 5.1           | 📋     |
-| 24  | [5.4](docs/epics/site-model.md) | Setting up a site                              | P0       | 5.2, 5.3, 4.4 | 📋     |
+| 23  | [5.3](docs/epics/site-model.md) | Reading `content.config.ts` without running it | P0       | 5.1           | 🚧     |
+| 24  | [5.4](docs/epics/site-model.md) | Setting up a site                              | P0       | 5.2, 5.3, 4.4 | 🚧     |
 | 25  | [5.5](docs/epics/site-model.md) | Drift between Astro and Plainwrite             | P2       | 5.3, 5.4      | 📋     |
+
+5.3 waits on `DESIGN.md` §21 #18 and #19, 5.4 on #18.
 
 ### Milestone F — Entries
 
@@ -124,7 +126,9 @@ status read.
 | 37  | [7.4](docs/epics/publishing.md) | Publish                          | P0       | 7.2, 7.3, 4.4, 6.3, 2.5 | 📋     |
 | 38  | [7.5](docs/epics/publishing.md) | Conflicts                        | P0       | 7.4, 13.2               | 📋     |
 | 39  | [7.6](docs/epics/publishing.md) | Ready for review                 | P2       | 7.1                     | 📋     |
-| 40  | [4.5](docs/epics/github.md)     | Build status                     | P1       | 4.1                     | 📋     |
+| 40  | [4.5](docs/epics/github.md)     | Build status                     | P1       | 4.1                     | 🚧     |
+
+4.5 waits on `DESIGN.md` §21 #17.
 
 ### Milestone H — The screens
 
