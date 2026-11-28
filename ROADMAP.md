@@ -5,9 +5,9 @@ disagrees with this file, this file is stale and should be corrected. The detail
 in [`docs/epics/`](docs/epics/README.md). Phase 1 is run leg by leg by [workstream 0001](docs/workstreams/0001-mvp.md); its legs are this file's
 milestones.
 
-State as of 2026-11-28: **milestones A and B are done,** and accounts and projects (leg 3) are under way: Plainwrite's own accounts work, and a project
-can be made and named, with no repository yet. Every question raised so far is settled (`DESIGN.md` §22). The first row not done, with its dependencies met, is what the order
-recommends.
+State as of 2026-11-28: **milestones A, B and C are done:** a person signs up alone, makes a project and invites others as editors and contributors.
+No project has a repository yet; GitHub and the site's model (leg 4) are next. Every question raised so far is settled (`DESIGN.md` §22). The first
+row not done, with its dependencies met, is what the order recommends.
 
 _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a decision · ➖ Superseded_
 
@@ -55,7 +55,7 @@ fake GitHub answers a commit.
 | --- | ------------------------------- | ---------------------------------- | -------- | ---------- | ------ |
 | 10  | [5.1](docs/epics/site-model.md) | Spike: Astro and GitHub, confirmed | P0       | —          | ✅     |
 
-### Milestone C — Accounts and projects
+### Milestone C — Accounts and projects ✅
 
 **Done when** a person signs up alone, makes a project, and invites a second as an editor and a third as a contributor, and a non-member reaches
 nothing of it.

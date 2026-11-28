@@ -129,6 +129,60 @@ test('an owner invites someone, who makes an account and joins by the link', asy
   expect(await violations()).toEqual([]);
 });
 
+test('a project has its owner, an editor and a contributor, and nobody else reaches it', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  await page.goto('/sign-up');
+  await createAccount(page, 'Asha', newEmail('asha'));
+  await expect(page.getByText('Signed in as Asha.')).toBeVisible();
+  await newProject(page, 'Field notes');
+  const project = new URL(page.url()).pathname.replace(/\/settings$/, '');
+
+  for (const [name, role] of [
+    ['Ben', 'Editor'],
+    ['Chen', 'Contributor'],
+  ] as const) {
+    const email = newEmail(name.toLowerCase());
+    await fill(page.getByLabel('Email address'), email);
+    const select = page.getByRole('combobox', { name: 'Role', exact: true });
+    await expect(async () => {
+      await select.selectOption({ label: role });
+      await expect(select).toHaveValue(role.toLowerCase(), { timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
+    await page.getByRole('button', { name: 'Invite' }).click();
+    await expect(page.getByText(`Send ${email} this link.`)).toBeVisible();
+    const link = await page.getByLabel('Invitation link').inputValue();
+
+    const member = await someoneElse(browser, baseURL);
+    await member.page.goto(link);
+    await member.page.getByRole('link', { name: 'Create an account' }).click();
+    await createAccount(member.page, name, email);
+    await member.page.getByRole('button', { name: 'Accept the invitation' }).click();
+    await expect(member.page.getByText(`Your role: ${role}.`)).toBeVisible();
+    // A member is not the owner: the settings are not there for them.
+    expect((await member.page.goto(`${project}/settings`))?.status()).toBe(404);
+    await member.context.close();
+  }
+
+  await page.reload();
+  const members = page.getByRole('listitem');
+  await expect(members).toHaveCount(3);
+  await expect(page.getByRole('combobox', { name: 'Role of Ben' })).toHaveValue('editor');
+  await expect(page.getByRole('combobox', { name: 'Role of Chen' })).toHaveValue('contributor');
+
+  const stranger = await someoneElse(browser, baseURL);
+  await stranger.page.goto('/sign-up');
+  await createAccount(stranger.page, 'Dana', newEmail('dana'));
+  await expect(stranger.page.getByText('No projects yet')).toBeVisible();
+  for (const path of [project, `${project}/settings`]) {
+    expect((await stranger.page.goto(path))?.status(), path).toBe(404);
+    await expect(stranger.page.getByText('Field notes')).toHaveCount(0);
+  }
+  await stranger.context.close();
+});
+
 test.describe('with mail', () => {
   const baseURL = `http://localhost:${PORTS.mailApp}`;
   test.use({ baseURL });
