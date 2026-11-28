@@ -40,8 +40,8 @@ writes them. The workbench's manifest was left alone (the owner said not now). V
 
 **Left for later tasks,** found on the way:
 
-- The template now has the three database forms and `@sovereignfs/auth`, which this epic was written to take from Shopper (`DESIGN.md` §21 #12).
-- The template's notes page, file routes and Web Push are still there (§21 #13).
+- The template now has the three database forms and `@sovereignfs/auth`, which this epic was written to take from Shopper (settled since, `DESIGN.md` §22).
+- The template's notes page, file routes and Web Push are still there (removed since, §22).
 - The environment contract has new apps read `FIELD_ENCRYPTION_KEYS` (`env.md` §3); the design names `PLAINWRITE_ENCRYPTION_KEY`. The
   contract wins: for 1.3.
 - The template keeps its code in `lib/`; §5.1 puts it in `src/`.
@@ -66,7 +66,7 @@ wrong setting; no secret has a default.
 
 **Accepts when:** a missing or malformed setting stops start-up with a message naming it, and every setting is in `.env.example`.
 
-#### 🚧 1.4 — The database layer
+#### 📋 1.4 — The database layer
 
 **Goal:** sqld, a SQLite file and PostgreSQL, for Plainwrite's store and the auth store. **Design:** §18.1. **Depends on:** 1.3.
 
@@ -75,7 +75,7 @@ under a lock, a parity test; tests read `PLAINWRITE_TEST_*`.
 
 **Accepts when:** an empty database of each form migrates and answers, and the parity test fails on a column added to one dialect only.
 
-#### 🚧 1.5 — Headers, CSP and the access list
+#### 📋 1.5 — Headers, CSP and the access list
 
 **Goal:** the security frame every route sits in. **Design:** §5.2, §5.3. **Depends on:** 1.3.
 

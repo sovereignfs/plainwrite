@@ -344,7 +344,7 @@ A project's **library** is its media: the files under `media.folder` on the site
   checks each (5.1), and the screens say what to set.
 - **Limits:** a file is at most 10 MB in phase 1, images are checked to be images by their bytes, and names are made safe (lower case, no spaces,
   no path parts). The kinds allowed are set per project, images by default.
-- **Phase 1 only adds to the library** (§21 #15).
+- **Phase 1 only adds to the library.**
 
 ## 10. Publishing
 
@@ -543,7 +543,7 @@ Back-channel logout and account deleted, as Shopper's §15.2: `@sovereignfs/auth
 ```
 
 This is the template's manifest with Plainwrite's name, description and the `directory` scope. Plainwrite keeps no files of its own (§9), so no `data`
-path is declared; `"storage": true` is the template's and goes with its file routes (§21 #13). The key that encrypts tokens (§11.2) joins `generate`
+path is declared; `"storage": true` is the template's and goes with its file routes (§22). The key that encrypts tokens (§11.2) joins `generate`
 when it is made (task 1.3). The `core` range is the template's; task 2.2 checks it against core's changelog.
 
 ## 14. Interface
@@ -635,14 +635,7 @@ app for local accounts.
 
 ## 21. Open questions
 
-Proposals, waiting on the owner; nothing here is decided until it moves to §22. The eleven raised in planning are settled; these have come up
-since the app was made from the template.
-
-| #   | Question                                                                                                                                                                                                                                                                                                                     | Proposal                                                                                                                          |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| 12  | **The database layer.** The template now has all three database forms through `@sovereignfs/auth/database`: hand-written SQL migrations, the sign-in's tables in the app's database, PostgreSQL by default. §18.1 has Drizzle, a store of its own for the sign-in and sqld by default, as Shopper. Which? (Before task 1.4.) | Keep §18.1: it is the stack of the suite's guide for building an app, and Shopper's; task 1.4 replaces the template's layer       |
-| 13  | **The template's starting point:** a notes page, a person's files and Web Push. Plainwrite's design has none of them, and its notices are the bell and email (§13.2). (Before task 1.5.)                                                                                                                                     | Remove the notes page and the file routes with storage, and Web Push, in a change of its own before task 1.5                      |
-| 15  | **Taking a file out of the library.** Uploads stay on the media branch for good, used or not. (Before task 7.3.)                                                                                                                                                                                                             | Not in phase 1: Plainwrite only adds. An owner who wants the branch cleared does it on GitHub, once nothing unpublished is needed |
+None at present. Every question raised so far is settled in §22. A new question goes here as a proposal until the owner answers it.
 
 ## 22. Decision log
 
@@ -676,3 +669,7 @@ since the app was made from the template.
 | 2026-11-28 | **The schema is served by every Plainwrite at `/schema/v1.json`** and published with each release                                                                                                                            | One fixed public address                                                                                                                                                                           |
 | 2026-11-28 | **Media are a library:** an upload is committed to the repository at once and every member sees it; editors and owners upload                                                                                                | Holding uploads with a draft until publish (not available to others until then); contributors uploading                                                                                            |
 | 2026-11-28 | **Uploads are committed to a branch of their own, `plainwrite/media`,** and a publish brings those an entry uses to the site's branch, in its one commit                                                                     | Committing to the site's branch (a build and a change to the live branch for each upload); serving the live site from the media branch (public repositories only, or a change to the site's build) |
+| 2026-11-28 | **The database layer is §18.1's:** Drizzle, generated migrations, a store of its own for sign-in; the template's layer is replaced                                                                                           | Keeping the template's layer (hand-written SQL; sign-in tables in the app's database)                                                                                                              |
+| 2026-11-28 | **The template's notes page, file routes, storage and Web Push are removed**                                                                                                                                                 | Keeping Web Push (the design's notices are the bell and email)                                                                                                                                     |
+| 2026-11-28 | **The MVP only adds to the media library**                                                                                                                                                                                   | Removing not-yet-published files from the library                                                                                                                                                  |
+| 2026-11-28 | **Testing, for now:** reading against the sample site `sovereignfs/fjord-sample-ssg-astro`, publishing against the fake GitHub, with no live write. The sample is private, so none of its content is committed here          | A sandbox repository with test tokens now (it waits until later)                                                                                                                                   |

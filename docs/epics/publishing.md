@@ -35,9 +35,7 @@ deletion offering to remove from the site's branch the entry's media that no oth
 
 **Accepts when:** each kind builds the change set expected, and a new entry whose path exists by publish is a conflict.
 
-#### 🚧 7.3 — Media
-
-**Waits on** `DESIGN.md` §21 #15 (taking a file out of the library).
+#### 📋 7.3 — Media
 
 **Goal:** the project's library: upload, list, show and insert media. **Design:** §9. **Depends on:** 4.4.
 

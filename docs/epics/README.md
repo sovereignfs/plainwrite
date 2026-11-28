@@ -9,6 +9,7 @@ the task is corrected. [`docs/workstreams/0001-mvp.md`](../workstreams/0001-mvp.
 - **Task IDs are permanent:** `<epic>.<n>`, for example `7.4`. Use them in dependency lists and cross-references. They never appear in branch
   names, commit messages or PR titles, and an ID is never reused, even for a task that was superseded.
 - **One task, one branch, one draft PR.** A task is done when its "Accepts when" holds and its PR is merged.
+  [Workstream 0001](../workstreams/0001-mvp.md) lands work differently: see its "How work lands".
 - **Every task** has a Goal, a Design reference, what it Depends on, Technical detail, and Accepts when. Once done it gains **Done as**: how it was
   done, where, and what was left out. Copying from Shopper, Tally or Foundry is said there, with the files.
 - **On completion,** the task's heading here and its row in `ROADMAP.md` are marked ✅ in the same PR, and a change in behaviour adds a line to

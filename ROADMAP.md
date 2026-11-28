@@ -5,9 +5,8 @@ disagrees with this file, this file is stale and should be corrected. The detail
 in [`docs/epics/`](docs/epics/README.md). Phase 1 is run leg by leg by [workstream 0001](docs/workstreams/0001-mvp.md); its legs are this file's
 milestones.
 
-State as of 2026-11-28: **leg 1 under way.** The app is the template's, and none of Plainwrite's features exist yet. Every open question of planning
-is settled (`DESIGN.md` §22); three found since wait on the owner (§21), and the rows they block are marked 🚧. The developer assigns each task; the
-first row not done, with its dependencies met, is what the order recommends.
+State as of 2026-11-28: **leg 1 under way.** The app is the template's, and none of Plainwrite's features exist yet. Every question raised so far is
+settled (`DESIGN.md` §22). The first row not done, with its dependencies met, is what the order recommends.
 
 _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a decision · ➖ Superseded_
 
@@ -40,14 +39,12 @@ fake GitHub answers a commit.
 | 1   | [1.1](docs/epics/foundation.md) | The repository, from the template | P0       | —          | ✅     |
 | 2   | [1.2](docs/epics/foundation.md) | Format, lint, test tooling and CI | P0       | 1.1        | 📋     |
 | 3   | [1.3](docs/epics/foundation.md) | Configuration and start-up        | P0       | 1.2        | 📋     |
-| 4   | [1.4](docs/epics/foundation.md) | The database layer                | P0       | 1.3        | 🚧     |
-| 5   | [1.5](docs/epics/foundation.md) | Headers, CSP and the access list  | P0       | 1.3        | 🚧     |
+| 4   | [1.4](docs/epics/foundation.md) | The database layer                | P0       | 1.3        | 📋     |
+| 5   | [1.5](docs/epics/foundation.md) | Headers, CSP and the access list  | P0       | 1.3        | 📋     |
 | 6   | [1.6](docs/epics/foundation.md) | The job runner                    | P0       | 1.4        | 📋     |
 | 7   | [1.9](docs/epics/foundation.md) | A fake GitHub for tests           | P0       | 1.2        | 📋     |
 | 8   | [1.7](docs/epics/foundation.md) | Browser tests                     | P0       | 1.4, 1.9   | 📋     |
 | 9   | [1.8](docs/epics/foundation.md) | The image and deployment setups   | P0       | 1.4, 1.6   | 📋     |
-
-1.4 waits on `DESIGN.md` §21 #12 (the database layer) and 1.5 on #13 (the template's starting point).
 
 ### Milestone B — The spike
 
@@ -120,13 +117,11 @@ status read.
 | --- | ------------------------------- | -------------------------------- | -------- | ----------------------- | ------ |
 | 34  | [7.1](docs/epics/publishing.md) | Drafts                           | P0       | 6.2, 3.2                | 📋     |
 | 35  | [7.2](docs/epics/publishing.md) | New, renamed and deleted entries | P0       | 7.1                     | 📋     |
-| 36  | [7.3](docs/epics/publishing.md) | Media                            | P0       | 4.4                     | 🚧     |
+| 36  | [7.3](docs/epics/publishing.md) | Media                            | P0       | 4.4                     | 📋     |
 | 37  | [7.4](docs/epics/publishing.md) | Publish                          | P0       | 7.2, 7.3, 4.4, 6.3, 2.5 | 📋     |
 | 38  | [7.5](docs/epics/publishing.md) | Conflicts                        | P0       | 7.4, 13.2               | 📋     |
 | 39  | [7.6](docs/epics/publishing.md) | Ready for review                 | P2       | 7.1                     | 📋     |
 | 40  | [4.5](docs/epics/github.md)     | Build status                     | P1       | 4.1                     | 📋     |
-
-7.3 waits on `DESIGN.md` §21 #15 (taking a file out of the library).
 
 ### Milestone H — The screens
 

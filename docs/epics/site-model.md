@@ -22,7 +22,7 @@ them.
 the answers recorded as fixtures for the fake GitHub (1.9) and the parser (5.3). **Design:** §6.4, §10.3, §11.2, §11.5. **Depends on:** nothing.
 
 **Technical:** build two or three real Astro sites (the official blog template, and one theme with images and MDX) on the current Astro release, and
-use a sandbox GitHub repository with a fine-grained and a classic token. To confirm:
+use the sample site (`DESIGN.md` §22) for reading; what needs a write or a token waits for a sandbox repository. To confirm:
 
 - **Astro:** where the content config lives in the current release, and whether an older location still needs reading; the `glob()` loader's
   `base` and `pattern`, and the entry id it makes; how `image()` and `reference()` appear in a schema; which Zod forms the official templates and
@@ -36,7 +36,7 @@ use a sandbox GitHub repository with a fine-grained and a classic token. To conf
   name a blob only the media branch holds. For each of those hosts, whether a push to a branch other than the site's builds it, and whether
   `[skip ci]` at the start of the commit message stops it; for Vercel, whether a `vercel.json` on the media branch itself stops it.
 
-**Accepts when:** every question has an answer with its source and date, the design's "confirmed by the spike" lines are updated to say what was
+**Accepts when:** every question has an answer with its source and date, or is marked unconfirmed where it needs the sandbox, the design's "confirmed by the spike" lines are updated to say what was
 found, and any answer that changes a decision is brought to the owner before the tasks that depend on it start.
 
 #### 📋 5.2 — `plainwrite.json`: its schema and loading
