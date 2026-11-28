@@ -35,7 +35,11 @@ export default async function SignInPage({
   const first = (await database.run('SELECT 1 AS found FROM users LIMIT 1')).rows.length === 0;
   return (
     <main>
-      <AuthCard brand={<BrandBadge name="Plainwrite" />} title="Sign in to Plainwrite" legal={false}>
+      <AuthCard
+        brand={<BrandBadge name="Plainwrite" />}
+        title="Sign in to Plainwrite"
+        legal={false}
+      >
         <SignInPanel
           returnTo={returnTo}
           local={ways.local}

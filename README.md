@@ -121,6 +121,11 @@ The image makes `/data/s3/plainwrite` and gives it to the user the app runs as, 
 Two things to know. A person is identified by `session.user.id` and by nothing else, however they signed in. And when you add data about
 people, delete it in `onAccountDeleted` in `lib/notices.ts`, which core calls when someone who came through it deletes their account.
 
+## Checks
+
+`pnpm run verify` runs what the pre-push hook and CI run before a change goes out: formatting (`pnpm format` fixes it), linting,
+types, tests and the manifest check. CI also builds the app.
+
 ## Run it on your machine
 
 ```bash
@@ -146,3 +151,7 @@ with; it keeps everything of a person under the `sub` core knows them by (`ENCRY
 
 See [Using the SDK](https://github.com/sovereignfs/sovereign/blob/main/docs/using-the-sdk.md) for what `sv.as(person)` can call, and
 [the app manifest](https://github.com/sovereignfs/sovereign/blob/main/contracts/app-manifest.md) for what the instance gives and expects.
+
+## Licence
+
+[AGPL-3.0-or-later](LICENSE), since it bundles `@sovereignfs/ui`.

@@ -2,6 +2,12 @@
   "name": "@sovereignfs/plainwrite",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sovereignfs/plainwrite.git"
+  },
+  "type": "module",
   "description": "Write for your static site in forms and a friendly editor; publish straight to its GitHub repository",
   "engines": {
     "node": ">=24.15"
@@ -11,9 +17,14 @@
     "dev": "next dev --port 3012",
     "build": "next build",
     "start": "PORT=${PORT:-3012} node .next/standalone/server.js",
-    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
     "manifest:check": "sovereign-manifest check",
-    "verify": "pnpm run typecheck && pnpm run manifest:check",
+    "verify": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run manifest:check",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
@@ -34,13 +45,22 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@sovereignfs/create": "0.28.1",
     "@sovereignfs/manifest": "^0.4.0",
     "@types/node": "^24.19.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "eslint": "^10.14.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "globals": "^17.14.0",
+    "jiti": "^2.7.0",
+    "prettier": "^3.9.10",
     "typescript": "~6.0.3",
-    "@sovereignfs/create": "0.28.1"
+    "typescript-eslint": "^8.72.1",
+    "vitest": "^5.1.0"
   },
   "sovereign": {
     "tagPrefix": "",

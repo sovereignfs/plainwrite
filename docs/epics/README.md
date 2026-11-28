@@ -25,18 +25,18 @@ _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a deci
 
 ## Epics
 
-| #   | Epic                                         | What it holds                                                                                        | Tasks |
-| --- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----- |
-| 1   | [Foundation](foundation.md)                  | The repository from the template, tooling, configuration, the database, headers, jobs, tests, the image, the fake GitHub | 9 |
-| 2   | [Accounts](accounts.md)                      | Standalone accounts, sign-in through core, core's notices, deletion, commit identity                  | 5     |
-| 3   | [Projects and members](projects.md)          | Projects, members and access, invitations, hand-over and deletion                                     | 4     |
-| 4   | [GitHub](github.md)                          | The provider and its reads, tokens, sharing, the commit, build status                                 | 5     |
-| 5   | [The site's model](site-model.md)            | The spike, `plainwrite.json`, reading `content.config.ts`, setting up a site, drift                   | 5     |
-| 6   | [Entries](entries.md)                        | Finding entries, faithful files, field validation, the form, the body editor, MDX                     | 6     |
-| 7   | [Drafts and publishing](publishing.md)       | Drafts, new, moved and deleted entries, media, publish, conflicts, ready for review                    | 6     |
-| 8   | [Screens](screens.md)                        | The frame and home, a project and a collection, an entry, publish and history, settings               | 6     |
-| 9   | [The suite and a person's data](suite.md)    | Core's bell, email and activity; export                                                               | 2     |
-| 10  | [Release 0.1.0](release.md)                  | Seed and demo site, documents, security review, release, hosting                                      | 5     |
-| 11  | [Phase 2](phase-2.md)                        | Jekyll, GitLab, Forgejo, previews, pull requests, data collections, MDX blocks, review                 | 8     |
-| 12  | [Later](later.md)                            | GitHub App, content API, visual editing, object storage, scheduling, generators, encryption, offline, passkeys | 9 |
-| 13  | [Upstream, in `sovereign`](upstream.md)      | The Markdown editor, the source editor and compare view, the port table                               | 3     |
+| #   | Epic                                      | What it holds                                                                                                            | Tasks |
+| --- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----- |
+| 1   | [Foundation](foundation.md)               | The repository from the template, tooling, configuration, the database, headers, jobs, tests, the image, the fake GitHub | 9     |
+| 2   | [Accounts](accounts.md)                   | Standalone accounts, sign-in through core, core's notices, deletion, commit identity                                     | 5     |
+| 3   | [Projects and members](projects.md)       | Projects, members and access, invitations, hand-over and deletion                                                        | 4     |
+| 4   | [GitHub](github.md)                       | The provider and its reads, tokens, sharing, the commit, build status                                                    | 5     |
+| 5   | [The site's model](site-model.md)         | The spike, `plainwrite.json`, reading `content.config.ts`, setting up a site, drift                                      | 5     |
+| 6   | [Entries](entries.md)                     | Finding entries, faithful files, field validation, the form, the body editor, MDX                                        | 6     |
+| 7   | [Drafts and publishing](publishing.md)    | Drafts, new, moved and deleted entries, media, publish, conflicts, ready for review                                      | 6     |
+| 8   | [Screens](screens.md)                     | The frame and home, a project and a collection, an entry, publish and history, settings                                  | 6     |
+| 9   | [The suite and a person's data](suite.md) | Core's bell, email and activity; export                                                                                  | 2     |
+| 10  | [Release 0.1.0](release.md)               | Seed and demo site, documents, security review, release, hosting                                                         | 5     |
+| 11  | [Phase 2](phase-2.md)                     | Jekyll, GitLab, Forgejo, previews, pull requests, data collections, MDX blocks, review                                   | 8     |
+| 12  | [Later](later.md)                         | GitHub App, content API, visual editing, object storage, scheduling, generators, encryption, offline, passkeys           | 9     |
+| 13  | [Upstream, in `sovereign`](upstream.md)   | The Markdown editor, the source editor and compare view, the port table                                                  | 3     |

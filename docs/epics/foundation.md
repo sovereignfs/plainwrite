@@ -48,13 +48,20 @@ writes them. The workbench's manifest was left alone (the owner said not now). V
 - No `LICENSE` file or `license` field (the suite is AGPL-3.0-or-later), and the template's changelog entry is dated 2026-01-01: for 1.2.
 - The owner asked for a media library that commits at upload; settled the same day as a branch of its own (`DESIGN.md` §9, §22).
 
-#### 📋 1.2 — Format, lint, test tooling and CI
+#### ✅ 1.2 — Format, lint, test tooling and CI
 
 **Goal:** the checks every later task runs. **Design:** `building-an-app` in `sovereign`. **Depends on:** 1.1.
 
 **Technical:** what the template brings (Prettier, ESLint, TypeScript strict, Vitest, the shared CI workflows), checked; one real test.
 
 **Accepts when:** each check passes, and each is seen to fail on a planted fault.
+
+**Done as** (2026-11-28): Shopper's `prettier.config.ts`, `eslint.config.ts`, `vitest.config.ts`, `types/eslint-plugin-jsx-a11y.d.ts`,
+`.editorconfig`, `.node-version`, `.prettierignore` and their dev dependencies; `typecheck` runs `next typegen` first. `verify`, which the
+pre-push hook runs, and CI's `Check` job run formatting, linting, types, tests and the manifest check; CI also runs on each push of `main` (the
+workstream's "How work lands"). The first test holds the port to 3012 in the manifest, the scripts, `.env.example` and `compose.yml`. The
+licence (`LICENSE`, AGPL-3.0-or-later) and `license`; the changelog's template entry became `[Unreleased]`. Verified: formatting, linting,
+types, the tests and the manifest check each failed on a planted fault and passed without it; the build and the shared-file check pass.
 
 #### 📋 1.3 — Configuration and start-up
 

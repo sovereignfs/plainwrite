@@ -1,5 +1,8 @@
 # pnpm's settings for this app (it is one package, not a workspace).
 
+# Refuse to install on a Node outside package.json "engines".
+engineStrict: true
+
 # Without this, pnpm records only the host's builds of a package with native code (libsql's, for a SQLite file and sqld), so a lockfile
 # made on a Mac has nothing for the image's Alpine to install. Covers macOS, Linux on glibc and musl, arm64 and x64.
 supportedArchitectures:
@@ -12,3 +15,8 @@ supportedArchitectures:
   libc:
     - glibc
     - musl
+
+# eslint-plugin-jsx-a11y declares ESLint ^3..^9 but works on 10; allow exactly that one mismatch rather than silencing peer warnings in general.
+peerDependencyRules:
+  allowedVersions:
+    'eslint-plugin-jsx-a11y>eslint': '10'

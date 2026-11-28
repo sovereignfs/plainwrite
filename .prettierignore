@@ -1,0 +1,10 @@
+node_modules
+.next
+coverage
+test-results
+playwright-report
+pnpm-lock.yaml
+next-env.d.ts
+migrations/**/meta
+# Written by `npm create @sovereignfs app sync`, in the template's form.
+.github/repository.json

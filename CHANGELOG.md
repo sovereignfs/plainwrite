@@ -4,8 +4,9 @@ What changed in each version of Plainwrite, newest first, in the form of [Keep a
 versions follow [semver](https://semver.org/). A version's section is written in the change that sets the version, dated that day, and
 becomes its GitHub release's notes (RELEASING.md).
 
-## [0.1.0] - 2026-01-01
+## [Unreleased]
 
 ### Added
 
-- The app, as `npm create @sovereignfs app` made it.
+- The app, from the suite's app template.
+- The licence (AGPL-3.0-or-later), formatting, linting and tests.

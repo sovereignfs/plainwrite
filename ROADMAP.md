@@ -37,7 +37,7 @@ fake GitHub answers a commit.
 | #   | ID                              | Task                              | Priority | Depends on | Status |
 | --- | ------------------------------- | --------------------------------- | -------- | ---------- | ------ |
 | 1   | [1.1](docs/epics/foundation.md) | The repository, from the template | P0       | —          | ✅     |
-| 2   | [1.2](docs/epics/foundation.md) | Format, lint, test tooling and CI | P0       | 1.1        | 📋     |
+| 2   | [1.2](docs/epics/foundation.md) | Format, lint, test tooling and CI | P0       | 1.1        | ✅     |
 | 3   | [1.3](docs/epics/foundation.md) | Configuration and start-up        | P0       | 1.2        | 📋     |
 | 4   | [1.4](docs/epics/foundation.md) | The database layer                | P0       | 1.3        | 📋     |
 | 5   | [1.5](docs/epics/foundation.md) | Headers, CSP and the access list  | P0       | 1.3        | 📋     |

@@ -4,8 +4,11 @@ name: CI
 # into `main` that are not drafts (the promotion from `develop`), on each release tag (publish.yml calls this first), and by hand
 # (Actions -> CI -> Run workflow, for any branch). Never on a push to `develop` or a feature branch, nor on a pull request into
 # `develop`: the pre-push hook (.githooks/pre-push) checks those on your machine, so runner time is not spent on every commit. This is
-# the CI strategy of every Sovereign app (docs/building-an-app.md §13 in sovereignfs/sovereign).
+# the CI strategy of every Sovereign app (docs/building-an-app.md §13 in sovereignfs/sovereign), with one addition while the MVP is built
+# on `main` (docs/workstreams/0001-mvp.md, "How work lands"): each push of `main` is checked.
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
@@ -40,9 +43,12 @@ jobs:
           ref: ${{ inputs.ref }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version-file: .node-version
       - run: corepack enable
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm run format:check
+      - run: pnpm run lint
       - run: pnpm run typecheck
+      - run: pnpm run test
       - run: pnpm run manifest:check
       - run: pnpm run build
