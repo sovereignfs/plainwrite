@@ -42,10 +42,10 @@ deletion offering to remove from the site's branch the entry's media that no oth
 **Goal:** the project's library: upload, list, show and insert media. **Design:** §9. **Depends on:** 4.4.
 
 **Technical:** `src/media/`: size, kind (by bytes) and safe names; the path under `media.folder`; an upload as one commit of one file to
-`plainwrite/media` through 4.4, the branch begun at the first upload with no history of the site's, the message starting with `[skip ci]`, the
-author and token as for a publish (4.3); editors and owners only, in `src/access/routes.ts`; the listing from the media folder on both branches,
-saying which files are on the site; files served through the provider with `Cache-Control` by SHA; the reference written as `relative` or
-`public`.
+`plainwrite/media` through 4.4, the branch begun at the first upload with no history of the site's, the message starting with `[skip ci]`, the author
+and token as for a publish (4.3); editors and owners only, in `src/access/routes.ts`; the listing from the media folder on both branches, saying which
+files are on the site; files served through the provider with `Cache-Control` by SHA; the reference written as `relative` or `public` (a relative one
+is written again from the entry's final path at publish, `DESIGN.md` §9).
 
 **Accepts when:** an upload makes one commit on the media branch and none on the site's, every member sees the file at once, a contributor cannot
 upload, its reference is what Astro needs to build it (checked against the spike's site), a file that is not an image is refused, and a private
@@ -55,10 +55,10 @@ repository's image shows with no request to GitHub from the browser.
 
 **Goal:** one or more drafts as one commit, or nothing. **Design:** §10.1. **Depends on:** 7.2, 7.3, 4.4, 6.3, 2.5.
 
-**Technical:** `src/publish/`: validate every draft (6.3); build the change set (pure), with the library's files its entries refer to (`DESIGN.md`
-§9); check base SHAs against the head (7.5); write through 4.4 with the author of §11.5 and the token chosen by 4.3; on "branch moved", retry once if
-the new commits touch none of the drafts' files (`DESIGN.md` §10.1); record `publish`; delete published drafts; start 4.5's polling. Several drafts
-publish in one commit (`DESIGN.md` §10.1).
+**Technical:** `src/publish/`: validate every draft (6.3); build the change set (pure), with the library's files its entries refer to, and relative
+references written from each entry's final path (`DESIGN.md` §9); check base SHAs against the head (7.5); write through 4.4 with the author of §11.5
+and the token chosen by 4.3; on "branch moved", retry once if the new commits touch none of the drafts' files (`DESIGN.md` §10.1); record `publish`;
+delete published drafts; start 4.5's polling. Several drafts publish in one commit (`DESIGN.md` §10.1).
 
 **Accepts when:** a publish of a post with two images makes one commit on the site's branch holding exactly those three files, a failure injected at
 each step leaves the branch and the drafts as they were, and a contributor cannot publish.

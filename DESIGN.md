@@ -310,7 +310,8 @@ as text. Components as insertable blocks are phase 2 (§19).
 - **A draft is the project's, not a person's:** one draft per entry at a time, which every member who may edit sees and continues, with who changed
   it last and when.
 - **What a draft holds:** the entry's path (or none, for a new one), the fields and body as they will be written, the **base blob SHA** of the file
-  when the draft began (none for a new entry), the paths of the media it uses (§9), who made it and who changed it.
+  when the draft began (none for a new entry), who made it and who changed it. The media it uses are found from its references when it is published
+  (§9).
 - **Saving** is automatic, a few seconds after typing stops, and on leaving. Each save carries the draft's version; a save on top of a newer
   version (two members typing at once) is refused, and the editor shows the newer one beside the person's unsaved text. Text typed while offline is
   kept in the browser until a save succeeds.
@@ -334,8 +335,9 @@ A project's **library** is its media: the files under `media.folder` on the site
   sending it again (the spike confirms: 5.1). A different file already at that path is a conflict (§10.2); a path found on neither branch fails
   validation.
 - **The reference written into the entry** depends on `media.reference`: `relative` (a path from the entry's file, which Astro's `image()` needs to
-  optimise the image) or `public` (an absolute path under `public/`, for sites that serve images as they are). The site's choice, set in the
-  config, defaulting to `relative` when the media folder is under `src/`.
+  optimise the image) or `public` (an absolute path under `public/`, for sites that serve images as they are). The site's choice, set in the config,
+  defaulting to `relative` when the media folder is under `src/`. A relative reference depends on the entry's own path, which a new entry lacks until
+  it is published and a rename changes: publishing writes each one from the entry's final path.
 - **Showing media:** files are read through the provider, from whichever branch holds them, and served to the browser by Plainwrite, so a private
   repository's images show without a link to GitHub. The live site has an upload only once a publish that uses it has been built.
 - **Hosts that build other branches:** `[skip ci]` is not honoured everywhere, and a host may build the media branch unless set not to. The spike
