@@ -2,7 +2,7 @@
 
 ## Status
 
-⏳ In progress.
+✅ Done (2026-11-28).
 
 ## Overview
 
@@ -64,7 +64,7 @@ and confirming its address. Under `invite`, sign-up sends the token and a waitin
 mailer, and when it fails the link is still shown. Making invitations is rate limited per person (`src/limits/rate.ts`, from Shopper). **Left out:**
 core's directory and mail (after 2.2 and 9.1); the bell's notice and the mail outbox (9.1); sending again, which is revoking and inviting anew.
 
-#### 📋 3.4 — Hand-over, removal and deleting a project
+#### ✅ 3.4 — Hand-over, removal and deleting a project
 
 **Goal:** a project changes hands or leaves nothing behind. **Design:** §12. **Depends on:** 3.2, 4.2.
 
@@ -74,3 +74,10 @@ typed. The repository is never called.
 
 **Accepts when:** after deletion no row names the project, the job interrupted and rerun finishes cleanly, and the fake GitHub saw
 no call.
+
+**Done as:** `src/projects/lifecycle.ts`: leaving, removing a member (their token with them), handing over (`transferOwnership`, also for 2.4)
+and deleting, which marks the project (`project.deleted_at`, migration `0007_add_project_deletion`), takes its members, invitations and
+tokens at once, and leaves the rest and the row to a job that empties every table a project has rows in (`PROJECT_TABLES`, held to the
+schema by a test), one project a transaction. At hand-over a shared token is removed and sharing stays on only while the new owner has none
+(`DESIGN.md` §12). The owner does these from the settings, a member leaves from the project's page. **Left out:** drafts and publishes, which
+do not exist yet and must join `PROJECT_TABLES` when they do.

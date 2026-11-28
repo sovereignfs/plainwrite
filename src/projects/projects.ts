@@ -105,7 +105,7 @@ export async function createProject(
     );
     const owned = await dbGet<{ n: number | string }>(
       tx,
-      sql`SELECT COUNT(*) AS n FROM ${table} WHERE owner_id = ${personId}`,
+      sql`SELECT COUNT(*) AS n FROM ${table} WHERE owner_id = ${personId} AND deleted_at IS NULL`,
     );
     if (Number(owned?.n) >= limits.projectsPerPerson) {
       return {

@@ -80,7 +80,7 @@ lands on the fake and on a sandbox repository.
 | 17  | [4.2](docs/epics/github.md)   | Tokens: storing, checking, expiry         | P0       | 4.1, 3.2   | ✅     |
 | 18  | [4.3](docs/epics/github.md)   | Sharing, and choosing a token             | P0       | 4.2        | ✅     |
 | 19  | [4.4](docs/epics/github.md)   | One commit of many files                  | P0       | 4.1, 4.3   | ⏳     |
-| 20  | [3.4](docs/epics/projects.md) | Hand-over, removal and deleting a project | P1       | 3.2, 4.2   | 📋     |
+| 20  | [3.4](docs/epics/projects.md) | Hand-over, removal and deleting a project | P1       | 3.2, 4.2   | ✅     |
 | 21  | [2.4](docs/epics/accounts.md) | Deleting an account                       | P0       | 3.4, 4.2   | 📋     |
 
 ### Milestone E — The site's model

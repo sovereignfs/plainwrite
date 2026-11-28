@@ -491,16 +491,18 @@ So history says who wrote each change and whose access pushed it. Without a comm
   | **editor**      | Edit and publish entries; upload media; mark and review drafts                                                              |
   | **contributor** | Make and edit drafts, use media from the library, mark a draft ready; **not** upload, publish or discard others' drafts     |
 
-- **One owner** at a time. Handing ownership to another member asks them for a token if the project is shared (the shared token is always the
-  owner's); until they give one, the project is read only for publishing.
+- **One owner** at a time. Handing ownership to another member makes the one who had it an editor, and tells the new owner, asking for a token
+  when they have none that works: the project is read with the owner's, so until they give one nothing is read or published. If the token was
+  shared (the shared token is always the owner's), the old owner's is removed, and sharing stays on only while the new owner has no token yet, so
+  that no token given for its holder's own use is lent to others unasked.
 - **Invitations** by email or, when hosted, from core's directory, with a role; a link that is claimed once (as Shopper's, §13.2). The owner
   gives an address and a role; the link is shown once to send by hand, and mailed to the address where there is mail. It is a random token of
   which only the hash is stored, works for 14 days and for one acceptance, and the owner can revoke it; a project has at most 20 waiting.
   `/invite/<token>` says who invited and nothing else, one page for every link that does not work. **Whoever holds the link can accept it,**
   whatever address it was sent to, once signed in (making an account by it is narrower, §13.1).
 - **Leaving and removal:** a member's drafts stay with the project. A removed member's token for the project is deleted.
-- **Deleting a project** deletes its drafts, tokens, members and history in Plainwrite, after its name is typed. The repository is not
-  touched: `plainwrite.json` and the media branch stay in it.
+- **Deleting a project** deletes its drafts, tokens, members and history in Plainwrite, after its name is typed: its members, invitations and
+  tokens at once, the rest by a job. The repository is not touched: `plainwrite.json` and the media branch stay in it.
 
 ## 13. Sign-in, accounts and core
 
@@ -645,7 +647,7 @@ The app's tables, in its own store; better-auth's are in the sign-in's (§18.1).
 | Table                                      | Columns                                                                                                                                                                                                                                           |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `person`                                   | `id`, `account_id`, `name`, `email`, `core_sub`, `commit_name`, `commit_email`, `deleted_at`, `created_at`, `updated_at`                                                                                                                          |
-| `project`                                  | `id`, `name`, `provider` (`github`), `repo_owner`, `repo_name`, `branch`, `token_shared`, `owner_id`, `created_at`, `updated_at`                                                                                                                  |
+| `project`                                  | `id`, `name`, `provider` (`github`), `repo_owner`, `repo_name`, `branch`, `token_shared`, `owner_id`, `deleted_at`, `created_at`, `updated_at`                                                                                                    |
 | `member`                                   | `project_id`, `person_id` (the key), `role`, `added_by`, `added_at`                                                                                                                                                                               |
 | `invitation`                               | `id`, `project_id`, `email`, `role`, `token_hash`, `created_by`, `created_at`, `expires_at`, `accepted_by`, `accepted_at`, `revoked_at`                                                                                                           |
 | `github_token`                             | `id`, `project_id`, `person_id`, `secret` (encrypted), `kind` (`fine_grained`, `classic`), `login`, `github_id`, `last4`, `expires_at`, `state`, `checked_at`, `last_used_at`, `warned_week_at`, `warned_day_at`, `refused_told_at`, `created_at` |

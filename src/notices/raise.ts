@@ -9,7 +9,14 @@ import { appTable } from '../db/tables';
  * makes it true, or by the job that finds it; shown in the bell and carried by mail when those are built.
  */
 export type NoticeKind =
-  'token-expires-week' | 'token-expires-day' | 'token-refused' | 'sharing-off';
+  | 'token-expires-week'
+  | 'token-expires-day'
+  | 'token-refused'
+  | 'sharing-off'
+  /** A project is now the person's. */
+  | 'owner-now'
+  /** The project that is now theirs has no token of theirs to read it with. */
+  | 'owner-token-needed';
 
 export async function raiseNotice(
   database: Database,

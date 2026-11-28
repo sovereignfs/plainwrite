@@ -7,9 +7,10 @@
  * - `signed-in`: any signed-in account; what it touches is the account's own.
  * - `member`, `editor`, `owner`: a member of the project the request names, an editor or owner of it, or its owner. Anyone else gets not
  *   found.
+ * - `not-owner`: an editor or contributor of it, for what its owner does another way (leaving it).
  * - `core`: core's own signed requests (auth.md §8); anyone else is refused.
  */
-export type Who = 'public' | 'signed-in' | 'member' | 'editor' | 'owner' | 'core';
+export type Who = 'public' | 'signed-in' | 'member' | 'editor' | 'owner' | 'not-owner' | 'core';
 
 export interface Access {
   readonly kind: 'page' | 'route' | 'action';
@@ -193,6 +194,30 @@ export const ACCESS: readonly Access[] = [
     address: 'app/projects/actions.ts#revokeInvitationAction',
     who: 'owner',
     note: 'Takes back a waiting invitation of the project.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/lifecycle-actions.ts#deleteProjectAction',
+    who: 'owner',
+    note: 'Deletes the project once its name is typed; the repository is not touched.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/lifecycle-actions.ts#handOverAction',
+    who: 'owner',
+    note: 'Makes a member the owner; the one who was becomes an editor.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/lifecycle-actions.ts#leaveProjectAction',
+    who: 'not-owner',
+    note: 'The person leaves the project, and their token for it is forgotten.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/lifecycle-actions.ts#removeMemberAction',
+    who: 'owner',
+    note: 'Removes a member who is not the owner, with their token for the project.',
   },
   {
     kind: 'action',

@@ -1,6 +1,7 @@
 import type { Config } from '../config';
 import { getConfig } from '../config/current';
 import { getDatabase } from '../db/boot';
+import { finishDeletions } from '../projects/lifecycle';
 import { pruneRepoCache } from '../provider/cache';
 import { watchTokens } from '../tokens/watch';
 import { JobRunner, realDeps, type JobDefinition, type RunnerDeps } from './runner';
@@ -14,6 +15,12 @@ export const jobs: readonly JobDefinition[] = [
     everyMs: DAY_MS,
     runAtStart: true,
     run: async ({ now }) => pruneRepoCache(await getDatabase(), now.getTime()),
+  },
+  {
+    name: 'delete-projects',
+    everyMs: DAY_MS / (24 * 60),
+    runAtStart: true,
+    run: async () => finishDeletions(await getDatabase()),
   },
   {
     name: 'watch-tokens',

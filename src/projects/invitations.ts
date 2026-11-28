@@ -247,7 +247,7 @@ export async function acceptInvitation(
       // Writing to the project's row first makes two people joining at once take turns, so that the count of members holds.
       const project = await dbAll(
         tx,
-        sql`UPDATE ${appTable(tx, 'project')} SET updated_at = updated_at WHERE id = ${projectId} RETURNING id`,
+        sql`UPDATE ${appTable(tx, 'project')} SET updated_at = updated_at WHERE id = ${projectId} AND deleted_at IS NULL RETURNING id`,
       );
       if (project.length === 0) throw new Undo({ status: 'invalid' });
       const members = appTable(tx, 'member');

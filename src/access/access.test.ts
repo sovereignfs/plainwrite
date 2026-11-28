@@ -7,6 +7,12 @@ import {
   revokeInvitationAction,
 } from '@/app/projects/actions';
 import {
+  deleteProjectAction,
+  handOverAction,
+  leaveProjectAction,
+  removeMemberAction,
+} from '@/app/projects/lifecycle-actions';
+import {
   connectRepositoryAction,
   removeTokenAction,
   saveTokenAction,
@@ -52,11 +58,12 @@ vi.mock('next/cache', () => ({ refresh: () => undefined }));
 vi.mock('@/src/config/current', () => ({ getConfig: () => acting.config }));
 vi.mock('@/src/mail/current', () => ({ getMailer: () => undefined }));
 
-type ProjectWho = Extract<Who, 'member' | 'editor' | 'owner'>;
+type ProjectWho = Extract<Who, 'member' | 'editor' | 'owner' | 'not-owner'>;
 const MAY: Readonly<Record<ProjectWho, readonly Role[]>> = {
   member: ['owner', 'editor', 'contributor'],
   editor: ['owner', 'editor'],
   owner: ['owner'],
+  'not-owner': ['editor', 'contributor'],
 };
 const ofProjects = ACCESS.filter((entry): entry is Access & { who: ProjectWho } =>
   Object.hasOwn(MAY, entry.who),
@@ -68,6 +75,7 @@ interface Target {
   readonly otherId: string;
   /** A waiting invitation of the project. */
   readonly invitationId: string;
+  readonly name: string;
 }
 
 const form = (fields: Record<string, string>) => {
@@ -98,7 +106,14 @@ async function page(render: () => Promise<unknown>): Promise<Answer> {
 }
 
 async function action(call: () => Promise<{ ok: boolean; error?: string }>): Promise<Answer> {
-  const result = await call();
+  let result: { ok: boolean; error?: string };
+  try {
+    result = await call();
+  } catch (error) {
+    // An action that goes on to another page when it has done what was asked.
+    if ((error as { digest?: string }).digest?.startsWith('NEXT_REDIRECT')) return 'answered';
+    throw error;
+  }
   if (result.ok) return 'answered';
   expect(result.error).toBe(NOT_FOUND);
   return 'not-found';
@@ -146,6 +161,21 @@ const CALLS: Readonly<Record<string, Call>> = {
   'action app/projects/actions.ts#revokeInvitationAction': {
     call: ({ projectId, invitationId }) =>
       action(() => revokeInvitationAction(projectId, invitationId, null, form({}))),
+  },
+  'action app/projects/lifecycle-actions.ts#deleteProjectAction': {
+    call: ({ projectId, name }) =>
+      action(() => deleteProjectAction(projectId, null, form({ name }))),
+  },
+  'action app/projects/lifecycle-actions.ts#handOverAction': {
+    call: ({ projectId, otherId }) =>
+      action(() => handOverAction(projectId, otherId, null, form({}))),
+  },
+  'action app/projects/lifecycle-actions.ts#leaveProjectAction': {
+    call: ({ projectId }) => action(() => leaveProjectAction(projectId, null, form({}))),
+  },
+  'action app/projects/lifecycle-actions.ts#removeMemberAction': {
+    call: ({ projectId, otherId }) =>
+      action(() => removeMemberAction(projectId, otherId, null, form({}))),
   },
   'action app/projects/token-actions.ts#connectRepositoryAction': {
     call: ({ projectId }) =>
@@ -196,6 +226,7 @@ describe(`who may use what of a project (${leg})`, () => {
       mail: undefined,
       github: { apiUrl: github.url },
       keys: testRing(),
+      limits: { projectsPerPerson: 1000 },
     };
     for (const name of ['owner', 'editor', 'contributor', 'stranger', 'other'] as const) {
       const account = { id: `account-${name}`, name, email: `${name}@example.com` };
@@ -226,6 +257,7 @@ describe(`who may use what of a project (${leg})`, () => {
       projectId: outcome.value.id,
       otherId: people.other.id,
       invitationId: invited.value.id,
+      name: `Project ${made}`,
     };
     for (const [person, role] of [
       [people.editor, 'editor'],

@@ -61,6 +61,8 @@ export const project = sqliteTable(
     branch: text('branch'),
     // Whether members who may publish do so with the owner's token (§11.3): 1 or 0.
     tokenShared: counter('token_shared').notNull().default(0),
+    // Set when its owner deletes it: its members, tokens and invitations go at once, and a job takes the rest and then the row.
+    deletedAt: epochMs('deleted_at'),
     createdAt: epochMs('created_at').notNull(),
     updatedAt: epochMs('updated_at').notNull(),
   },

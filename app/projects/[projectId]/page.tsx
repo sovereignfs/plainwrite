@@ -4,6 +4,8 @@ import { requirePerson } from '@/src/auth/session';
 import { getDatabase } from '@/src/db/boot';
 import { getProject } from '@/src/projects/projects';
 import { ButtonLink, PageHeader } from '../../ui';
+import { leaveProjectAction } from '../lifecycle-actions';
+import { ConfirmedAction } from './confirm';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,6 +47,17 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
           </ButtonLink>
         </p>
       ) : null}
+      {project.role === 'owner' ? null : (
+        <p>
+          <ConfirmedAction
+            action={leaveProjectAction.bind(null, project.id)}
+            label="Leave project"
+            title="Leave this project?"
+            message="Your drafts stay with it. Your token for it is forgotten. To come back you need a new invitation."
+            confirmLabel="Leave"
+          />
+        </p>
+      )}
     </main>
   );
 }

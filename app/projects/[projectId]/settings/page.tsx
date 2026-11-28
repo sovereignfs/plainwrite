@@ -9,8 +9,11 @@ import { getProject } from '@/src/projects/projects';
 import { ownToken } from '@/src/tokens/store';
 import { ButtonLink, Item, PageHeader } from '../../../ui';
 import { InviteForm } from './invite';
+import { handOverAction, removeMemberAction } from '../../lifecycle-actions';
+import { ConfirmedAction } from '../confirm';
 import { ConnectForm, RemoveToken, SharingForm } from '../token/forms';
 import { TokenHelp, TokenSummaryView } from '../token/summary';
+import { DeleteProjectForm } from './delete';
 import { RenameForm } from './rename';
 import { RevokeForm } from './revoke';
 import { RoleForm } from './role';
@@ -83,6 +86,26 @@ export default async function ProjectSettingsPage({
                 )
               }
             />
+            {member.role === 'owner' ? null : (
+              <div className="member-acts">
+                <ConfirmedAction
+                  action={handOverAction.bind(null, project.id, member.personId)}
+                  label="Make owner"
+                  accessibleLabel={`Make ${member.name} the owner`}
+                  title={`Hand the project to ${member.name}?`}
+                  message={`${member.name} becomes the owner and you become an editor. The project is read with the owner’s token, so ${member.name} may have to add theirs.`}
+                  confirmLabel="Hand over"
+                />
+                <ConfirmedAction
+                  action={removeMemberAction.bind(null, project.id, member.personId)}
+                  label="Remove"
+                  accessibleLabel={`Remove ${member.name}`}
+                  title={`Remove ${member.name}?`}
+                  message="Their drafts stay with the project. Their token for it is forgotten."
+                  confirmLabel="Remove"
+                />
+              </div>
+            )}
           </li>
         ))}
       </ul>
@@ -110,6 +133,8 @@ export default async function ProjectSettingsPage({
           </ul>
         </>
       ) : null}
+      <h2>Delete</h2>
+      <DeleteProjectForm projectId={project.id} name={project.name} />
     </main>
   );
 }

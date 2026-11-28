@@ -108,3 +108,10 @@ body {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+.member-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sv-space-2);
+}
