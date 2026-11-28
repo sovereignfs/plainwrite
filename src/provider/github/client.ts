@@ -11,17 +11,24 @@ const API_VERSION = '2022-11-28';
 /** Below this many requests left, each one waits a moment first, so that a burst does not spend the last of them at once. */
 export const LOW_REMAINING = 100;
 const SLOWED_MS = 500;
-/** Answers kept for asking again with their ETag: so many, and none larger than this. */
-const KEPT_ANSWERS = 500;
-const LARGEST_KEPT = 1024 * 1024;
+/** Answers kept for asking again with their ETag: no more text than this in all, and no one answer larger than a tenth of it. */
+export const KEPT_BYTES = 5 * 1024 * 1024;
 
 /** What is remembered between requests, for every client of this process: what GitHub last said of each token, and answers to ask again. */
 export interface ClientMemory {
   readonly limits: Map<string, { remaining: number; resetAt: number }>;
   readonly answers: Map<string, { etag: string; body: string }>;
+  /** The most text the answers may hold, and what they hold now. */
+  readonly room: number;
+  held: number;
 }
 
-export const newMemory = (): ClientMemory => ({ limits: new Map(), answers: new Map() });
+export const newMemory = (room = KEPT_BYTES): ClientMemory => ({
+  limits: new Map(),
+  answers: new Map(),
+  room,
+  held: 0,
+});
 
 const KEY = Symbol.for('plainwrite.github');
 type Holder = { [KEY]?: ClientMemory };
@@ -62,10 +69,11 @@ export class GitHubClient {
   }
 
   /**
-   * The answer to a `GET` of a path under the API's address, which the caller has made of checked parts. Asked again with the ETag of the
-   * last answer: unchanged, it costs nothing of the rate limit.
+   * The answer to a `GET` of a path under the API's address, which the caller has made of checked parts. For what **can change** (a
+   * branch, a repository, what builds say), the answer is remembered and asked for again with its ETag: unchanged, it costs nothing of the
+   * rate limit. What is named by its SHA never changes and is kept elsewhere (`cache.ts`), so it is not remembered here.
    */
-  async get(path: string): Promise<unknown> {
+  async get(path: string, { changes = true }: { changes?: boolean } = {}): Promise<unknown> {
     const key = `${this.#fingerprint} ${path}`;
     const kept = this.memory.answers.get(key);
     const response = await this.request(path, kept ? { 'if-none-match': kept.etag } : {});
@@ -73,7 +81,7 @@ export class GitHubClient {
     const text = await this.read(response);
     const body = this.parse(text, response.status);
     const etag = response.headers.get('etag');
-    if (etag && text.length <= LARGEST_KEPT) this.keep(key, { etag, body: text });
+    if (changes && etag) this.keep(key, { etag, body: text });
     return body;
   }
 
@@ -136,12 +144,19 @@ export class GitHubClient {
   }
 
   private keep(key: string, answer: { etag: string; body: string }): void {
+    const { memory } = this;
+    const drop = (each: string) => {
+      memory.held -= memory.answers.get(each)?.body.length ?? 0;
+      memory.answers.delete(each);
+    };
+    drop(key);
+    if (answer.body.length > memory.room / 10) return;
+    memory.answers.set(key, answer);
+    memory.held += answer.body.length;
     // Oldest first out: a map keeps the order its keys were set in.
-    this.memory.answers.delete(key);
-    this.memory.answers.set(key, answer);
-    if (this.memory.answers.size > KEPT_ANSWERS) {
-      const oldest = this.memory.answers.keys().next().value;
-      if (oldest !== undefined) this.memory.answers.delete(oldest);
+    for (const oldest of memory.answers.keys()) {
+      if (memory.held <= memory.room) break;
+      drop(oldest);
     }
   }
 

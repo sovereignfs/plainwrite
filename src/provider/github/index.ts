@@ -82,11 +82,14 @@ export function githubProvider({ repository, ...options }: GitHubOptions): Provi
   const { owner, name } = repository;
   checked(isOwner(owner) && isRepositoryName(name));
   const client = new GitHubClient(options);
-  const get = async <T>(path: string) => (await client.get(`/repos/${owner}/${name}${path}`)) as T;
+  const get = async <T>(path: string, changes = true) =>
+    (await client.get(`/repos/${owner}/${name}${path}`, { changes })) as T;
+  /** What is named by its SHA, and so is the same whenever it is read. */
+  const fixed = <T>(path: string) => get<T>(path, false);
 
   const treeAt = (sha: string, recursive: boolean) => {
     checked(isSha(sha));
-    return get<Tree>(`/git/trees/${sha}${recursive ? '?recursive=1' : ''}`);
+    return fixed<Tree>(`/git/trees/${sha}${recursive ? '?recursive=1' : ''}`);
   };
 
   /** Everything under a tree, folder by folder when even that is too large to list at once. */
@@ -171,7 +174,7 @@ export function githubProvider({ repository, ...options }: GitHubOptions): Provi
 
     async commit(sha) {
       checked(isSha(sha));
-      const found = await get<{
+      const found = await fixed<{
         sha: string;
         tree: { sha: string };
         parents: { sha: string }[];
@@ -202,7 +205,7 @@ export function githubProvider({ repository, ...options }: GitHubOptions): Provi
 
     async blob(sha) {
       checked(isSha(sha));
-      const found = await get<{ content: string; encoding: string }>(`/git/blobs/${sha}`);
+      const found = await fixed<{ content: string; encoding: string }>(`/git/blobs/${sha}`);
       if (found.encoding !== 'base64') throw new ProviderError('unavailable');
       return new Uint8Array(Buffer.from(found.content, 'base64'));
     },

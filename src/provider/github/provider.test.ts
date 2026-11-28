@@ -198,6 +198,28 @@ describe('asking GitHub as little as it can', () => {
     expect(since(from).at(-1)?.status).toBe(200);
   });
 
+  it('remembers only what can change, and no more of it than it has room for', async () => {
+    const small = newMemory(4_000);
+    const one = () => provider({ memory: small });
+    const head = await one().head('main');
+    const commit = await one().commit(head);
+    const listing = await one().tree(head, []);
+    await one().blob(listing.files[0]?.sha ?? '');
+    expect(commit.sha).toBe(head);
+    expect([...small.answers.keys()].map((key) => key.split(' ')[1])).toEqual([
+      `/repos/asha/${repo.name}/git/ref/heads/main`,
+    ]);
+    for (let n = 0; n < 40; n++) {
+      repo.commit({ [`b${n}.md`]: 'b' }, { branch: `b${n}` });
+      await one().head(`b${n}`);
+    }
+    expect(small.held).toBeLessThanOrEqual(4_000);
+    expect(small.held).toBe(
+      [...small.answers.values()].reduce((sum, answer) => sum + answer.body.length, 0),
+    );
+    expect(small.answers.size).toBeLessThan(41);
+  });
+
   it('keeps one token’s answers from another', async () => {
     await provider().head('main');
     const from = asked();

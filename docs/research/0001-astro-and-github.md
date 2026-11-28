@@ -101,8 +101,9 @@ Ignored Build Step, or `vercel.json` on the site's branch), which Plainwrite's s
 ## 4. What stays open, for the sandbox
 
 Author and committer as GitHub shows them; a tree naming a blob only the media branch holds; branch protection's answers; the Workflows
-permission; a check of write access; the expiry header's form; Cloudflare Pages' report; the media branch's own `vercel.json`. The tasks that
-depend on these build against the fake GitHub and are checked against the sandbox before the release (`DESIGN.md` §22).
+permission; a check of write access; the expiry header's form; Cloudflare Pages' report; the media branch's own `vercel.json`; when a read of a
+branch or a tree answers 409, which the documentation lists without saying why (Plainwrite takes it as a repository with no commit). The tasks
+that depend on these build against the fake GitHub and are checked against the sandbox before the release (`DESIGN.md` §22).
 
 ## Sources
 
