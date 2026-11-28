@@ -59,7 +59,7 @@ set.
 
 **Accepts when:** each notice, sent twice, has its effect once, and a forged one is refused.
 
-#### 📋 2.4 — Deleting an account
+#### ✅ 2.4 — Deleting an account
 
 **Goal:** an account leaves nothing of itself behind but its name on history. **Design:** §16. **Depends on:** 3.4, 4.2.
 
@@ -69,6 +69,14 @@ removed; the `sub` link last. Reached from settings standalone (after the passwo
 
 **Accepts when:** a test seeding one row of every table finds nothing personal of the deleted account after, others' projects intact, and running
 it twice changes nothing more.
+
+**Done as:** `deleteAccount` (`src/sovereign/delete-account.ts`): the sessions end first; then, in one transaction of the app's store,
+owned projects pass on with `transferOwnership` or are marked deleted (3.4), memberships, tokens and notices go, invitations are revoked and
+the address taken off them, and the person keeps only their name; last, in one transaction of the sign-in's store, every row that names the
+account, its link to core and the account itself. The account page asks for the password, sent as its sign-in value and checked with the
+package's counted confirmation; core's notice runs the same routine. A test makes a row in every table of both stores and finds nothing
+personal after, and fails for a table it does not seed. **Left out:** marking drafts "by a former member" (7.1 makes drafts, and they must be
+handled here then); telling the new owner other than by a notice (8.1, 9.1); core's side of it with a fake Sovereign (2.2, 2.3).
 
 #### ✅ 2.5 — Commit identity
 

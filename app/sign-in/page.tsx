@@ -46,7 +46,11 @@ export default async function SignInPage({
           signUp={signUp}
           reset={mailAvailable()}
           notice={
-            query.reset === 'done' ? 'Your password has been changed. Sign in with it.' : undefined
+            query.reset === 'done'
+              ? 'Your password has been changed. Sign in with it.'
+              : query.deleted === 'done'
+                ? 'Your account was deleted.'
+                : undefined
           }
           problem={error}
         />

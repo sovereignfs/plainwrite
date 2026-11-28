@@ -149,6 +149,12 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'action',
+    address: 'app/account/actions.ts#deleteAccountAction',
+    who: 'signed-in',
+    note: 'Deletes the caller’s own account, after their password.',
+  },
+  {
+    kind: 'action',
     address: 'app/account/actions.ts#saveCommitIdentityAction',
     who: 'signed-in',
     note: 'Sets what the commits of the person acting carry, and nobody else’s.',

@@ -618,10 +618,12 @@ start-up, naming it and never its value.
 
 - **Export of an account:** the account, its memberships, its commit identity, and the drafts it last wrote, as one JSON file. Never tokens.
   Media and published content are in the repositories already.
-- **Deleting an account:** as Shopper's §19 in shape (one routine, safe to run twice): the person's tokens are deleted; projects they own and that
-  have other members pass to the longest-standing editor, who is told and asked for a token if the project was shared; projects with no other member
-  are deleted (§12); their drafts stay with their projects, marked "by a former member"; invitations they made are revoked. Their name stays on
-  publish history. In suite mode it is reached from core's account-deleted notice.
+- **Deleting an account:** as Shopper's §19 in shape (one routine, safe to run twice, and again where it was cut short): the person's tokens are
+  deleted; projects they own and that have other members pass to the longest-standing editor, or with no editor to the longest-standing member,
+  as a hand-over does (§12); projects with no other member are deleted (§12); their drafts stay with their projects, marked "by a former
+  member"; invitations they made, and ones waiting for their address, are revoked, and their address is taken off invitations. Their name stays
+  on publish history, and nothing else of them. Standalone it is reached from their account page, after their password; in suite mode from core's
+  account-deleted notice.
 
 ## 17. Limits
 

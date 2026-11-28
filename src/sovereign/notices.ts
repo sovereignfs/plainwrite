@@ -2,6 +2,8 @@ import { coreNotices, userIdForSub } from '@sovereignfs/auth/core';
 import pkg from '../../package.json' with { type: 'json' };
 import { getConfig } from '@/src/config/current';
 import { signIn } from '../auth/server';
+import { getDatabase } from '../db/boot';
+import { deleteAccount } from './delete-account';
 import { sovereign, tokenStore } from '../auth/sovereign';
 
 /**
@@ -20,10 +22,11 @@ export async function notices() {
     dropRefreshToken: async (sub) => {
       await tokenStore().delete?.(sub);
     },
+    // Everything of theirs, before core is told it is done; core tells again until then.
     onAccountDeleted: async (sub) => {
       const userId = await userIdForSub(database, sub);
       if (!userId) return;
-      await (await auth.$context).internalAdapter.deleteUser(userId);
+      await deleteAccount({ app: await getDatabase(), auth: database }, userId);
     },
   });
 }

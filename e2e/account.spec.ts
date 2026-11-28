@@ -41,3 +41,37 @@ test('a person sees the identity their commits carry, and sets their own', async
   ).toBe(true);
   expect(await violations()).toEqual([]);
 });
+
+test('a person deletes their account, after their password', async ({ page }) => {
+  const violations = await recordViolations(page);
+  const sent: string[] = [];
+  page.on('request', (request) => sent.push(request.postData() ?? ''));
+  const email = newEmail('leaving');
+  await page.goto('/sign-up');
+  await fillSignUp(page, { name: 'Lee', email, password: PASSWORD });
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByRole('link', { name: 'Account' }).click();
+
+  const password = page.getByLabel('Your password');
+  const remove = page.getByRole('button', { name: 'Delete my account' });
+  await fill(password, 'not my password');
+  await remove.click();
+  await expect(page.getByText('That is not your password.')).toBeVisible();
+  await fill(password, PASSWORD);
+  await remove.click();
+  await expect(page.getByText('Your account was deleted.')).toBeVisible();
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/sign-in/);
+
+  await expect(async () => {
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+    await expect(page.getByLabel('Email')).toHaveValue(email, { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('alert').filter({ hasText: /./ })).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in/);
+  // The password never left the browser as typed.
+  expect(sent.join('\n')).not.toContain(PASSWORD);
+  expect(await violations()).toEqual([]);
+});

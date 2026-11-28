@@ -55,6 +55,24 @@ export async function personOfAccount(
 }
 
 /**
+ * Forgets a person but for their name, which stays on what they published (DESIGN.md §16): no account, no address, no commit identity.
+ * Part of deleting an account (`src/sovereign/delete-account.ts`).
+ */
+export async function forgetPerson(
+  database: Database,
+  personId: string,
+  now: number,
+): Promise<void> {
+  await dbRun(
+    database,
+    sql`UPDATE ${appTable(database, 'person')}
+        SET account_id = NULL, core_sub = NULL, email = '', commit_name = NULL, commit_email = NULL,
+            deleted_at = ${now}, updated_at = ${now}
+        WHERE id = ${personId}`,
+  );
+}
+
+/**
  * The account's person, made if it is not there yet, with the account's name and address as they now are. Safe to run twice and from two
  * processes at once: the account id is unique, so only one person is ever made.
  */
