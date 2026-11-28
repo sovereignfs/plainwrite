@@ -258,10 +258,12 @@ reads any other date string in the build machine's local time. A date it did not
 
 ### 6.4 Reading `content.config.ts`
 
-**Parsed, never run.** `src/astro/` parses the file with a TypeScript parser and walks the syntax tree for the shapes Astro's guide uses:
+**Parsed, never run.** `src/astro/` parses the file with a TypeScript parser (Babel's, which only parses) and walks the syntax tree for the
+shapes Astro's guide uses, within limits on the file's size, the depth followed and the expressions read:
 
 - `defineCollection({ loader: glob({ base, pattern }), schema: z.object({...}) })`, and `schema: ({ image }) => z.object({...})`; `pattern` a
-  string or a list in which `!` excludes; `z` from `astro/zod` or `astro:content`;
+  string or a list in which `!` excludes; `z` from `astro/zod`, `astro:content`, `astro:schema` or `zod`; a name declared in the same file is
+  followed to what it is;
 - the `collections` export, its keys being the collections' names;
 - the Zod calls of §6.2, with `.optional()` (or `z.optional(x)`), `.default()`, `.nullable()`, `.min()` and `.max()` read as field options.
 

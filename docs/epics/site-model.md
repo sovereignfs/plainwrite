@@ -64,7 +64,7 @@ exists, choices and their defaults, and limits on the file's size, depth and pro
 `options` as texts, `of`, `collection` and `fields`. A test reads the example out of `DESIGN.md` and validates it with `ajv`. **Left out:**
 reading the file from a repository (5.4).
 
-#### 📋 5.3 — Reading `content.config.ts` without running it
+#### ✅ 5.3 — Reading `content.config.ts` without running it
 
 **Goal:** collections and fields from Astro's config, by parsing. **Design:** §6.4. **Depends on:** 5.1.
 
@@ -74,6 +74,14 @@ the output is a draft of `plainwrite.json`'s collections. A test file whose eval
 
 **Accepts when:** the spike's real configs parse to the expected drafts, each unsupported form in a fixture table is reported with its line, and the
 side-effect test passes.
+
+**Done as:** `src/astro/parse.ts` and `syntax.ts`, pure, on `@babel/parser` (parsing only, and independent of the build's TypeScript). It reads
+`export const collections`, `defineCollection` with `glob()` (and Starlight's `docsLoader()` and `docsSchema()`, `extend` included), schemas
+written as objects or functions of `image` or the context, and the Zod calls of §6.2 with their options; names declared in the file are
+followed. Anything else is a note with its line, collection and field, and is left out rather than guessed; a reference to a collection not
+read is dropped and said. Size, depth and step limits; a syntax error says its line and quotes nothing. Tests hold the spike's configs, a
+table of unreadable forms, a config whose evaluation would write a file and set a global, and that the module imports nothing that could run
+code. **Left out:** finding the file in a repository, and two of them at once (5.4); `z.coerce` kinds beyond those listed.
 
 #### 📋 5.4 — Setting up a site
 
