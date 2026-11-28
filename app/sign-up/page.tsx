@@ -1,6 +1,6 @@
 import { describePasswordPolicy, safeReturnTo } from '@sovereignfs/auth';
-import { sendOnIfSignedIn } from '@/lib/session';
-import { signIn, signInSettings, waysIn } from '@/lib/sign-in';
+import { sendOnIfSignedIn } from '@/src/auth/session';
+import { signInSettings, signUpOffered } from '@/src/auth/server';
 import { AuthCard, AuthFooter, AuthLink, AuthNotice, BrandBadge } from '../ui';
 import { SignUpPanel } from './panel';
 
@@ -13,10 +13,7 @@ export default async function SignUpPage({
 }) {
   const returnTo = safeReturnTo((await searchParams).returnTo);
   await sendOnIfSignedIn(returnTo);
-  const ways = waysIn();
-  const { database } = await signIn();
-  const first = (await database.run('SELECT 1 AS found FROM users LIMIT 1')).rows.length === 0;
-  const open = ways.local && (ways.signUp === 'open' || first);
+  const open = await signUpOffered();
   const policy = signInSettings().passwordPolicy;
   return (
     <>

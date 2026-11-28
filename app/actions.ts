@@ -3,9 +3,9 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { coreSignOutUrl } from '@sovereignfs/auth/core';
-import { getSession } from '@/lib/session';
-import { signIn, waysIn } from '@/lib/sign-in';
-import { sovereign } from '@/lib/sovereign';
+import { getSession } from '@/src/auth/session';
+import { signIn, waysIn } from '@/src/auth/server';
+import { sovereign } from '@/src/auth/sovereign';
 
 /**
  * Signs out. A session that came from core goes on through core's sign-out, which decides whether it ends core's session too

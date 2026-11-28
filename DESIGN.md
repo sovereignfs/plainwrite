@@ -504,15 +504,17 @@ So history says who wrote each change and whose access pushed it. Without a comm
 - **In suite mode `/sign-in` and `/sign-up` show nothing:** someone with a session goes on; anyone else straight to core's sign-in, keeping an
   invitation's address through the round trip. A failure at core shows its reason and _Try again_, never a redirect loop.
 - **Standalone, the forms are the design system's** (`SignInForm`, `SignUpForm` and the reset pair). Email is verified and passwords reset only with
-  mail set up. The server never receives a password: the package's pages derive a sign-in value in the browser (`auth.md` §4). With no
-  end-to-end encryption, Plainwrite derives no key from it.
+  mail set up: then a new account is signed in by the link sent to it, and without mail the reset pages and the routes behind both answer 404. The
+  server never receives a password: the package's pages derive a sign-in value in the browser (`auth.md` §4). With no end-to-end encryption,
+  Plainwrite derives no key from it.
 - **Both configured** starts in suite mode and logs, once at start-up, which setting to remove.
 - A session from core is checked against it every hour; signing out goes through core's sign-out.
 - **Who may sign up** standalone is `PLAINWRITE_AUTH_SIGNUP`: `open`, `closed` (the first account only) or `invite` (the first account, then
   invitation holders). Unset, it is `closed`, as the contract has it; Plainwrite's own setups set `invite`. Signing in through core always gets
   an account.
 - **Making an account** makes its person (name and email, kept in step with core in suite mode) and nothing else; there is no project until one is
-  made or an invitation is claimed.
+  made or an invitation is claimed. A person that could not be made then is made on the account's next signed-in page; the sign-up never fails for
+  it.
 
 ### 13.2 Core's services
 
@@ -623,11 +625,11 @@ foreign key of Plainwrite's own; every deletion names what it deletes, in a tran
 
 ### 18.2 Tables
 
-Beyond better-auth's, in the auth store. Ids are UUIDs made by the server; times `epochMs`.
+The app's tables, in its own store; better-auth's are in the sign-in's (§18.1). Ids are UUIDs made by the server; times `epochMs`.
 
 | Table                                                | Columns                                                                                                                                                                                                                      |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `person`                                             | `id`, `account_id`, `name`, `email`, `core_sub`, `commit_name`, `commit_email`, `deleted_at`                                                                                                                                 |
+| `person`                                             | `id`, `account_id`, `name`, `email`, `core_sub`, `commit_name`, `commit_email`, `deleted_at`, `created_at`, `updated_at`                                                                                                     |
 | `project`                                            | `id`, `name`, `provider` (`github`), `repo_owner`, `repo_name`, `branch`, `token_shared`, `owner_id`, `created_at`, `updated_at`                                                                                             |
 | `member`                                             | `project_id`, `person_id` (the key), `role`, `added_by`, `added_at`                                                                                                                                                          |
 | `invitation`                                         | As Shopper's, with `project_id` and `role`                                                                                                                                                                                   |

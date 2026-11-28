@@ -13,9 +13,9 @@ headless CMS, for Astro first and Jekyll later, and an app of the [Sovereign](ht
 | `DESIGN.md`, `ROADMAP.md`, `docs/`               | What Plainwrite does, the order it is built in, and each task's detail                                                                       |
 | `sovereign.manifest.json`                        | The manifest, the one copy: what the instance needs to know to host it (its address paths, the scopes it asks for, its port and health path) |
 | `app/`                                           | The pages and routes                                                                                                                         |
-| `lib/sign-in.ts`, `lib/session.ts`               | The sign-in ([`@sovereignfs/auth`](https://www.npmjs.com/package/@sovereignfs/auth)): its ways in, from the settings, and the session        |
-| `lib/sovereign.ts`, `src/auth/`                  | Core as a way in (the SDK), and the sign-in's store: its tables, and sealed refresh tokens                                                   |
-| `lib/notices.ts`, `app/api/sovereign/`           | Core's back-channel logout, its notice that a person deleted their account, and its request for a person's export                            |
+| `src/auth/`                                      | The sign-in ([`@sovereignfs/auth`](https://www.npmjs.com/package/@sovereignfs/auth)): its ways in, who may sign up, the session, its store   |
+| `src/people/`, `src/mail/`, `src/crypto/`        | The person each account makes; the mail that confirms an address and resets a password; and sealing what is stored (core's refresh tokens)   |
+| `src/sovereign/`, `app/api/sovereign/`           | Core's back-channel logout, its notice that a person deleted their account, and its request for a person's export                            |
 | `instrumentation-node.ts`, `src/db/`             | The settings checked and the two stores made, opened and migrated when the server starts                                                     |
 | `migrations/`, `scripts/db-generate.mjs`         | The app store's migrations, generated from `src/db/schema/` (`pnpm db:generate <name>`), never written by hand                               |
 | `app/api/health/route.ts`                        | Answers 200 when the database does                                                                                                           |
@@ -55,7 +55,10 @@ test holds them to it.
 One way, never both. With a core set (`PLAINWRITE_CORE_URL` and its client), people sign in through it alone, and signing out signs out
 of core too. Without one, Plainwrite has accounts of its own (`PLAINWRITE_AUTH_LOCAL`, on by default): a password the browser derives before
 it is sent, so the server never receives the one a person types. `PLAINWRITE_AUTH_SIGNUP` says who may make an account: `open`, `closed` (the
-first account only, the default) or `invite`. [DESIGN.md](DESIGN.md) §13 says how sign-in will work when it is built.
+first account only, the default) or `invite` (the first account, then whoever holds an invitation; there are no invitations yet, so for now
+the first account only). With mail set up (`PLAINWRITE_SMTP_*`), a new account confirms its address by a link before its first sign-in, and a
+forgotten password is reset by one; without it, neither exists. [DESIGN.md](DESIGN.md) §13 has the whole of sign-in, some of it still to be
+built.
 
 ## Build and host it
 

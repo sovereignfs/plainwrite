@@ -1,6 +1,6 @@
 // Core's logout notice (auth.md §8): the back-channel address in sovereign.manifest.json.
-import { notices } from '@/lib/notices';
-import { waysIn } from '@/lib/sign-in';
+import { notices } from '@/src/sovereign/notices';
+import { waysIn } from '@/src/auth/server';
 
 export const dynamic = 'force-dynamic';
 

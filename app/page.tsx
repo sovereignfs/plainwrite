@@ -1,4 +1,4 @@
-import { requireSignedIn, userOfSession } from '@/lib/session';
+import { requirePerson, userOfSession } from '@/src/auth/session';
 import { signOut } from './actions';
 import { Button, ButtonLink, PageHeader } from './ui';
 
@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   // Sends a person to sign in, and back here.
-  const session = await requireSignedIn('/');
+  const { session } = await requirePerson('/');
   const user = await userOfSession(session);
   const name = user.name ?? user.email;
 

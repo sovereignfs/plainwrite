@@ -1,6 +1,6 @@
 // Core's request for a person's part of their export (core-app §4.7.2): the address in sovereign.manifest.json.
-import { exportPart } from '@/lib/notices';
-import { waysIn } from '@/lib/sign-in';
+import { exportPart } from '@/src/sovereign/notices';
+import { waysIn } from '@/src/auth/server';
 
 export const dynamic = 'force-dynamic';
 

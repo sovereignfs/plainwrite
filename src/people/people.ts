@@ -1,0 +1,78 @@
+import { randomUUID } from 'node:crypto';
+import { sql } from 'drizzle-orm';
+import type { Database } from '../db/client';
+import { dbGet, dbRun } from '../db/exec';
+import { appTable } from '../db/tables';
+
+/**
+ * Someone who appears in projects (DESIGN.md §18.2): every account has exactly one, made with it, and it keeps the name on publish history
+ * when the account is deleted. `account_id` is the sign-in's user id, a reference by value, since it lives in the other store.
+ */
+export interface Person {
+  readonly id: string;
+  readonly accountId: string;
+  readonly name: string;
+  readonly email: string;
+  /** The name and email the member's commits carry, when they set their own (§11.5). */
+  readonly commitName: string | null;
+  readonly commitEmail: string | null;
+}
+
+export interface Account {
+  readonly id: string;
+  readonly name: string;
+  readonly email: string;
+}
+
+interface Row {
+  id: string;
+  account_id: string;
+  name: string;
+  email: string;
+  commit_name: string | null;
+  commit_email: string | null;
+}
+
+const person = (row: Row): Person => ({
+  id: row.id,
+  accountId: row.account_id,
+  name: row.name,
+  email: row.email,
+  commitName: row.commit_name,
+  commitEmail: row.commit_email,
+});
+
+export async function personOfAccount(
+  database: Database,
+  accountId: string,
+): Promise<Person | undefined> {
+  const table = appTable(database, 'person');
+  const row = await dbGet<Row>(
+    database,
+    sql`SELECT id, account_id, name, email, commit_name, commit_email FROM ${table} WHERE account_id = ${accountId}`,
+  );
+  return row && person(row);
+}
+
+/**
+ * The account's person, made if it is not there yet, with the account's name and address as they now are. Safe to run twice and from two
+ * processes at once: the account id is unique, so only one person is ever made.
+ */
+export async function ensurePerson(
+  database: Database,
+  account: Account,
+  now = Date.now(),
+): Promise<Person> {
+  const table = appTable(database, 'person');
+  const found = await personOfAccount(database, account.id);
+  if (found && found.name === account.name && found.email === account.email) return found;
+  await dbRun(
+    database,
+    sql`INSERT INTO ${table} (id, account_id, name, email, created_at, updated_at)
+        VALUES (${randomUUID()}, ${account.id}, ${account.name}, ${account.email}, ${now}, ${now})
+        ON CONFLICT (account_id) DO UPDATE SET name = excluded.name, email = excluded.email, updated_at = excluded.updated_at`,
+  );
+  const made = await personOfAccount(database, account.id);
+  if (!made) throw new Error('the person of an account could not be made');
+  return made;
+}

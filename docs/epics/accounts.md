@@ -2,13 +2,14 @@
 
 ## Status
 
-📋 Planned.
+⏳ In progress.
 
 ## Overview
 
 People who sign in to Plainwrite. **As Shopper's sign-in** (Shopper's `DESIGN.md` §15, the suite's current model): `@sovereignfs/auth`, suite mode
-through core or standalone with local accounts, never both. No end-to-end encryption in phase 1, so the password is better-auth's as it is and
-nothing is derived from it.
+through core or standalone with local accounts, never both. A password never reaches the server: the package's pages send a sign-in value derived
+from it in the browser, salted by an id the vault makes once. Phase 1 has no end-to-end encryption, so no key is made from it and nothing else of the
+vault is used.
 
 ## Related
 
@@ -16,17 +17,27 @@ nothing is derived from it.
 
 ## Tasks
 
-#### 📋 2.1 — Standalone accounts and sign-up
+#### ✅ 2.1 — Standalone accounts and sign-up
 
 **Goal:** sign-up, sign-in and password reset with Plainwrite's own accounts. **Design:** §13.1. **Depends on:** 1.4.
 
-**Technical:** Shopper's `src/auth/` on `@sovereignfs/auth`'s preset, renamed, without the vault and password derivation; the design system's
-`SignInForm`, `SignUpForm` and reset pair; `PLAINWRITE_AUTH_LOCAL=true`; `PLAINWRITE_AUTH_SIGNUP` (`open`, `closed`, `invite`) as one policy in the
-user-creation hook (`DESIGN.md` §13); until this task, `lib/sign-in.ts` treats `invite` as the first account only; making an account makes its
-`person`.
+**Technical:** Shopper's `src/auth/` on `@sovereignfs/auth`'s preset, renamed, without Shopper's encryption keys and recovery kit; the design
+system's `SignInForm`, `SignUpForm` and reset pair; `PLAINWRITE_AUTH_LOCAL=true`; `PLAINWRITE_AUTH_SIGNUP` (`open`, `closed`, `invite`) as one
+policy in the user-creation hook (`DESIGN.md` §13); making an account makes its `person`. What counts as holding an invitation is 3.3's.
 
 **Accepts when:** the first account is made, a second is refused or allowed as the policy says, one holding an invitation is made under `invite`,
 and a password is reset only with mail set up.
+
+**Done as:** the sign-in moved from the template's `lib/` into `src/auth/` (`server.ts`, `session.ts`, `client.ts`, `sovereign.ts`), core's
+notices into `src/sovereign/` and the sealing into `src/crypto/`. `createAuth` builds the instance from what it is given, so the tests run the
+server's own against all three databases. Copying from Shopper: the mailer, the SMTP and in-memory mailers, the two messages, the mail-only
+routes, the reset page's address lookup and the tests' harness, renamed. `src/auth/policy.ts`: `open` and `closed` are the package's rules, and
+`invite` is its `closed` with an invitation let through first; until 3.3 nobody holds one, so a running instance treats `invite` as the first
+account only, and the policy is shown by its tests. With mail, an address is verified before the first sign-in, and `/forgot-password` and
+`/reset-password` exist; without it they, and the four routes behind them, answer 404. The `person` table (migration `0001_add_person`), made
+with the account and, failing that, on its next signed-in page (`src/people/`). Browser tests now run a second instance with a fake mail server,
+and go through confirming an address and resetting a password. **Left out:** invitations (3.3); `core_sub` and keeping a name in step with core
+(2.2); the commit identity (2.5); deleting an account (2.4); passkeys and an authenticator app.
 
 #### 📋 2.2 — Sign-in through core
 

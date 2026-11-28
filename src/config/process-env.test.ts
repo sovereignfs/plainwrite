@@ -17,7 +17,6 @@ function files(folder: string): string[] {
 const source = [
   ...files('src'),
   ...files('app'),
-  ...files('lib'),
   'proxy.ts',
   'instrumentation.ts',
   'instrumentation-node.ts',

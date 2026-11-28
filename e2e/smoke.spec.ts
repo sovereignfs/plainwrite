@@ -61,6 +61,20 @@ test('the password as typed is never sent', async ({ page }) => {
   expect(bodies.join('\n')).not.toContain(PASSWORD);
 });
 
+test('without a mail server there is no way to reset a password', async ({ page, request }) => {
+  await page.goto('/sign-in');
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Forgot password?' })).toHaveCount(0);
+  for (const path of ['/forgot-password', '/reset-password?token=abcdefgh']) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+  const asked = await request.post('/api/auth/request-password-reset', {
+    headers: { origin: `http://localhost:${PORTS.app}` },
+    data: { email: 'someone@example.com', redirectTo: '/reset-password' },
+  });
+  expect(asked.status()).toBe(404);
+});
+
 test('every kind of answer carries the security headers', async ({ request }) => {
   for (const [path, status, page] of [
     ['/sign-in', 200, true],

@@ -119,7 +119,7 @@ describe('schema parity', () => {
   });
 
   it('covers the infrastructure tables', () => {
-    for (const table of ['rate_bucket']) {
+    for (const table of ['rate_bucket', 'person']) {
       expect(Object.keys(sqliteShape()), table).toContain(table);
       expect(Object.keys(pgShape()), table).toContain(table);
     }

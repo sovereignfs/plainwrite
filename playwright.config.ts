@@ -1,4 +1,4 @@
-import { mkdtempSync } from 'node:fs';
+import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
@@ -10,11 +10,12 @@ import { SETTING_NAMES } from './src/config/env.ts';
  * needs the network. They are where the things a unit test cannot show are shown: a page as a person sees it, a policy a browser enforces,
  * and a phone's width.
  *
- * One instance of the app runs, on the database the environment names (a leg of CI sets the variables an operator would set), and with none
- * on a SQLite file in a folder of its own. Chromium and WebKit, Safari's engine, each at a desktop's and a phone's width; WebKit here is a
- * desktop build, which does not check touch.
+ * Two instances of the app run. One is on the database the environment names (a leg of CI sets the variables an operator would set), and
+ * with none on a SQLite file in a folder of its own, and has no mail. The other has a mail server, a fake one, and a SQLite file always,
+ * since what it shows is the same on every database. Chromium and WebKit, Safari's engine, each at a desktop's and a phone's width; WebKit
+ * here is a desktop build, which does not check touch.
  *
- * The secret below is for this throwaway instance only.
+ * The secret below is for these throwaway instances only.
  */
 // Playwright loads this file again in every worker: the first load makes the folder, and the others use it.
 const folder = process.env.PLAINWRITE_E2E_DIR ?? mkdtempSync(join(tmpdir(), 'plainwrite-e2e-'));
@@ -34,6 +35,20 @@ const database = given
       PLAINWRITE_DB_DIALECT: 'sqlite',
       PLAINWRITE_SQLITE_URL: `file:${join(folder, 'plainwrite.db')}`,
     };
+
+/** What both instances are given, besides their address and database. */
+const instance = {
+  PLAINWRITE_AUTH_SECRET: 'e2e-only-secret-not-for-anything-real-0123456789',
+  PLAINWRITE_AUTH_LOCAL: 'true',
+  PLAINWRITE_AUTH_SIGNUP: 'open',
+  // The tests report each browser's address as a proxy in front of the instance would (e2e/helpers.ts).
+  PLAINWRITE_AUTH_TRUSTED_PROXIES: '127.0.0.1,::1',
+};
+
+mkdirSync(join(folder, 'mail'), { recursive: true });
+const everySetting = Object.fromEntries(
+  SETTING_NAMES.flatMap((name) => [name, `${name}_FILE`]).map((name) => [name, '']),
+);
 
 export default defineConfig({
   testDir: 'e2e',
@@ -64,12 +79,30 @@ export default defineConfig({
       env: {
         ...blank,
         ...database,
+        ...instance,
         PLAINWRITE_URL: `http://localhost:${PORTS.app}`,
-        PLAINWRITE_AUTH_SECRET: 'e2e-only-secret-not-for-anything-real-0123456789',
-        PLAINWRITE_AUTH_LOCAL: 'true',
-        PLAINWRITE_AUTH_SIGNUP: 'open',
-        // The tests report each browser's address as a proxy in front of the instance would (e2e/helpers.ts).
-        PLAINWRITE_AUTH_TRUSTED_PROXIES: '127.0.0.1,::1',
+      } as Record<string, string>,
+    },
+    {
+      command: 'node e2e/fake-smtp-server.ts',
+      url: `http://127.0.0.1:${PORTS.inbox}/messages`,
+      timeout: 30_000,
+      reuseExistingServer: false,
+    },
+    {
+      command: `node scripts/serve-standalone.mjs ${PORTS.mailApp}`,
+      url: `http://localhost:${PORTS.mailApp}/api/health`,
+      timeout: 90_000,
+      reuseExistingServer: false,
+      env: {
+        ...everySetting,
+        ...instance,
+        PLAINWRITE_URL: `http://localhost:${PORTS.mailApp}`,
+        PLAINWRITE_DB_DIALECT: 'sqlite',
+        PLAINWRITE_SQLITE_URL: `file:${join(folder, 'mail', 'plainwrite.db')}`,
+        PLAINWRITE_SMTP_HOST: '127.0.0.1',
+        PLAINWRITE_SMTP_PORT: String(PORTS.smtp),
+        PLAINWRITE_SMTP_FROM: 'Plainwrite <plainwrite@example.com>',
       } as Record<string, string>,
     },
   ],

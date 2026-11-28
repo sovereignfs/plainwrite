@@ -1,6 +1,6 @@
 import type { SessionStore, StoredRecord, TokenStore } from '@sovereignfs/sdk';
 import type { Database, Migration } from '@sovereignfs/auth/database';
-import { fingerprint, open, seal } from '@/lib/crypto';
+import { fingerprint, open, seal } from '@/src/crypto/sealed';
 
 /**
  * What the SDK keeps for signing in through core (sdk §9.1, §5.1), in the sign-in's store: the sign-ins still pending, and each person's

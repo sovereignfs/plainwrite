@@ -3,8 +3,8 @@
 import { headers } from 'next/headers';
 import type { ActionResult } from '@sovereignfs/ui';
 import { endOtherSessions, endSession } from '@sovereignfs/auth/server';
-import { getSession } from '@/lib/session';
-import { signIn } from '@/lib/sign-in';
+import { getSession } from '@/src/auth/session';
+import { signIn } from '@/src/auth/server';
 
 /**
  * Ends one of the signed-in person's sessions. A server action is a public endpoint whatever the page around it checks, so it reads

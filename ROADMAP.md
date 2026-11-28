@@ -5,8 +5,9 @@ disagrees with this file, this file is stale and should be corrected. The detail
 in [`docs/epics/`](docs/epics/README.md). Phase 1 is run leg by leg by [workstream 0001](docs/workstreams/0001-mvp.md); its legs are this file's
 milestones.
 
-State as of 2026-11-28: **milestones A and B are done;** none of Plainwrite's own features exist yet, and accounts and projects (leg 3) are next. Every
-question raised so far is settled (`DESIGN.md` §22). The first row not done, with its dependencies met, is what the order recommends.
+State as of 2026-11-28: **milestones A and B are done,** and accounts and projects (leg 3) are under way: Plainwrite's own accounts work, and there
+are no projects yet. Every question raised so far is settled (`DESIGN.md` §22). The first row not done, with its dependencies met, is what the order
+recommends.
 
 _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a decision · ➖ Superseded_
 
@@ -61,7 +62,7 @@ nothing of it.
 
 | #   | ID                            | Task                                                | Priority | Depends on | Status |
 | --- | ----------------------------- | --------------------------------------------------- | -------- | ---------- | ------ |
-| 11  | [2.1](docs/epics/accounts.md) | Standalone accounts and sign-up                     | P0       | 1.4        | 📋     |
+| 11  | [2.1](docs/epics/accounts.md) | Standalone accounts and sign-up                     | P0       | 1.4        | ✅     |
 | 12  | [3.1](docs/epics/projects.md) | Projects                                            | P0       | 2.1        | 📋     |
 | 13  | [3.2](docs/epics/projects.md) | Members and access: the permission in the statement | P0       | 3.1        | 📋     |
 | 14  | [3.3](docs/epics/projects.md) | Invitations                                         | P1       | 3.2        | 📋     |

@@ -10,7 +10,7 @@ import {
 } from '@sovereignfs/ui';
 import { changePassword, linkToSovereign } from '@sovereignfs/auth/client';
 import { newPasswordProblem, type PasswordPolicy } from '@sovereignfs/auth';
-import { authClient, deriveForSignIn } from '@/lib/sign-in-client';
+import { authClient, deriveForSignIn } from '@/src/auth/client';
 import { endOtherSessionsAction, endSessionAction } from './actions';
 
 /** Changing the password: both are sent as sign-in values made with the account's address, and every other session ends. */

@@ -3,7 +3,9 @@ import { redirect } from 'next/navigation';
 import { needsCoreCheck, signedInUser } from '@sovereignfs/auth/core';
 import { sessionGuards } from '@sovereignfs/auth/next';
 import { readSession, userOf, type User } from '@sovereignfs/auth/server';
-import { signIn } from './sign-in';
+import { getDatabase } from '../db/boot';
+import { ensurePerson, type Person } from '../people/people';
+import { signIn } from './server';
 
 /** The signed-in person's session for this request, or nothing (auth.md §6). Every page, action and route reads it here. */
 export async function getSession() {
@@ -37,4 +39,13 @@ export async function userOfSession(
 ): Promise<User> {
   const { database, ways } = await signIn();
   return ways.core ? signedInUser(database, session) : userOf(session.user);
+}
+
+/** The signed-in person, for a page that needs someone: their session and their person in the app's store, made if the sign-up could not. */
+export async function requirePerson(
+  returnTo: string,
+): Promise<{ session: NonNullable<Awaited<ReturnType<typeof getSession>>>; person: Person }> {
+  const session = await requireSignedIn(returnTo);
+  const person = await ensurePerson(await getDatabase(), session.user);
+  return { session, person };
 }

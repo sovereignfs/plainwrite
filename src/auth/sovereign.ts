@@ -1,6 +1,6 @@
 import { createSovereign, type Sovereign } from '@sovereignfs/sdk';
-import { sdkSessionStore, sdkTokenStore } from '@/src/auth/sdk-stores';
-import { getAuthStore } from '@/src/db/boot';
+import { getAuthStore } from '../db/boot';
+import { sdkSessionStore, sdkTokenStore } from './sdk-stores';
 
 let client: Sovereign | undefined;
 
@@ -10,8 +10,8 @@ export const tokenStore = () => sdkTokenStore(getAuthStore);
 /**
  * The one client for this process, when the app signs people in through core. It reads PLAINWRITE_URL, PLAINWRITE_CORE_URL,
  * PLAINWRITE_CORE_CLIENT_ID and PLAINWRITE_CORE_CLIENT_SECRET, makes no call to core, and is made when first used, so building the app
- * needs none of them. Signing in through core is `@sovereignfs/auth/core` on it; the session is the app's own (lib/sign-in.ts), and a
- * session from core is checked against it every hour (lib/session.ts).
+ * needs none of them. Signing in through core is `@sovereignfs/auth/core` on it; the session is the app's own (server.ts), and a
+ * session from core is checked against it every hour (session.ts).
  */
 export function sovereign(): Sovereign {
   client ??= createSovereign({

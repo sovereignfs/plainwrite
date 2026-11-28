@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { SignUpForm, type SignUpValues } from '@sovereignfs/ui';
+import { AuthButton, SignUpForm, type SignUpValues } from '@sovereignfs/ui';
 import { signUp, signUpProblem } from '@sovereignfs/auth/client';
 import type { PasswordPolicy } from '@sovereignfs/auth';
-import { authClient, deriveForSignIn } from '@/lib/sign-in-client';
+import { authClient, deriveForSignIn } from '@/src/auth/client';
 
 /** Making an account of the app's own: the design system's form and the sign-in package's flow (auth.md §7). */
 export function SignUpPanel({
@@ -18,6 +18,9 @@ export function SignUpPanel({
 }) {
   const [error, setError] = useState<string | undefined>();
   const [pending, setPending] = useState(false);
+  // With mail the account is not signed in until the link in the message is used: the form gives way to waiting for it.
+  const [sentTo, setSentTo] = useState<string | undefined>();
+  const [resent, setResent] = useState(false);
 
   async function onSubmit(values: SignUpValues) {
     setError(undefined);
@@ -34,11 +37,21 @@ export function SignUpPanel({
       return;
     }
     setPending(false);
-    setError(
-      result.outcome === 'refused'
-        ? result.message
-        : 'This page could not get ready. Reload it and try again.',
-    );
+    if (result.outcome === 'waiting') setSentTo(values.email);
+    else if (result.outcome === 'refused') setError(result.message);
+    else setError('This page could not get ready. Reload it and try again.');
+  }
+
+  async function onResend(email: string) {
+    setPending(true);
+    setError(undefined);
+    const { error: failure } = await authClient.sendVerificationEmail({
+      email,
+      callbackURL: returnTo,
+    });
+    setPending(false);
+    if (failure) setError('The link could not be sent. Try again in a while.');
+    else setResent(true);
   }
 
   return (
@@ -47,6 +60,17 @@ export function SignUpPanel({
       passwordHint={hint}
       error={error}
       pending={pending}
+      waitingFor={sentTo}
+      renderWaiting={(email) => (
+        <AuthButton
+          type="button"
+          variant="secondary"
+          disabled={pending || resent}
+          onClick={() => void onResend(email)}
+        >
+          {resent ? 'A new link is on its way' : 'Send the link again'}
+        </AuthButton>
+      )}
       onSubmit={(values) => void onSubmit(values)}
       signInHref={`/sign-in?returnTo=${encodeURIComponent(returnTo)}`}
     />

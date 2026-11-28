@@ -1,6 +1,6 @@
 import { listSessions } from '@sovereignfs/auth/server';
-import { requireSignedIn } from '@/lib/session';
-import { signIn, signInSettings, waysIn } from '@/lib/sign-in';
+import { requireSignedIn } from '@/src/auth/session';
+import { signIn, signInSettings, waysIn } from '@/src/auth/server';
 import { ButtonLink, PageHeader } from '../ui';
 import { LinkSovereign, Password, Sessions } from './panels';
 

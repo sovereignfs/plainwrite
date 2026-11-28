@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { safeReturnTo } from '@sovereignfs/auth';
-import { sendOnIfSignedIn } from '@/lib/session';
-import { signIn, waysIn } from '@/lib/sign-in';
+import { sendOnIfSignedIn } from '@/src/auth/session';
+import { mailAvailable, signUpOffered, waysIn } from '@/src/auth/server';
 import { AuthCard, BrandBadge } from '../ui';
 import { SignInPanel } from './panel';
 
@@ -30,9 +30,8 @@ export default async function SignInPage({
   if (!ways.local && ways.core && error === undefined && query.error === undefined) {
     redirect(`/api/auth/sign-in/sovereign?returnTo=${encodeURIComponent(returnTo)}`);
   }
-  const { database } = await signIn();
-  // Sign-up is open, or closed to everyone but the first account (auth.md §5).
-  const first = (await database.run('SELECT 1 AS found FROM users LIMIT 1')).rows.length === 0;
+  // Open to anyone, or only to the first account (and, under `invite`, to whoever follows an invitation).
+  const signUp = await signUpOffered();
   return (
     <>
       <AuthCard
@@ -44,7 +43,11 @@ export default async function SignInPage({
           returnTo={returnTo}
           local={ways.local}
           core={ways.core !== undefined}
-          signUp={ways.local && (ways.signUp === 'open' || first)}
+          signUp={signUp}
+          reset={mailAvailable()}
+          notice={
+            query.reset === 'done' ? 'Your password has been changed. Sign in with it.' : undefined
+          }
           problem={error}
         />
       </AuthCard>

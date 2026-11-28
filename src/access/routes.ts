@@ -28,6 +28,18 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'page',
+    address: '/forgot-password',
+    who: 'public',
+    note: 'Asking for a link to choose a new password; 404 without mail.',
+  },
+  {
+    kind: 'page',
+    address: '/reset-password',
+    who: 'public',
+    note: 'Choosing a new password with the token of a link; 404 without mail.',
+  },
+  {
+    kind: 'page',
     address: '/security',
     who: 'signed-in',
     note: 'The person’s own password, link to core and sessions.',
