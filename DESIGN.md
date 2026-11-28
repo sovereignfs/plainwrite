@@ -218,7 +218,10 @@ with a JSON Schema (`$schema`) so that an editor can check it.
 - **`create`** says what a new entry is: `md` or `mdx`, and its file name from a template of `{slug}`, `{yyyy}`, `{mm}`, `{dd}` and fields.
 - **`summary` and `sort`** say how the collection's list is shown.
 - **`site.url`** is where the site is, when the host does not report it (§10.3).
-- The exact names are settled by task 5.2; the shape is as above.
+- **The format is held to strictly:** a key it does not have is refused, with the place in the file and why. A collection's `name` and a
+  field's are letters, digits, `_` and `-`; names are one of a kind where they are listed; `summary`, `sort`, a `reference` and a filename's
+  placeholders must name what exists; a folder never leaves the repository; and a file with a newer `version` is refused as that. The JSON
+  Schema made from the same definition is served at `/schema/v1.json`.
 
 ### 6.2 Field types
 
@@ -234,7 +237,9 @@ with a JSON Schema (`$schema`) so that an editor can check it.
 | `reference` | A choice of another collection's entries | The entry's id                                    | `reference('<collection>')`          |
 | `object`    | A group of fields                        | A YAML mapping                                    | `z.object({...})`                    |
 
-Every type takes `name`, `label`, `help`, `required` and `default`. A field marked `hidden` is kept and not shown. Validation runs in the form and
+Every type takes `name`, `label`, `help`, `required` and `default`. A field marked `hidden` is kept and not shown. The options besides:
+`multiline` (text); `min`, `max`, `step` (number); `time` (date); `options`, a list of texts, and `multiple` (select); `of`, and `options` for a
+list of `select` (list); `collection` (reference); `fields` (object). Validation runs in the form and
 again on publish, from the same pure code (`src/entries/validate.ts`).
 
 What Astro does with these (research 0001 §2), which Plainwrite holds to: an `image` field read from `image()` takes a path relative to the

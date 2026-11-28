@@ -143,6 +143,12 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'route',
+    address: '/schema/v1.json',
+    who: 'public',
+    note: 'The JSON Schema of plainwrite.json, the same for everyone.',
+  },
+  {
+    kind: 'route',
     address: '/sw.js',
     who: 'public',
     note: 'The service worker, which keeps only what is the same for everyone.',

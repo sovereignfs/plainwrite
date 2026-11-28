@@ -2,7 +2,7 @@
 
 ## Status
 
-📋 Planned.
+⏳ In progress.
 
 ## Overview
 
@@ -46,7 +46,7 @@ waited on the spike say what was found; three answers went to the owner, and wer
 how GitHub shows author and committer; a tree naming a blob only the media branch holds; branch protection's answers; the Workflows
 permission; a check of write access; the expiry header's form; Cloudflare Pages' report; the media branch's own `vercel.json`.
 
-#### 📋 5.2 — `plainwrite.json`: its schema and loading
+#### ✅ 5.2 — `plainwrite.json`: its schema and loading
 
 **Goal:** the file's format, its JSON Schema, and a pure loader that validates it. **Design:** §6.1, §6.2. **Depends on:** 5.1.
 
@@ -56,6 +56,13 @@ in the file and say why; `version` checked, a newer one refused in words.
 
 **Accepts when:** the example of §6.1 loads, each malformed case in a table of fixtures fails with its own message, and the served schema validates
 the example in a stock JSON Schema validator.
+
+**Done as:** `src/site/schema.ts`, the format in Zod 4, from which the JSON Schema (draft 2020-12) served at `/schema/v1.json` is made; and
+`src/site/load.ts`, pure, which checks the version first, holds a file to the schema with every problem named by its place and in words, and
+then checks what a schema cannot: names that are one of a kind, `summary`, `sort`, `reference` and filename placeholders that name what
+exists, choices and their defaults, and limits on the file's size, depth and problems reported. Names were settled as §6.1 has them, with
+`options` as texts, `of`, `collection` and `fields`. A test reads the example out of `DESIGN.md` and validates it with `ajv`. **Left out:**
+reading the file from a repository (5.4).
 
 #### 📋 5.3 — Reading `content.config.ts` without running it
 

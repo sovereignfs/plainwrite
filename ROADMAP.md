@@ -90,7 +90,7 @@ is warned of.
 
 | #   | ID                              | Task                                           | Priority | Depends on    | Status |
 | --- | ------------------------------- | ---------------------------------------------- | -------- | ------------- | ------ |
-| 22  | [5.2](docs/epics/site-model.md) | `plainwrite.json`: its schema and loading      | P0       | 5.1           | 📋     |
+| 22  | [5.2](docs/epics/site-model.md) | `plainwrite.json`: its schema and loading      | P0       | 5.1           | ✅     |
 | 23  | [5.3](docs/epics/site-model.md) | Reading `content.config.ts` without running it | P0       | 5.1           | 📋     |
 | 24  | [5.4](docs/epics/site-model.md) | Setting up a site                              | P0       | 5.2, 5.3, 4.4 | 📋     |
 | 25  | [5.5](docs/epics/site-model.md) | Drift between Astro and Plainwrite             | P2       | 5.3, 5.4      | 📋     |
