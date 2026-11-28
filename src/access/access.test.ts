@@ -18,7 +18,10 @@ import {
   saveTokenAction,
   setSharingAction,
 } from '@/app/projects/token-actions';
+import ModelPage from '@/app/projects/[projectId]/model/page';
+import SetupPage from '@/app/projects/[projectId]/setup/page';
 import TokenPage from '@/app/projects/[projectId]/token/page';
+import { commitSiteAction } from '@/app/projects/site-actions';
 import ProjectPage from '@/app/projects/[projectId]/page';
 import ProjectSettingsPage from '@/app/projects/[projectId]/settings/page';
 import type { KeyRing } from '../crypto/keys';
@@ -98,9 +101,10 @@ async function page(render: () => Promise<unknown>): Promise<Answer> {
     await render();
     return 'answered';
   } catch (error) {
-    if ((error as { digest?: string }).digest === 'NEXT_HTTP_ERROR_FALLBACK;404') {
-      return 'not-found';
-    }
+    const { digest } = error as { digest?: string };
+    if (digest === 'NEXT_HTTP_ERROR_FALLBACK;404') return 'not-found';
+    // A page that sends the person on to another has answered them.
+    if (digest?.startsWith('NEXT_REDIRECT')) return 'answered';
     throw error;
   }
 }
@@ -140,6 +144,23 @@ const CALLS: Readonly<Record<string, Call>> = {
   'page /projects/[projectId]': { call: (target) => page(() => ProjectPage(params(target))) },
   'page /projects/[projectId]/settings': {
     call: (target) => page(() => ProjectSettingsPage(params(target))),
+  },
+  'page /projects/[projectId]/model': {
+    setup: connected,
+    call: (target) => page(() => ModelPage(params(target))),
+  },
+  'page /projects/[projectId]/setup': {
+    setup: connected,
+    call: (target) => page(() => SetupPage(params(target))),
+  },
+  'action app/projects/site-actions.ts#commitSiteAction': {
+    setup: connected,
+    call: ({ projectId }) =>
+      action(async () => {
+        const text = JSON.stringify({ version: 1, engine: 'astro', collections: [] });
+        const result = await commitSiteAction(projectId, null, null, form({ text }));
+        return result ?? { ok: true };
+      }),
   },
   'page /projects/[projectId]/token': {
     call: (target) => page(() => TokenPage(params(target))),

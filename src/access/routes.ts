@@ -65,6 +65,18 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'page',
+    address: '/projects/[projectId]/model',
+    who: 'owner',
+    note: 'The site’s model, changed by commits of plainwrite.json.',
+  },
+  {
+    kind: 'page',
+    address: '/projects/[projectId]/setup',
+    who: 'owner',
+    note: 'A draft of plainwrite.json for a site that has none, to be committed.',
+  },
+  {
+    kind: 'page',
     address: '/projects/[projectId]/settings',
     who: 'owner',
     note: 'A project’s settings; anyone but its owner gets not found.',
@@ -230,6 +242,12 @@ export const ACCESS: readonly Access[] = [
     address: 'app/projects/lifecycle-actions.ts#removeMemberAction',
     who: 'owner',
     note: 'Removes a member who is not the owner, with their token for the project.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/site-actions.ts#commitSiteAction',
+    who: 'owner',
+    note: 'Commits plainwrite.json to the project’s branch, against the file the page showed.',
   },
   {
     kind: 'action',

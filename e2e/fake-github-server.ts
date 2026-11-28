@@ -21,6 +21,10 @@ github.createRepository({
   collaborators: ['ben'],
   files: SAMPLE_SITE,
 });
+// One for each browser that sets a site up, since setting up changes it (e2e/site.spec.ts).
+for (const browser of ['chromium', 'chromium-phone', 'webkit', 'webkit-phone']) {
+  github.createRepository({ owner: 'asha', name: `site-${browser}`, files: SAMPLE_SITE });
+}
 console.log(`fake GitHub on ${github.url}`);
 for (const signal of ['SIGTERM', 'SIGINT'] as const) {
   process.once(signal, () => void github.close().then(() => process.exit(0)));

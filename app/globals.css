@@ -115,3 +115,41 @@ body {
   justify-content: flex-end;
   gap: var(--sv-space-2);
 }
+
+/* The site's model as a form: a collection's fields, each a row that wraps where there is no room. */
+.collection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-3);
+  margin: 0;
+  padding: var(--sv-space-3);
+  border: 1px solid var(--sv-color-border);
+  border-radius: var(--sv-radius-md);
+  align-self: stretch;
+  min-width: 0;
+}
+
+.fields {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-3);
+}
+
+.fields li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sv-space-2);
+}
+
+.field-name {
+  min-width: 8rem;
+  overflow-wrap: anywhere;
+}
+
+.field-name small {
+  color: var(--sv-color-text-muted);
+}

@@ -13,6 +13,16 @@ export interface CachedReads {
   tree(commitSha: string, folders: readonly string[]): Promise<TreeListing>;
   /** A file's bytes, exactly as they are. */
   blob(sha: string): Promise<Uint8Array>;
+  /**
+   * What was made of a file, kept under its blob's SHA: `config` for a loaded `plainwrite.json`, `astro` for a content config read. The
+   * `version` is the maker's, changed when it would make something else of the same file.
+   */
+  made<T>(
+    kind: 'config' | 'astro',
+    sha: string,
+    version: number,
+    make: () => Promise<T>,
+  ): Promise<T>;
 }
 
 /** Text and its like: nothing larger is kept, so that no media fills the database. */
@@ -23,7 +33,7 @@ const LARGEST_CACHED_TREE = 4 * 1024 * 1024;
 const TOUCH_AFTER_MS = 24 * 60 * 60 * 1000;
 export const KEEP_UNREAD_MS = 30 * 24 * 60 * 60 * 1000;
 
-type Kind = 'tree' | 'blob';
+type Kind = 'tree' | 'blob' | 'config' | 'astro';
 
 export function cachedReads(
   database: Database,
@@ -71,6 +81,16 @@ export function cachedReads(
       const value = JSON.stringify(read);
       if (value.length <= LARGEST_CACHED_TREE) await keep('tree', commitSha, value);
       return read;
+    },
+
+    async made<T>(kind: 'config' | 'astro', sha: string, version: number, make: () => Promise<T>) {
+      const key = `${sha}:${version}`;
+      const kept = await find(kind, key);
+      if (kept !== undefined) return JSON.parse(kept) as T;
+      const value = await make();
+      const text = JSON.stringify(value);
+      if (text.length <= LARGEST_CACHED_BLOB) await keep(kind, key, text);
+      return value;
     },
 
     async blob(sha) {

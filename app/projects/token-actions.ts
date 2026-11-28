@@ -3,11 +3,10 @@
 import { refresh } from 'next/cache';
 import type { ActionResult } from '@sovereignfs/ui';
 import { actingPerson } from '@/src/auth/session';
-import { getConfig } from '@/src/config/current';
 import { getDatabase } from '@/src/db/boot';
 import { NOT_FOUND } from '@/src/projects/projects';
-import { providerFor } from '@/src/tokens/provider';
-import { connect, saveOwnToken, type TokenDeps } from '@/src/tokens/service';
+import { tokenDeps } from '@/src/tokens/server';
+import { connect, saveOwnToken } from '@/src/tokens/service';
 import { setSharing } from '@/src/tokens/sharing';
 import { removeToken } from '@/src/tokens/store';
 
@@ -20,12 +19,6 @@ const text = (form: FormData, name: string): string => {
   return typeof value === 'string' ? value : '';
 };
 
-const deps = async (): Promise<TokenDeps> => ({
-  database: await getDatabase(),
-  ring: getConfig().keys,
-  provider: providerFor,
-});
-
 export async function connectRepositoryAction(
   projectId: string,
   _previous: ActionResult | null,
@@ -34,7 +27,7 @@ export async function connectRepositoryAction(
   const person = await actingPerson();
   if (!person) return SIGN_IN;
   if (typeof projectId !== 'string') return { ok: false, error: NOT_FOUND };
-  const connected = await connect(await deps(), person.id, projectId, {
+  const connected = await connect(await tokenDeps(), person.id, projectId, {
     repository: text(form, 'repository'),
     branch: text(form, 'branch'),
     token: text(form, 'token'),
@@ -62,7 +55,7 @@ export async function saveTokenAction(
   const person = await actingPerson();
   if (!person) return SIGN_IN;
   if (typeof projectId !== 'string') return { ok: false, error: NOT_FOUND };
-  const saved = await saveOwnToken(await deps(), person.id, projectId, {
+  const saved = await saveOwnToken(await tokenDeps(), person.id, projectId, {
     token: text(form, 'token'),
   });
   if (!saved.ok) return { ok: false, error: saved.error };

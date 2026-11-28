@@ -83,7 +83,7 @@ read is dropped and said. Size, depth and step limits; a syntax error says its l
 table of unreadable forms, a config whose evaluation would write a file and set a global, and that the module imports nothing that could run
 code. **Left out:** finding the file in a repository, and two of them at once (5.4); `z.coerce` kinds beyond those listed.
 
-#### 📋 5.4 — Setting up a site
+#### ✅ 5.4 — Setting up a site
 
 **Goal:** from a connected repository to a committed `plainwrite.json`. **Design:** §6.3, journey 1. **Depends on:** 5.2, 5.3, 4.4.
 
@@ -93,6 +93,16 @@ project read only with the reasons. Later edits of the model in settings are com
 
 **Accepts when:** the official blog template, connected on the fake, is set up and editable in one pass, a repository with no Astro config gets a
 draft from its folders, and a broken `plainwrite.json` makes the project read only without losing a draft.
+
+**Done as:** `src/site/`: `model.ts` reads a project's site at its branch's head, as ready, unset or read only with reasons; it drafts a model
+from the content config (`draft.ts`) and, where that gives no collection, from folders of Markdown and their shared frontmatter
+(`folders.ts`, `yaml` 2.9.1; few folders and few files, since each is a request on the owner's token). `service.ts` shows it to members,
+reading with the owner's token, and commits the file for the owner alone against the blob the page showed, once more when the branch moved.
+The project's page says which state the site is in; `/setup` and `/model` are a form over the file's text, with the text itself. Parsed
+configs and loaded models are kept in `repo_cache` as `astro` and `config`. A browser test runs journey 1 on the built server.
+**Built on 4.4, which is not yet done:** its writes have met only the fake GitHub. **Not shown:** that a broken file loses no draft, since
+drafts come with 7.1, which must keep them while the model is invalid. **Left out:** a form control for every option of a field (the text holds
+them); adding a field or a collection from the form.
 
 #### 📋 5.5 — Drift between Astro and Plainwrite
 

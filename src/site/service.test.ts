@@ -1,0 +1,260 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { KeyRing } from '../crypto/keys';
+import type { Database } from '../db/client';
+import { makeStore, testTarget } from '../db/test-support';
+import { NOT_FOUND } from '../projects/projects';
+import { BLOG_CONFIG } from '../testing/astro/fixtures';
+import type { Changes, FakeRepository } from '../testing/github/repository';
+import type { FakeGitHub } from '../testing/github/server';
+import { connect, saveOwnToken } from '../tokens/service';
+import { depsFor, startGitHub, team, testRing, TOKENS } from '../tokens/test-support';
+import { loadSite } from './load';
+import { commitSite, viewSite } from './service';
+
+const { leg } = testTarget();
+const APP = 'https://write.example.org';
+const SCHEMA = `${APP}/schema/v1.json`;
+
+describe(`a project’s site (${leg})`, () => {
+  let store: { database: Database; close(): Promise<void> };
+  let database: Database;
+  let github: FakeGitHub;
+  let ring: KeyRing;
+  let made = 0;
+  beforeAll(async () => {
+    store = await makeStore();
+    database = store.database;
+    github = await startGitHub();
+    ring = testRing();
+  });
+  afterAll(async () => {
+    await github.close();
+    await store.close();
+  });
+  const deps = () => depsFor(database, github, ring);
+
+  /** A project connected to a repository of its own with these files. */
+  async function site(files: Changes) {
+    made += 1;
+    const repo: FakeRepository = github.createRepository({
+      owner: 'asha',
+      name: `model-${made}`,
+      collaborators: ['ben'],
+      files,
+    });
+    const t = await team(database);
+    const connected = await connect(deps(), t.owner.id, t.projectId, {
+      repository: `asha/${repo.name}`,
+      branch: '',
+      token: TOKENS.owner,
+    });
+    if (!connected.ok) throw new Error(connected.error);
+    const view = (who = t.owner) => viewSite(deps(), who.id, t.projectId, { drafting: SCHEMA });
+    const commit = (text: string, base: string | null, who = t.owner) =>
+      commitSite(deps(), who, t.projectId, APP, { text, base });
+    return { ...t, repo, view, commit };
+  }
+  type Site = Awaited<ReturnType<typeof site>>;
+
+  const draftOf = async (s: Site) => {
+    const view = await s.view();
+    if (view.status !== 'unset' || !view.draft) throw new Error(`not unset: ${view.status}`);
+    return view.draft;
+  };
+  const text = (value: unknown) => JSON.stringify(value, null, 2);
+  const minimal = text({ version: 1, engine: 'astro', collections: [] });
+
+  it('is set up from the blog template’s config in one pass, and is then ready', async () => {
+    const s = await site({
+      'src/content.config.ts': BLOG_CONFIG,
+      'src/content/blog/first-post.md': '---\ntitle: First\n---\n',
+      'README.md': '# Blog\n',
+    });
+    const draft = await draftOf(s);
+    expect(draft.notes).toEqual([]);
+    expect(draft.site).toEqual({
+      $schema: SCHEMA,
+      version: 1,
+      engine: 'astro',
+      branch: 'main',
+      media: { folder: 'src/assets', reference: 'relative' },
+      collections: [
+        {
+          name: 'blog',
+          label: 'Blog',
+          folder: 'src/content/blog',
+          pattern: '**/*.{md,mdx}',
+          create: { format: 'md', filename: '{slug}' },
+          fields: expect.any(Array) as unknown,
+          summary: ['title', 'pubDate'],
+          sort: { field: 'pubDate', order: 'desc' },
+        },
+      ],
+    });
+    const head = s.repo.head();
+    const before = [...s.repo.files()].map(([path, file]) => [path, file.sha]);
+    const committed = await s.commit(text(draft.site), null);
+    expect(committed).toEqual({ ok: true, commit: s.repo.head() });
+
+    // The commit adds the one file, and changes nothing else.
+    expect(
+      [...s.repo.files()]
+        .filter(([path]) => path !== 'plainwrite.json')
+        .map(([path, file]) => [path, file.sha]),
+    ).toEqual(before);
+    const commit = s.repo.objects.get(s.repo.head() ?? '');
+    expect(commit).toMatchObject({
+      parents: [head],
+      message: 'Add plainwrite.json',
+      author: { name: 'Asha', email: `${s.owner.id}@users.noreply.write.example.org` },
+      committer: { name: 'asha', email: '101+asha@users.noreply.github.com' },
+    });
+    expect(s.repo.read('plainwrite.json')?.toString()).toBe(`${text(draft.site)}\n`);
+
+    for (const person of [s.owner, s.editor, s.contributor]) {
+      await expect(s.view(person)).resolves.toMatchObject({
+        status: 'ready',
+        site: { collections: [{ name: 'blog' }] },
+      });
+    }
+    await expect(s.view(s.stranger)).resolves.toEqual({ status: 'not-found' });
+  });
+
+  it('is drafted from its folders where it has no content config', async () => {
+    const s = await site({
+      'src/content/posts/a.md': '---\ntitle: A\ndate: 2026-01-02\ntags: [x]\n---\nA\n',
+      'src/content/posts/b.mdx': '---\ntitle: B\ndate: 2026-02-03\n---\nB\n',
+      'notes/c.md': 'No frontmatter\n',
+    });
+    const draft = await draftOf(s);
+    expect(draft.site.collections).toMatchObject([
+      {
+        name: 'posts',
+        folder: 'src/content/posts',
+        fields: [
+          { name: 'title', type: 'text', required: true },
+          { name: 'date', type: 'date', required: true },
+          { name: 'tags', type: 'list', of: 'text' },
+        ],
+      },
+      { name: 'notes', folder: 'notes', fields: [] },
+    ]);
+    expect(draft.notes.at(-1)?.message).toContain('folders of Markdown');
+    expect(loadSite(text(draft.site)).ok).toBe(true);
+  });
+
+  it('says what its config would not let it read, and drafts the folders then', async () => {
+    const s = await site({
+      'src/content.config.ts': 'export const collections = makeThem();\n',
+      'content/log/a.md': '---\ntitle: A\n---\n',
+    });
+    const draft = await draftOf(s);
+    expect(draft.site.collections.map((each) => each.name)).toEqual(['log']);
+    expect(draft.notes[0]?.message).toContain('not written out here');
+  });
+
+  it('says there are two content configs, and picks neither', async () => {
+    const s = await site({
+      'src/content.config.ts': BLOG_CONFIG,
+      'src/content.config.mjs': BLOG_CONFIG,
+    });
+    const draft = await draftOf(s);
+    expect(draft.site.collections).toEqual([]);
+    expect(draft.notes[0]?.message).toContain('2 content configs');
+  });
+
+  it('reads the repository once while it has not moved', async () => {
+    const s = await site({ 'src/content.config.ts': BLOG_CONFIG });
+    await s.view();
+    const from = github.requests.length;
+    await s.view();
+    expect(github.requests.slice(from).map((request) => request.path)).toEqual([
+      `/repos/asha/${s.repo.name}/git/ref/heads/main`,
+    ]);
+  });
+
+  it.each([
+    ['{ not json', 'not JSON'],
+    [text({ version: 1, engine: 'hugo', collections: [] }), 'astro'],
+    [text({ version: 1, engine: 'astro', branch: 'other', collections: [] }), 'reads "main"'],
+  ])('is read only, with the reasons, while the file is %s', async (broken, why) => {
+    const s = await site({ 'plainwrite.json': broken });
+    const view = await s.view();
+    expect(view.status).toBe('invalid');
+    expect(view.status === 'invalid' && view.problems.map((p) => p.message).join()).toContain(why);
+    expect(view.status === 'invalid' && view.text).toBe(broken);
+    // Its owner mends it, against what is there.
+    if (view.status !== 'invalid') return;
+    await expect(s.commit(minimal, view.sha)).resolves.toMatchObject({ ok: true });
+    await expect(s.view()).resolves.toMatchObject({ status: 'ready' });
+  });
+
+  it('writes nothing that does not load', async () => {
+    const s = await site({ a: 'a' });
+    const head = s.repo.head();
+    const refused = await s.commit('{"version":1}', null);
+    expect(refused).toMatchObject({ ok: false, problems: expect.any(Array) as unknown });
+    expect(s.repo.head()).toBe(head);
+  });
+
+  it.each(['editor', 'contributor', 'stranger'] as const)(
+    'is not written by a %s, with a token of their own or not',
+    async (who) => {
+      const s = await site({ a: 'a' });
+      await saveOwnToken(deps(), s.editor.id, s.projectId, { token: TOKENS.editor });
+      const from = github.requests.length;
+      await expect(s.commit(minimal, null, s[who])).resolves.toEqual({
+        ok: false,
+        error: NOT_FOUND,
+      });
+      expect(github.requests).toHaveLength(from);
+    },
+  );
+
+  it('overwrites nothing that changed since it was read', async () => {
+    const s = await site({ a: 'a' });
+    s.repo.commit({ 'plainwrite.json': minimal });
+    const theirs = s.repo.head();
+    // The page was opened when there was no file.
+    const refused = await s.commit(minimal.replace('[]', '[ ]'), null);
+    expect(refused).toMatchObject({ ok: false, error: expect.stringContaining('changed') });
+    expect(s.repo.head()).toBe(theirs);
+    const view = await s.view();
+    if (view.status !== 'ready') throw new Error('not ready');
+    s.repo.commit({ 'plainwrite.json': `${minimal}\n\n` });
+    await expect(s.commit(minimal, view.sha)).resolves.toMatchObject({ ok: false });
+  });
+
+  it('is written when the branch moves under it once, where the file did not change', async () => {
+    const s = await site({ a: 'a' });
+    github.failNext({ method: 'PATCH', status: 422, message: 'Update is not a fast forward' });
+    await expect(s.commit(minimal, null)).resolves.toMatchObject({ ok: true });
+    for (let n = 0; n < 2; n++) {
+      github.failNext({ method: 'PATCH', status: 422, message: 'Update is not a fast forward' });
+    }
+    const view = await s.view();
+    if (view.status !== 'ready') throw new Error('not ready');
+    await expect(s.commit(minimal.replace('[]', '[ ]'), view.sha)).resolves.toMatchObject({
+      ok: false,
+      error: expect.stringContaining('moved'),
+    });
+  });
+
+  it('says a protected branch is, in GitHub’s words', async () => {
+    const s = await site({ a: 'a' });
+    s.repo.protect('main', { pullRequest: true });
+    await expect(s.commit(minimal, null)).resolves.toMatchObject({
+      ok: false,
+      error: expect.stringContaining('pull request'),
+    });
+  });
+
+  it('says when GitHub cannot be reached', async () => {
+    const s = await site({ a: 'a' });
+    github.failNext({ status: 503 });
+    await expect(s.view()).resolves.toEqual({
+      status: 'unreachable',
+      message: 'GitHub could not be reached.',
+    });
+  });
+});

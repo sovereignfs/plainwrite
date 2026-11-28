@@ -254,6 +254,9 @@ reads any other date string in the build machine's local time. A date it did not
   their fields, labels, order), changes what they like, and **commits it** (a publish of one file, §10). Until it is committed, nothing is editable.
 - **Afterwards,** the owner edits the model in Plainwrite's settings, each change a commit of `plainwrite.json`, or anyone edits the file in the
   repository; Plainwrite reads it at each new head.
+- **The form has the file beside it:** the text shown is what is committed, the form reads and writes it, and what the form has no control for is
+  written in the text. A commit is made against the file the page showed: where it has changed meanwhile, nothing is written. Only the owner
+  commits it, and the commit changes that one file. A file naming another branch than the project's is not used.
 - **A `plainwrite.json` that fails its schema** leaves the project read only, with the reasons, until it is fixed. A draft is never lost to it.
 
 ### 6.4 Reading `content.config.ts`
