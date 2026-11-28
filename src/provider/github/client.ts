@@ -70,6 +70,8 @@ export class GitHubClient {
   private readonly now: () => number;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly send: typeof fetch;
+  /** When the token ends, as the last answer that said so had it. */
+  expiresAt: number | undefined;
 
   constructor(options: ClientOptions) {
     this.#token = options.token;
@@ -104,8 +106,7 @@ export class GitHubClient {
       !this.#token.startsWith('github_pat_') && response.headers.has('x-oauth-scopes')
         ? 'classic'
         : 'fine_grained';
-    const expiry = response.headers.get('github-authentication-token-expiration');
-    return { account, kind, expiresAt: expiry === null ? undefined : parseExpiry(expiry) };
+    return { account, kind, expiresAt: this.expiresAt };
   }
 
   /**
@@ -158,6 +159,8 @@ export class GitHubClient {
       throw new ProviderError('unavailable');
     }
     this.note(response.headers);
+    const expiry = response.headers.get('github-authentication-token-expiration');
+    if (expiry !== null) this.expiresAt = parseExpiry(expiry);
     if (response.ok || response.status === 304) return response;
     throw await this.refusal(response);
   }

@@ -308,12 +308,13 @@ describe('when GitHub does not do as asked', () => {
   });
 
   it('says not found for a repository, a branch or a commit that is not there', async () => {
-    for (const work of [
-      provider({ repository: { owner: 'asha', name: 'nothing' } }).repository(),
-      provider().head('nothing'),
-      provider().commit('0'.repeat(40)),
+    // One at a time: a call made before it is awaited could fail with nothing yet listening.
+    for (const ask of [
+      () => provider({ repository: { owner: 'asha', name: 'nothing' } }).repository(),
+      () => provider().head('nothing'),
+      () => provider().commit('0'.repeat(40)),
     ]) {
-      await expect(failure(work)).resolves.toMatchObject({ kind: 'not-found' });
+      await expect(failure(ask())).resolves.toMatchObject({ kind: 'not-found' });
     }
   });
 
@@ -392,17 +393,17 @@ describe('names that go into a request’s address', () => {
 
   it('refuses a branch, a commit or a folder that is not one, without asking', async () => {
     const from = asked();
-    for (const work of [
-      provider().head('../../user'),
-      provider().head('a b'),
-      provider().head('a/.b'),
-      provider().head(''),
-      provider().commit('main'),
-      provider().blob('../../user'),
-      provider().statuses('x'.repeat(40)),
-      provider().tree(repo.head() ?? '', ['../up']),
+    for (const ask of [
+      () => provider().head('../../user'),
+      () => provider().head('a b'),
+      () => provider().head('a/.b'),
+      () => provider().head(''),
+      () => provider().commit('main'),
+      () => provider().blob('../../user'),
+      () => provider().statuses('x'.repeat(40)),
+      () => provider().tree(repo.head() ?? '', ['../up']),
     ]) {
-      await expect(failure(work)).resolves.toMatchObject({ kind: 'not-found' });
+      await expect(failure(ask())).resolves.toMatchObject({ kind: 'not-found' });
     }
     expect(asked()).toBe(from);
   });

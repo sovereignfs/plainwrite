@@ -16,6 +16,8 @@ export interface Project {
   readonly name: string;
   /** The role of the person it was read for. */
   readonly role: Role;
+  /** Whether the owner's token is lent to members who may publish (§11.3). */
+  readonly tokenShared: boolean;
   /** The repository and branch it is connected to, once its owner has connected one (§11.2). */
   readonly repository: {
     readonly owner: string;
@@ -31,19 +33,21 @@ interface Row {
   repoOwner: string | null;
   repoName: string | null;
   branch: string | null;
+  tokenShared: number | string;
 }
 
-const project = ({ id, name, role, repoOwner, repoName, branch }: Row): Project => ({
+const project = ({ id, name, role, repoOwner, repoName, branch, tokenShared }: Row): Project => ({
   id,
   name,
   role,
+  tokenShared: Number(tokenShared) === 1,
   repository:
     repoOwner !== null && repoName !== null && branch !== null
       ? { owner: repoOwner, name: repoName, branch }
       : null,
 });
 
-const columns = sql`p.id AS id, p.name AS name, m.role AS role, p.repo_owner AS "repoOwner", p.repo_name AS "repoName", p.branch AS branch`;
+const columns = sql`p.id AS id, p.name AS name, m.role AS role, p.repo_owner AS "repoOwner", p.repo_name AS "repoName", p.branch AS branch, p.token_shared AS "tokenShared"`;
 
 /** What an act did, or why not, in words for the person. `not-found` is also every refusal. */
 export type Outcome<T> =
@@ -119,7 +123,10 @@ export async function createProject(
       sql`INSERT INTO ${appTable(tx, 'member')} (project_id, person_id, role, added_by, added_at)
           VALUES (${id}, ${personId}, 'owner', ${personId}, ${now})`,
     );
-    return { ok: true, value: { id, name: checked.value, role: 'owner', repository: null } };
+    return {
+      ok: true,
+      value: { id, name: checked.value, role: 'owner', tokenShared: false, repository: null },
+    };
   });
 }
 

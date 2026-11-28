@@ -445,7 +445,8 @@ When the owner connects the repository with their token, they choose whether **t
 - **Not shared:** every member who publishes brings their own token (§11.2), checked against the same repository.
 
 The owner can change this at any time; turning sharing off takes effect on the next publish, and members without a token of their own are told
-they now need one. **Sharing lends GitHub access, never a role:** who may publish is still §12's.
+they now need one. It is off until the owner turns it on, and off again when the project is pointed at another repository. **Sharing lends GitHub
+access, never a role:** who may publish is still §12's.
 
 **Reads** (listing entries, reading files, reading `plainwrite.json` and build status) use the owner's token in either case, so a member without a
 token can still draft.
@@ -459,7 +460,8 @@ token can still draft.
 | Not shared | Yes                                 | Their own                  |
 | Not shared | No                                  | Nothing: asked for a token |
 
-The token is chosen by `src/tokens/` after `src/access/` has allowed the publish, and the publish row records whose token was used.
+A token GitHub has refused, or whose end has passed, counts as none: a member whose own has stopped working publishes with a shared one, and is
+told of theirs. The token is chosen by `src/tokens/` after `src/access/` has allowed the publish, and the publish row records whose token was used.
 
 ### 11.5 Who a commit says made it
 

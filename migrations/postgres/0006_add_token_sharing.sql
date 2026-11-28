@@ -1,0 +1,1 @@
+ALTER TABLE "plainwrite"."project" ADD COLUMN "token_shared" bigint DEFAULT 0 NOT NULL;

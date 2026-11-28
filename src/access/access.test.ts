@@ -10,6 +10,7 @@ import {
   connectRepositoryAction,
   removeTokenAction,
   saveTokenAction,
+  setSharingAction,
 } from '@/app/projects/token-actions';
 import TokenPage from '@/app/projects/[projectId]/token/page';
 import ProjectPage from '@/app/projects/[projectId]/page';
@@ -155,6 +156,11 @@ const CALLS: Readonly<Record<string, Call>> = {
           form({ repository: 'asha/site', branch: '', token: TOKENS.owner }),
         ),
       ),
+  },
+  'action app/projects/token-actions.ts#setSharingAction': {
+    setup: connected,
+    call: ({ projectId }) =>
+      action(() => setSharingAction(projectId, null, form({ shared: 'on' }))),
   },
   'action app/projects/token-actions.ts#saveTokenAction': {
     setup: connected,

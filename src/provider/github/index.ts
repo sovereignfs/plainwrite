@@ -141,6 +141,8 @@ export function githubProvider({ repository, ...options }: GitHubOptions): Provi
   }
 
   return {
+    expiresAt: () => client.expiresAt,
+
     async token() {
       const { account, kind, expiresAt } = await client.identify();
       const { login, id } = account as { login: string; id: number };

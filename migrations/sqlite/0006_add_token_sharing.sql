@@ -1,0 +1,1 @@
+ALTER TABLE `project` ADD `token_shared` integer DEFAULT 0 NOT NULL;

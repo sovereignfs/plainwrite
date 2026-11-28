@@ -99,6 +99,17 @@ test('an owner connects a repository, an editor adds a token, and neither token 
   await ben.getByRole('button', { name: 'Accept the invitation' }).click();
   await expect(ben.getByText('Connected to asha/field-notes, branch main.')).toBeVisible();
   await ben.getByRole('link', { name: 'Your GitHub token' }).click();
+  await expect(ben.getByText('The owner’s token is not shared')).toBeVisible();
+
+  // The owner lends theirs.
+  await expect(async () => {
+    await page.getByLabel('Share my token').check();
+    await expect(page.getByLabel('Share my token')).toBeChecked({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Save sharing' }).click();
+  await expect(page.getByText('Your token is shared')).toBeVisible();
+  await ben.reload();
+  await expect(ben.getByText('The owner shares their token')).toBeVisible();
   await fill(ben.getByLabel('GitHub token'), GITHUB_TOKENS.editor);
   await ben.getByRole('button', { name: 'Save token' }).click();
   await expect(ben.getByText('Your token is saved.')).toBeVisible();

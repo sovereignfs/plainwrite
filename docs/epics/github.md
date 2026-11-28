@@ -57,7 +57,7 @@ tokens and a wrong one, and searches every answer and the server's log for them.
 end where it is used (4.3, which first uses one); delivering notices in the bell and by mail (8.1, 9.1); changing nothing but the branch
 without a token.
 
-#### 📋 4.3 — Sharing, and choosing a token
+#### ✅ 4.3 — Sharing, and choosing a token
 
 **Goal:** the owner declares the project shared or not, and each GitHub call uses the right token. **Design:** §11.3, §11.4. **Depends on:** 4.2.
 
@@ -67,6 +67,13 @@ shared project (`DESIGN.md` §11.3, §11.4); turning sharing off tells members w
 
 **Accepts when:** every row of §11.4's table is a test, a contributor is refused publish before any token is chosen, and turning sharing off makes
 the next publish of a member without a token ask for one.
+
+**Done as:** `project.token_shared` (migration `0006_add_token_sharing`), set by the owner in the settings (`src/tokens/sharing.ts`), off
+until chosen and off again when the repository changes. `chooseToken` (`choose.ts`) is §11.4's table, pure; a token refused or ended counts
+as none, so a member whose own has stopped working publishes with a shared one. `withRepository` (`use.ts`) is the one way to a project's
+repository: the role in the statement that reads the tokens, one chosen, opened for the work, its use and reported end kept, and one GitHub
+answers 401 to marked refused. Turning sharing off raises `sharing-off` for each member who may publish and has no working token. **Left
+out:** recording whose token a publish used (7.4's `publish` row); delivering the notice (8.1, 9.1).
 
 #### 📋 4.4 — One commit of many files
 

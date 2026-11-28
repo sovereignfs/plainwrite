@@ -59,6 +59,8 @@ export const project = sqliteTable(
     repoOwner: text('repo_owner'),
     repoName: text('repo_name'),
     branch: text('branch'),
+    // Whether members who may publish do so with the owner's token (§11.3): 1 or 0.
+    tokenShared: counter('token_shared').notNull().default(0),
     createdAt: epochMs('created_at').notNull(),
     updatedAt: epochMs('updated_at').notNull(),
   },

@@ -214,6 +214,12 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'action',
+    address: 'app/projects/token-actions.ts#setSharingAction',
+    who: 'owner',
+    note: 'Lends the owner’s token to members who may publish, or takes it back.',
+  },
+  {
+    kind: 'action',
     address: 'app/security/actions.ts#endSessionAction',
     who: 'signed-in',
     note: 'Ends one of the person’s own sessions; another’s is not found.',

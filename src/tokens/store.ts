@@ -119,6 +119,8 @@ export async function connectRepository(
       for (const table of ['github_token', 'repo_cache']) {
         await dbRun(tx, sql`DELETE FROM ${appTable(tx, table)} WHERE project_id = ${projectId}`);
       }
+      // Nor was the new one chosen to be shared.
+      await dbRun(tx, sql`UPDATE ${project} SET token_shared = 0 WHERE id = ${projectId}`);
     }
     await dbRun(
       tx,

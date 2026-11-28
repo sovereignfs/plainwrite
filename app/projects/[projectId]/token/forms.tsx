@@ -1,8 +1,13 @@
 'use client';
 
 import { startTransition, useActionState, useState } from 'react';
-import { Alert, Button, ConfirmDialog, FormField, Input } from '@sovereignfs/ui';
-import { connectRepositoryAction, removeTokenAction, saveTokenAction } from '../../token-actions';
+import { Alert, Button, Checkbox, ConfirmDialog, FormField, Input } from '@sovereignfs/ui';
+import {
+  connectRepositoryAction,
+  removeTokenAction,
+  saveTokenAction,
+  setSharingAction,
+} from '../../token-actions';
 
 type Result = Awaited<ReturnType<typeof saveTokenAction>> | null;
 
@@ -133,5 +138,30 @@ export function RemoveToken({ projectId }: { projectId: string }) {
         onConfirm={() => startTransition(() => action(new FormData()))}
       />
     </div>
+  );
+}
+
+/** Whether editors publish with the owner's token. */
+export function SharingForm({
+  projectId,
+  shared: current,
+}: {
+  projectId: string;
+  shared: boolean;
+}) {
+  const [shared, setShared] = useState(current);
+  const [result, action, pending] = useActionState(setSharingAction.bind(null, projectId), null);
+  return (
+    <form action={action} className="stack">
+      <Checkbox name="shared" label="Share my token" checked={shared} onChange={setShared} />
+      <p>
+        Shared, editors publish with your token and need none of their own; each commit still names
+        who wrote it. It never lets anyone publish who may not.
+      </p>
+      <Answer result={result} />
+      <Button type="submit" variant="secondary" loading={pending}>
+        Save sharing
+      </Button>
+    </form>
   );
 }

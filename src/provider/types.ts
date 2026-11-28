@@ -86,6 +86,8 @@ export interface Deployment {
 
 export interface Provider {
   token(): Promise<TokenInfo>;
+  /** When the token ends, as the last answer that said so had it. */
+  expiresAt(): number | undefined;
   repository(): Promise<RepositoryInfo>;
   /** The commit a branch is at. */
   head(branch: string): Promise<string>;

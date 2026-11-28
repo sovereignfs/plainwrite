@@ -9,7 +9,7 @@ import { getProject } from '@/src/projects/projects';
 import { ownToken } from '@/src/tokens/store';
 import { ButtonLink, Item, PageHeader } from '../../../ui';
 import { InviteForm } from './invite';
-import { ConnectForm, RemoveToken } from '../token/forms';
+import { ConnectForm, RemoveToken, SharingForm } from '../token/forms';
 import { TokenHelp, TokenSummaryView } from '../token/summary';
 import { RenameForm } from './rename';
 import { RevokeForm } from './revoke';
@@ -57,6 +57,12 @@ export default async function ProjectSettingsPage({
       <TokenHelp />
       <ConnectForm projectId={project.id} repository={project.repository} />
       {token ? <RemoveToken projectId={project.id} /> : null}
+      {project.repository ? (
+        <>
+          <h2>Sharing</h2>
+          <SharingForm projectId={project.id} shared={project.tokenShared} />
+        </>
+      ) : null}
       <h2>Members</h2>
       <ul className="members">
         {members.map((member) => (

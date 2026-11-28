@@ -8,7 +8,8 @@ import { appTable } from '../db/tables';
  * Something a person is to be told (DESIGN.md §13.2), kept by its kind and never in words of anyone's. Raised in the transaction that
  * makes it true, or by the job that finds it; shown in the bell and carried by mail when those are built.
  */
-export type NoticeKind = 'token-expires-week' | 'token-expires-day' | 'token-refused';
+export type NoticeKind =
+  'token-expires-week' | 'token-expires-day' | 'token-refused' | 'sharing-off';
 
 export async function raiseNotice(
   database: Database,
