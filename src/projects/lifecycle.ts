@@ -13,7 +13,7 @@ import { NOT_FOUND, type Outcome } from './projects';
  */
 
 /** Writes the project's row for someone who manages it; nothing, for anyone else. */
-async function holdAsOwner(
+export async function holdAsOwner(
   tx: Database,
   actingId: string,
   projectId: string,
@@ -28,6 +28,14 @@ async function holdAsOwner(
   return held.length > 0;
 }
 
+/** Forgets a person's token for a project, inside the act that ends their use for it. */
+export async function dropToken(tx: Database, projectId: string, personId: string): Promise<void> {
+  await dbRun(
+    tx,
+    sql`DELETE FROM ${appTable(tx, 'github_token')} WHERE project_id = ${projectId} AND person_id = ${personId}`,
+  );
+}
+
 /** Takes a member who is not the owner out of a project, with their token for it. Their drafts stay with the project. */
 async function takeOut(tx: Database, projectId: string, personId: string): Promise<boolean> {
   const gone = await dbAll(
@@ -36,10 +44,7 @@ async function takeOut(tx: Database, projectId: string, personId: string): Promi
         WHERE project_id = ${projectId} AND person_id = ${personId} AND role <> 'owner' RETURNING person_id`,
   );
   if (gone.length === 0) return false;
-  await dbRun(
-    tx,
-    sql`DELETE FROM ${appTable(tx, 'github_token')} WHERE project_id = ${projectId} AND person_id = ${personId}`,
-  );
+  await dropToken(tx, projectId, personId);
   return true;
 }
 

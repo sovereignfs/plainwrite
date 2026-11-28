@@ -21,6 +21,7 @@ import {
   PROJECT_TABLES,
   removeMember,
 } from './lifecycle';
+import { changeRole } from './members';
 import { createProject, getProject, listProjects, NOT_FOUND } from './projects';
 
 const { leg } = testTarget();
@@ -128,6 +129,31 @@ describe(`a project’s life (${leg})`, () => {
     await expect(getProject(database, t.owner.id, t.projectId)).resolves.toMatchObject({
       role: 'owner',
     });
+  });
+
+  it('loses the token of a member made a contributor, for this project alone', async () => {
+    const t = await project({ editorsToken: true });
+    const elsewhere = await project();
+    await dbRun(
+      database,
+      sql`INSERT INTO ${appTable(database, 'member')} (project_id, person_id, role, added_at)
+          VALUES (${elsewhere.projectId}, ${t.editor.id}, 'editor', 1)`,
+    );
+    await saveOwnToken(deps(), t.editor.id, elsewhere.projectId, { token: TOKENS.editor });
+    const role = (by: string, given: string) =>
+      changeRole(database, by, t.projectId, t.editor.id, given);
+    // Nothing is lost to a role that may publish, nor to anyone but the owner asking.
+    await expect(role(t.owner.id, 'editor')).resolves.toMatchObject({ ok: true });
+    await expect(role(t.contributor.id, 'contributor')).resolves.toEqual(gone);
+    await expect(rowsOf(database, 'github_token', t.projectId)).resolves.toHaveLength(2);
+    await expect(role(t.owner.id, 'contributor')).resolves.toMatchObject({ ok: true });
+    await expect(rowsOf(database, 'github_token', t.projectId)).resolves.toEqual([
+      expect.objectContaining({ person_id: t.owner.id }),
+    ]);
+    // Made an editor again, they add one anew: the old one does not come back.
+    await expect(role(t.owner.id, 'editor')).resolves.toMatchObject({ ok: true });
+    await expect(ownToken(database, t.editor.id, t.projectId)).resolves.toBeUndefined();
+    await expect(ownToken(database, t.editor.id, elsewhere.projectId)).resolves.toBeDefined();
   });
 
   it('is handed to a member, the one who owned it staying as an editor', async () => {

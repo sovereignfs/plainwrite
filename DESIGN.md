@@ -511,7 +511,8 @@ So history says who wrote each change and whose access pushed it. Without a comm
   which only the hash is stored, works for 14 days and for one acceptance, and the owner can revoke it; a project has at most 20 waiting.
   `/invite/<token>` says who invited and nothing else, one page for every link that does not work. **Whoever holds the link can accept it,**
   whatever address it was sent to, once signed in (making an account by it is narrower, §13.1).
-- **Leaving and removal:** a member's drafts stay with the project. A removed member's token for the project is deleted.
+- **Leaving and removal:** a member's drafts stay with the project. A removed member's token for the project is deleted. So is the token of a
+  member made a contributor, who may no longer publish: made an editor again, they give one anew.
 - **Deleting a project** deletes its drafts, tokens, members and history in Plainwrite, after its name is typed: its members, invitations and
   tokens at once, the rest by a job. The repository is not touched: `plainwrite.json` and the media branch stay in it.
 
@@ -732,3 +733,4 @@ None at present. Every question raised so far is settled in §22. A new question
 | 2026-11-28 | **Cloudflare's build status needs a classic token:** with a fine-grained one alone and nothing reported, Plainwrite says so and links to the commit                                                                          | Showing nothing without saying why; advising classic tokens to everyone                                                                                                                            |
 | 2026-11-28 | **Starlight is known by name:** `docsLoader()` and `docsSchema()` give its folder, pattern and the fields people write                                                                                                       | Setting Starlight sites up from their folders                                                                                                                                                      |
 | 2026-11-28 | **Only `src/content.config.ts` (and its `.js`, `.mjs`, `.mts` forms) is read;** an older site is set up from its folders                                                                                                     | Reading the older `src/content/config.ts` as well                                                                                                                                                  |
+| 2026-11-28 | **A member made a contributor loses their token for the project:** nobody keeps a stored token they have no use for and cannot see                                                                                           | Letting a member of any role see and remove their own: it would stay stored, and come back into use if they were made an editor or owner again                                                     |

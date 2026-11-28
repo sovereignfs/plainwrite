@@ -42,10 +42,10 @@ fails when a route is not listed.
 
 **Done as:** `ROLES` (`src/access/membership.ts`) is §12's table as operations, `publish` one of its own; `memberMay` holds a statement to the
 members who may do one. `src/projects/members.ts` lists a project's members and makes one an editor or a contributor, both for its owner,
-shown in its settings. `src/access/access.test.ts` calls every entry of `routes.ts` that belongs to a project as a stranger and as each role
-short of it, expects not found and nothing changed, and as each role allowed; a new entry fails it until it has a call. Nothing yet needs an
-editor, so that case is held by the test's shape and the roles' own test until media and publishing add one. **Left out:** removing a member
-and handing ownership over (3.4); inviting (3.3).
+shown in its settings; a member made a contributor loses their token for the project with the change. `src/access/access.test.ts` calls
+every entry of `routes.ts` that belongs to a project as a stranger and as each role short of it, expects not found and nothing changed, and
+as each role allowed; a new entry fails it until it has a call. Nothing yet needs an editor, so that case is held by the test's shape and
+the roles' own test until media and publishing add one. **Left out:** removing a member and handing ownership over (3.4); inviting (3.3).
 
 #### ✅ 3.3 — Invitations
 

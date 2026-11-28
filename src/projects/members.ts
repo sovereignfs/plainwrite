@@ -1,8 +1,9 @@
 import { sql } from 'drizzle-orm';
-import { memberMay, type Role } from '../access/membership';
+import { may, memberMay, type Role } from '../access/membership';
 import type { Database } from '../db/client';
-import { dbAll } from '../db/exec';
+import { dbAll, transaction } from '../db/exec';
 import { appTable } from '../db/tables';
+import { dropToken, holdAsOwner } from './lifecycle';
 import { NOT_FOUND, type Outcome } from './projects';
 
 /** A project's members (DESIGN.md §12), for whoever manages it. Who joins, joins by an invitation. */
@@ -36,24 +37,32 @@ export function listMembers(
   );
 }
 
-/** Makes a member an editor or a contributor, for whoever manages the project. The owner's role is not one to change here. */
+/**
+ * Makes a member an editor or a contributor, for whoever manages the project. The owner's role is not one to change here. **A member
+ * given a role that may not publish loses their token for the project** (§12), in the same transaction.
+ */
 export async function changeRole(
   database: Database,
   actingId: string,
   projectId: string,
   personId: string,
   role: string,
+  now = Date.now(),
 ): Promise<Outcome<{ role: GivenRole }>> {
   const given = givenRole(role);
   if (!given) return { ok: false, error: 'Choose editor or contributor.' };
-  const changed = await dbAll(
-    database,
-    sql`UPDATE ${appTable(database, 'member')} SET role = ${given}
-        WHERE project_id = ${projectId} AND person_id = ${personId} AND role <> 'owner'
-          AND ${memberMay(database, sql`${projectId}`, actingId, 'manage')}
-        RETURNING person_id`,
-  );
-  return changed.length > 0
-    ? { ok: true, value: { role: given } }
-    : { ok: false, error: NOT_FOUND };
+  return transaction(database, async (tx) => {
+    // The project's row first, as when a member is removed, so that this and a token being saved take turns.
+    if (!(await holdAsOwner(tx, actingId, projectId, now))) return { ok: false, error: NOT_FOUND };
+    const changed = await dbAll(
+      tx,
+      sql`UPDATE ${appTable(tx, 'member')} SET role = ${given}
+          WHERE project_id = ${projectId} AND person_id = ${personId} AND role <> 'owner'
+            AND ${memberMay(tx, sql`${projectId}`, actingId, 'manage')}
+          RETURNING person_id`,
+    );
+    if (changed.length === 0) return { ok: false, error: NOT_FOUND };
+    if (!may(given, 'publish')) await dropToken(tx, projectId, personId);
+    return { ok: true, value: { role: given } };
+  });
 }
