@@ -9,6 +9,8 @@ import { processEnv } from './src/config/env';
  * 2. The database's two stores are made, opened and migrated before the server takes a request (DESIGN.md §18.1,
  *    contracts/app-manifest.md §4), and it does not start if they cannot be. It waits for a database that is still starting, up to
  *    PLAINWRITE_DB_CONNECT_TIMEOUT_MS, since in a compose file the app and its database come up together.
+ * 3. The background jobs start, unless `PLAINWRITE_WORKER=off` (src/jobs), and stop when the process is told to (SIGTERM, which Docker
+ *    sends).
  */
 export async function start(): Promise<void> {
   const result = loadConfig(processEnv());
@@ -32,5 +34,15 @@ export async function start(): Promise<void> {
     console.error('Plainwrite cannot start, because its database is not usable:');
     console.error(`  - ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);
+  }
+
+  const { startJobs } = await import('./src/jobs');
+  const runner = startJobs(result.config);
+  if (runner) {
+    // Next's own handler closes the server and exits with the signal's code; this one stops the timers at once and gives a run in flight a
+    // moment, which it may not use up if Next finishes first: a run cut off is safe, because every job claims its work (src/jobs/claim.ts).
+    const stop = () => void runner.stop();
+    process.once('SIGTERM', stop);
+    process.once('SIGINT', stop);
   }
 }

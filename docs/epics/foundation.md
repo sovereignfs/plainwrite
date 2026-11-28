@@ -119,13 +119,18 @@ allowed for the sign-in value; images come from Plainwrite alone. The template's
 headers on a page, an API answer and a 404, and every script tag carrying the request's nonce; the access test failing on an unlisted route
 and the policy test failing on `'unsafe-inline'`.
 
-#### 📋 1.6 — The job runner
+#### ✅ 1.6 — The job runner
 
 **Goal:** jobs in the web process that claim their work. **Design:** §5. **Depends on:** 1.4.
 
 **Technical:** Shopper's `src/jobs/`, renamed; `PLAINWRITE_WORKER=off` for all but one process.
 
 **Accepts when:** a job run from two processes at once does its work once.
+
+**Done as** (2026-11-28): Shopper's `src/jobs/` (runner, claim and their tests) renamed, started by `instrumentation-node.ts` unless
+`PLAINWRITE_WORKER=off`, and stopped on `SIGTERM`. No job exists yet; each later task adds its own to `src/jobs/index.ts`. Verified: the
+claim won by exactly one of several connections racing, as separate processes would, on a file, sqld and PostgreSQL, and failing when every
+claimer is told it won; the built server stopping on `SIGTERM`.
 
 #### 📋 1.7 — Browser tests
 
