@@ -26,9 +26,10 @@ project tiles with build state (once 4.5) and drafts' count; page titles.
 
 #### 📋 8.2 — A project and a collection
 
-**Goal:** the project's sidebar, its head's build state, and a collection's list. **Design:** §14. **Depends on:** 8.1, 6.1, 4.5.
+**Goal:** the project's sidebar, its head's build state, and a collection's list. **Design:** §14. **Depends on:** 8.1, 6.1, 4.5, 7.3.
 
-**Technical:** sidebar of collections, _Drafts_, _History_, _Settings_; the list from `summary` and `sort`, draft marks, the filter, _New_.
+**Technical:** sidebar of collections, _Drafts_, _Media_, _History_, _Settings_; the list from `summary` and `sort`, draft marks, the filter, _New_;
+the library page (7.3), where every member browses and editors and owners upload.
 
 **Accepts when:** journey 2's first steps work in a browser on the fake GitHub.
 

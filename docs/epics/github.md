@@ -42,8 +42,8 @@ reaches a browser response or a log (a test greps both), and the expiry notices 
 **Goal:** the owner declares the project shared or not, and each GitHub call uses the right token. **Design:** §11.3, §11.4. **Depends on:** 4.2.
 
 **Technical:** `project.token_shared`; `src/tokens/choose.ts`, pure, taking the operation (read or publish), the project and the member, after
-`src/access/` has allowed it, returning a token id or "needs a token"; reads always with the owner's token, and a member's own token winning in a shared project (`DESIGN.md` §11.3, §11.4);
-turning sharing off tells members without a token (9.1 when hosted).
+`src/access/` has allowed it, returning a token id or "needs a token"; reads always with the owner's token, and a member's own token winning in a
+shared project (`DESIGN.md` §11.3, §11.4); turning sharing off tells members without a token (9.1 when hosted).
 
 **Accepts when:** every row of §11.4's table is a test, a contributor is refused publish before any token is chosen, and turning sharing off makes
 the next publish of a member without a token ask for one.
@@ -53,7 +53,8 @@ the next publish of a member without a token ask for one.
 **Goal:** write a set of changes as one commit with a chosen author and committer, or nothing. **Design:** §10.1, §11.5. **Depends on:** 4.1, 4.3.
 
 **Technical:** the Git Data API: blobs, a tree on the head's tree with removals, a commit with the head as parent, author and committer set
-explicitly (committer as the token's GitHub no-reply address), the ref moved without forcing; a refused move reported as "branch moved" for 7.4 to
+explicitly (committer as the token's GitHub no-reply address), the ref moved without forcing; for the media library, a branch begun with a commit
+that has no parent (`DESIGN.md` §9); a refused move reported as "branch moved" for 7.4 to
 retry; branch protection reported in words.
 
 **Accepts when:** against the fake, a commit holds exactly its change set, names both people, a racing update is reported and leaves the branch as

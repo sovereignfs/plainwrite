@@ -23,10 +23,10 @@ is not empty**, so 1.1 makes the app in a fresh folder and brings it into the re
 
 **Goal:** `sovereignfs/plainwrite` holding the app the template makes, beside the planning drafts. **Design:** §5, §13.4. **Depends on:** nothing.
 
-**Technical:** `npm create @sovereignfs app plainwrite --port 3012` in an empty folder; bring what it makes into the repository, keeping
-`DESIGN.md`, `ROADMAP.md` and `docs/`; write Plainwrite's own sections of `AGENTS.md` around the template's shared block: what Plainwrite is, the
-source of truth, and "Rules of an app" from `DESIGN.md` §5.3. Settle with the template's current manifest fields whether draft media on `/data` need declaring (§13.4). The owner made the
-GitHub repository on 2026-11-28; the workbench's manifest gains `plainwrite`.
+**Technical:** `npm create @sovereignfs app plainwrite --port 3012` in an empty folder; bring what it makes into the repository, keeping `DESIGN.md`,
+`ROADMAP.md` and `docs/`; write Plainwrite's own sections of `AGENTS.md` around the template's shared block: what Plainwrite is, the source of truth,
+and "Rules of an app" from `DESIGN.md` §5.3. Settle with the template's current manifest fields whether draft media on `/data` need declaring (§13.4).
+The owner made the GitHub repository on 2026-11-28; the workbench's manifest gains `plainwrite`.
 
 **Accepts when:** the repository holds both the drafts and the template's app, the template's sync check reports no drift, and the manifest says
 port 3012.
@@ -46,7 +46,7 @@ writes them. The workbench's manifest was left alone (the owner said not now). V
   contract wins: for 1.3.
 - The template keeps its code in `lib/`; §5.1 puts it in `src/`.
 - No `LICENSE` file or `license` field (the suite is AGPL-3.0-or-later), and the template's changelog entry is dated 2026-01-01: for 1.2.
-- The owner asked for a media library that commits at upload; where it commits is open (§21 #14).
+- The owner asked for a media library that commits at upload; settled the same day as a branch of its own (`DESIGN.md` §9, §22).
 
 #### 📋 1.2 — Format, lint, test tooling and CI
 
@@ -106,8 +106,8 @@ network.
 
 **Goal:** one image, not root, port 3012, three Compose setups. **Design:** §13.4. **Depends on:** 1.4, 1.6.
 
-**Technical:** the template's `Dockerfile` and `deploy/`; `/data` a volume for the SQLite file (media: `DESIGN.md` §21 #14); `/api/health` answers `200` once the
-database is ready.
+**Technical:** the template's `Dockerfile` and `deploy/`; `/data` a volume for the SQLite file (Plainwrite keeps no media on disk, `DESIGN.md` §9);
+`/api/health` answers `200` once the database is ready.
 
 **Accepts when:** each Compose setup boots from the image and answers health.
 
@@ -116,9 +116,9 @@ database is ready.
 **Goal:** an in-process GitHub that answers the calls the provider makes, so every task tests against it. **Design:** §10.1, §11.1.
 **Depends on:** 1.2.
 
-**Technical:** a small HTTP server holding repositories in memory: refs, trees (with truncation on demand), blobs, commits with author and
-committer, a non-forced ref update that refuses a non-fast-forward, branch protection, statuses, check runs, deployments, rate-limit headers, token
-kinds and their permissions, and expiry headers. Its answers are shaped from GitHub's documentation and the spike's recorded answers (5.1), kept as
-fixtures. A test switch makes it fail any call once.
+**Technical:** a small HTTP server holding repositories in memory: refs, trees (with truncation on demand), blobs, commits with author and committer
+(one with no parent too), a branch created, a non-forced ref update that refuses a non-fast-forward, branch protection, statuses, check runs,
+deployments, rate-limit headers, token kinds and their permissions, and expiry headers. Its answers are shaped from GitHub's documentation and the
+spike's recorded answers (5.1), kept as fixtures. A test switch makes it fail any call once.
 
 **Accepts when:** a test makes a commit of three files on the fake, reads them back at the new head, and sees a racing ref update refused.

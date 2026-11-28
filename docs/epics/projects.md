@@ -46,8 +46,8 @@ survives sign-up and core's round trip; Plainwrite's mail alone, core's director
 **Goal:** a project changes hands or leaves nothing behind. **Design:** §12. **Depends on:** 3.2, 4.2.
 
 **Technical:** ownership handed to a member in one transaction, the shared token dropped and the new owner asked for theirs (4.3); a removed
-member's token deleted; deleting a project in a claimed background job (drafts, media files, tokens, members, publishes, cache) after its name is
+member's token deleted; deleting a project in a claimed background job (drafts, tokens, members, publishes, cache) after its name is
 typed. The repository is never called.
 
-**Accepts when:** after deletion no row and no media file names the project, the job interrupted and rerun finishes cleanly, and the fake GitHub saw
+**Accepts when:** after deletion no row names the project, the job interrupted and rerun finishes cleanly, and the fake GitHub saw
 no call.

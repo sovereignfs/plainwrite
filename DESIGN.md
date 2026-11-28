@@ -1,8 +1,8 @@
 # Plainwrite — design
 
-**Status:** draft, written on 2026-11-28 from the owner's direction in planning. None of its features are built yet: the repository holds these documents and the
-app the suite's template makes. Where this file and a contract Sovereign publishes disagree, the contract wins. §21 holds what still waits on an
-answer, and §22 what has been decided and why.
+**Status:** draft, written on 2026-11-28 from the owner's direction in planning. None of its features are built yet: the repository holds these
+documents and the app the suite's template makes. Where this file and a contract Sovereign publishes disagree, the contract wins. §21 holds what still
+waits on an answer, and §22 what has been decided and why.
 
 [`ROADMAP.md`](ROADMAP.md) puts the work in order, [`docs/epics/`](docs/epics/README.md) holds each task's detail, and
 [`docs/workstreams/0001-mvp.md`](docs/workstreams/0001-mvp.md) is the path to the MVP, leg by leg.
@@ -24,7 +24,8 @@ What it must not give up, whatever the convenience:
 - **It works alone.** Every feature works on a Plainwrite with no Sovereign instance: its own accounts, its own mail, its own notices. An instance
   adds a single sign-in, a directory to find people in, and core's bell and email; no feature depends on it (§13).
 - **The repository stays the site's.** Plainwrite adds one file, `plainwrite.json` (§6), and otherwise writes only the content and media files a
-  person changed. It never changes the site's code, its build or its dependencies, and a site that stops using Plainwrite loses nothing.
+  person changed, and uploaded media to a branch of its own (§9). It never changes the site's code, its build or its dependencies, and a site that
+  stops using Plainwrite loses nothing.
 - **It never runs the site's code.** `content.config.ts` is read as text and parsed (§6.4); nothing of the repository is executed, installed or
   built on Plainwrite's server.
 - **Nothing is overwritten silently.** A publish that would replace a change made elsewhere since the draft began stops and shows both (§10.2).
@@ -34,11 +35,11 @@ What it must not give up, whatever the convenience:
 
 ## 2. Phases
 
-| Phase     | What it delivers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1**     | **The MVP, 0.1.0.** On the web, responsive: sign-in, alone or through core; projects with members (owner, editor, contributor); a GitHub repository connected with a personal access token, shareable with the project's members; an Astro site's collections from `plainwrite.json`, drafted from `content.config.ts`; a form and a body editor for Markdown and MDX entries; drafts kept in Plainwrite; media committed into the repository; publishing as one commit, with conflicts shown; the host's build status and the site's link. Runs alone or hosted. |
-| **2**     | Jekyll; GitLab and Forgejo; previews of drafts through a preview branch; data collections (JSON and YAML files); MDX components as blocks; review before publishing (§19).                                                                                                                                                                                                                                                                                                                                                                                        |
-| **Later** | A GitHub App beside tokens; a content API; visual editing on the page; media outside the repository; scheduled publishing; more generators; end-to-end encryption of drafts; offline writing (§20).                                                                                                                                                                                                                                                                                                                                                               |
+| Phase     | What it delivers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1**     | **The MVP, 0.1.0.** On the web, responsive: sign-in, alone or through core; projects with members (owner, editor, contributor); a GitHub repository connected with a personal access token, shareable with the project's members; an Astro site's collections from `plainwrite.json`, drafted from `content.config.ts`; a form and a body editor for Markdown and MDX entries; drafts kept in Plainwrite; a media library in the repository; publishing as one commit, with conflicts shown; the host's build status and the site's link. Runs alone or hosted. |
+| **2**     | Jekyll; GitLab and Forgejo; previews of drafts through a preview branch; data collections (JSON and YAML files); MDX components as blocks; review before publishing (§19).                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Later** | A GitHub App beside tokens; a content API; visual editing on the page; media outside the repository; scheduled publishing; more generators; end-to-end encryption of drafts; offline writing (§20).                                                                                                                                                                                                                                                                                                                                                             |
 
 ## 3. User journeys
 
@@ -46,11 +47,12 @@ What it must not give up, whatever the convenience:
    Plainwrite checks it, reads the repository, finds `src/content.config.ts` with a `blog` collection, and shows a drafted `plainwrite.json`: the
    collection's folder, and its fields `title` (text), `pubDate` (date), `description` (text), `tags` (list of text) and `heroImage` (image). She
    renames a label and commits the file (§6.3).
-2. **Asha writes.** She opens **Blog**, presses _New_, fills the form, writes the post and drops in two photos. Her work is saved as a draft as she
-   types. The next day she opens it on her phone, finishes it and presses **Publish**. One commit lands on `main` with the post and both photos, and
-   the project's page shows the host building it, then the live link (§10).
+2. **Asha writes.** She opens **Blog**, presses _New_, fills the form, writes the post and drops in two photos, which go into the project's library.
+   Her work is saved as a draft as she types. The next day she opens it on her phone, finishes it and presses **Publish**. One commit lands on `main`
+   with the post and both photos, and the project's page shows the host building it, then the live link (§10).
 3. **Asha brings Ben.** She invites Ben as a contributor and marks the project's token as shared. Ben writes a post with no GitHub account at all; he
-   can save drafts but not publish. Asha sees his draft, reads it and publishes it. The commit's author is Ben, its committer is Asha (§11.5).
+   picks pictures from the library, and can save drafts but not upload or publish. Asha sees his draft, reads it and publishes it. The commit's author
+   is Ben, its committer is Asha (§11.5).
 4. **Someone edited on GitHub.** Asha fixes a typo in a post directly on GitHub while Ben's draft of the same post is open. When Ben's editor
    (another member, Chen) publishes, Plainwrite shows that the file changed since the draft began, with the two versions field by field and the body
    side by side. Chen takes the new typo fix and keeps Ben's paragraph, then publishes (§10.2).
@@ -72,6 +74,7 @@ The words people read. Code may use others; screens use these.
 | **draft**        | Unpublished changes to an entry, kept in Plainwrite (§8).                                                    |
 | **publish**      | Make one commit with one or more drafts (§10).                                                               |
 | **media**        | An image or file an entry uses, committed into the repository (§9).                                          |
+| **library**      | The project's media: on the site, or uploaded and not on it yet (§9).                                        |
 | **GitHub token** | A personal access token that Plainwrite uses to read and write the repository (§11). Never "PAT" on screens. |
 | **shared token** | The owner's token, when the owner lets members publish with it (§11.3).                                      |
 | **member**       | A person in a project: owner, editor or contributor (§12).                                                   |
@@ -86,19 +89,19 @@ Not used on screens: "repo" (repository), "commit" except in history and errors 
  ┌──────────────────────────────────────┐            ┌──────────────────────────────────────────────────────┐
  │ UI (React 19, @sovereignfs/ui)        │  pages,    │ Next.js: shell, routes, server actions                │
  │ collections, entries, the field form, │ ◀────────▶ │ @sovereignfs/auth (§13): accounts, alone or via core   │
- │ the body editor, publish, conflicts   │            │ projects, members, drafts, media held for drafts      │
+ │ the body editor, publish, conflicts   │            │ projects, members, drafts, the media library          │
  └──────────────────────────────────────┘            │ site model: plainwrite.json, content.config.ts parser │
                                                       │ provider: GitHub (§11), behind one interface          │
                                                       │ jobs: mail, pruning, token expiry checks              │
                                                       └───┬───────────────┬──────────────┬───────────────────┘
                                                           │               │              │
                                          SQLite (sqld or a file)   GitHub's REST API   a Sovereign core,
-                                         or PostgreSQL (§18);      (api.github.com)    if one is set
-                                         media (§9, §21 #14)
+                                         or PostgreSQL (§18)       (api.github.com)    if one is set
 ```
 
-- **The repository is the source of truth for content; Plainwrite's database holds only what is not published yet** (drafts and their media),
-  who may do what, and tokens. Published content is always read from GitHub at a commit, never from a copy Plainwrite keeps as authoritative.
+- **The repository is the source of truth for content; Plainwrite's database holds only what is not published yet** (drafts), who may do what, and
+  tokens; media are in the repository from the moment they are uploaded (§9). Published content is always read from GitHub at a commit, never from a
+  copy Plainwrite keeps as authoritative.
 - **Reads are cached by commit.** A collection's listing, a file and `plainwrite.json` are cached under the commit (or blob) SHA they were read at,
   which never changes. Moving to a new head is one call (the branch's ref); everything under an unchanged SHA is reused. This keeps a project well
   inside GitHub's rate limits when many members share one token (§11.3).
@@ -130,7 +133,8 @@ Not used on screens: "repo" (repository), "commit" except in history and errors 
 | `src/site/`                             | `plainwrite.json`: its schema, loading, validation (§6) — pure                                              |
 | `src/astro/`                            | Reading `content.config.ts` without running it, and drafting a config from it (§6.4) — pure                 |
 | `src/entries/`                          | Finding entries, reading and writing an entry's file, field validation (§7) — pure                          |
-| `src/drafts/`                           | Drafts and their media (§8, §9)                                                                             |
+| `src/drafts/`                           | Drafts (§8)                                                                                                 |
+| `src/media/`                            | The library: uploading to the media branch, listing, references (§9)                                        |
 | `src/publish/`                          | The change set, the commit, conflicts (§10)                                                                 |
 | `src/sovereign/`                        | Core's notices, deletion, the bell, email, activity and directory calls (§13, §16) — **from Shopper**       |
 | `src/jobs/`, `src/mail/`, `src/crypto/` | As Shopper's                                                                                                |
@@ -150,13 +154,15 @@ To be lifted into `AGENTS.md` ("Rules of an app") when the repository is made (t
 - **Every feature works with no Sovereign instance.** A call to core that fails or is refused changes nothing but that call.
 - **Nothing of a connected repository is executed.** `content.config.ts` and every other file are read as text. A test plants a config whose
   evaluation would have a side effect and checks none happens.
-- **Plainwrite writes only the paths a publish names** (entries, their media, and `plainwrite.json` when the owner commits it). A test checks the
-  tree of every commit against its change set.
+- **Plainwrite writes only what an act names:** to the site's branch the paths a publish names (entries, the media they use, and
+  `plainwrite.json` when the owner commits it); to the media branch the one file an upload names. A test checks the tree of every commit against
+  its change set.
 - **No publish replaces a file whose blob changed since its draft began** without the person choosing so on the conflict screen (§10.2).
 - **A file is written back byte for byte except where it was edited** (§7.2). A round-trip test runs over a corpus of real Astro entries.
 - **A GitHub token is never sent to the browser, never logged, and never shown back** after it is saved. It is stored through `src/crypto/` and
   used only by `src/provider/`.
-- **Every write to GitHub is the act of a member allowed to publish** (§12), decided in `src/access/` before `src/tokens/` chooses a token.
+- **Every write to GitHub, an upload included, is the act of a member allowed to publish** (§12), decided in `src/access/` before `src/tokens/`
+  chooses a token.
 - **Logs hold no entry content, field value, file path's text, token or email:** a project id, an entry id, a kind of failure, a status and a
   duration.
 - **A job claims its work in the database** and is safe to run twice and from two processes.
@@ -296,37 +302,47 @@ as text. Components as insertable blocks are phase 2 (§19).
   (§10.2).
 - **Rename:** changing an entry's file name (or a field its file name is made from) is a draft of a move; it publishes as removing the old path and
   adding the new one, in the same commit.
-- **Delete:** a draft of a deletion, published like any other. An entry's media that no other entry uses is offered for deletion with it.
+- **Delete:** a draft of a deletion, published like any other. An entry's media that no other entry uses is offered for removal from the site's branch
+  with it.
 
 ## 8. Drafts
 
 - **A draft is the project's, not a person's:** one draft per entry at a time, which every member who may edit sees and continues, with who changed
   it last and when.
 - **What a draft holds:** the entry's path (or none, for a new one), the fields and body as they will be written, the **base blob SHA** of the file
-  when the draft began (none for a new entry), its media (§9), who made it and who changed it.
+  when the draft began (none for a new entry), the paths of the media it uses (§9), who made it and who changed it.
 - **Saving** is automatic, a few seconds after typing stops, and on leaving. Each save carries the draft's version; a save on top of a newer
   version (two members typing at once) is refused, and the editor shows the newer one beside the person's unsaved text. Text typed while offline is
   kept in the browser until a save succeeds.
 - **Ready for review:** a contributor can mark a draft ready, which tells the project's editors (§13.2). It is a flag on the draft, not a workflow.
-- **Discard** deletes a draft and its media held only for it.
+- **Discard** deletes a draft; what was uploaded for it stays in the library.
 - **A published draft is deleted** once its commit is on the branch. Drafts untouched for a long time are kept; nothing expires by itself.
 
 ## 9. Media
 
-> **Being redesigned (§21 #14).** The owner has asked for a media library: an upload is committed to the repository at once, every member of the
-> project sees it, and editors and owners upload. Where it is committed, and how it reaches the site, is not settled. Until it is, the bullets
-> below about holding an upload with its draft are not to be built.
+A project's **library** is its media: the files under `media.folder` on the site's branch, and those uploaded and not on it yet.
 
-- **Into the repository.** An upload is held with its draft and committed with it, under `media.folder`, at
-  `<folder>/<collection>/<entry>/<name>` unless the collection says otherwise.
+- **Who:** every member sees the library and uses its files in entries; **editors and owners upload,** from the library or from an entry.
+- **An upload is committed at once, to a branch of its own,** `plainwrite/media`, never to the site's branch. It changes nothing on the site and
+  asks for no build, and protection of the site's branch does not stop it. Plainwrite begins the branch at the first upload, sharing no history
+  with the site's: it holds only uploaded files, each at the path it will have on the site. Each upload is one commit of one file, its message
+  starting with `[skip ci]`, its author the uploader (§11.5) and its token chosen as for a publish (§11.4).
+- **Where a file goes:** `<folder>/<collection>/<entry>/<name>` from an entry that has a file name, `<folder>/<name>` otherwise, unless the
+  collection says otherwise. A name taken on either branch is given a number.
+- **Publishing brings a file to the site.** A publish includes, in its one commit, each file its entries refer to (in a field, in the body, or in
+  an MDX import) that is on the media branch and not yet on the site's, at the same path, naming the file GitHub already holds rather than
+  sending it again (the spike confirms: 5.1). A different file already at that path is a conflict (§10.2); a path found on neither branch fails
+  validation.
 - **The reference written into the entry** depends on `media.reference`: `relative` (a path from the entry's file, which Astro's `image()` needs to
   optimise the image) or `public` (an absolute path under `public/`, for sites that serve images as they are). The site's choice, set in the
   config, defaulting to `relative` when the media folder is under `src/`.
-- **Showing images in the editor:** committed images are read through the provider and served to the browser by Plainwrite, so a private
-  repository's images show without a link to GitHub; images held for a draft are served from the draft.
+- **Showing media:** files are read through the provider, from whichever branch holds them, and served to the browser by Plainwrite, so a private
+  repository's images show without a link to GitHub. The live site has an upload only once a publish that uses it has been built.
+- **Hosts that build other branches:** `[skip ci]` is not honoured everywhere, and a host may build the media branch unless set not to. The spike
+  checks each (5.1), and the screens say what to set.
 - **Limits:** a file is at most 10 MB in phase 1, images are checked to be images by their bytes, and names are made safe (lower case, no spaces,
   no path parts). The kinds allowed are set per project, images by default.
-- **A picker** lists the media already in the folder, so an image can be used twice without a second copy.
+- **Phase 1 only adds to the library** (§21 #15).
 
 ## 10. Publishing
 
@@ -337,7 +353,7 @@ Data API:
 
 1. read the branch's head commit and its tree;
 2. check every draft's base blob SHA against the head's tree (§10.2);
-3. create a blob per new or changed file;
+3. create a blob per new or changed file (a file from the library is named by the blob the media branch holds, §9);
 4. create a tree on the head's tree with those blobs and the removals;
 5. create a commit with the head as its parent, the **author** and **committer** of §11.5, and a message ("Publish: <title>", or "Publish 3 entries"
    with their titles in the body);
@@ -362,6 +378,7 @@ the file changed or went). Publish stops before writing anything and opens the *
 - **The body:** a three-way merge of the base, the draft and the new file; hunks that merge cleanly are applied, and those that do not are shown
   side by side to choose or edit.
 - **A file that was deleted** on the branch: keep the draft (recreate the file) or discard it.
+- **A library file whose path now holds another file** on the site's branch: keep the site's, or replace it with the library's.
 
 Resolving moves the draft's base to the new SHA, and publishing can go on. Nothing is written until every conflict is resolved. The comparison is
 pure (`src/publish/compare.ts`) and tested with hand-made cases.
@@ -445,15 +462,15 @@ the spike (5.1).
   | Role            | May                                                                                                                         |
   | --------------- | --------------------------------------------------------------------------------------------------------------------------- |
   | **owner**       | Everything: connect the repository and its token, sharing, `plainwrite.json`, members, delete the project; edit and publish |
-  | **editor**      | Edit and publish entries and media; mark and review drafts                                                                  |
-  | **contributor** | Make and edit drafts, upload media, mark a draft ready; **not** publish or discard others' drafts                           |
+  | **editor**      | Edit and publish entries; upload media; mark and review drafts                                                              |
+  | **contributor** | Make and edit drafts, use media from the library, mark a draft ready; **not** upload, publish or discard others' drafts     |
 
 - **One owner** at a time. Handing ownership to another member asks them for a token if the project is shared (the shared token is always the
   owner's); until they give one, the project is read only for publishing.
 - **Invitations** by email or, when hosted, from core's directory, with a role; a link that is claimed once (as Shopper's, §13.2).
 - **Leaving and removal:** a member's drafts stay with the project. A removed member's token for the project is deleted.
-- **Deleting a project** deletes its drafts, media, tokens, members and history in Plainwrite, after its name is typed. The repository is not
-  touched, and `plainwrite.json` stays in it.
+- **Deleting a project** deletes its drafts, tokens, members and history in Plainwrite, after its name is typed. The repository is not
+  touched: `plainwrite.json` and the media branch stay in it.
 
 ## 13. Sign-in, accounts and core
 
@@ -523,9 +540,9 @@ Back-channel logout and account deleted, as Shopper's §15.2: `@sovereignfs/auth
 }
 ```
 
-This is the template's manifest with Plainwrite's name, description and the `directory` scope. No `data` path is declared; `"storage": true` is
-the template's, and whether Plainwrite keeps it follows §21 #13 and #14. The key that encrypts tokens (§11.2) joins `generate` when it is made
-(task 1.3). The `core` range is the template's; task 2.2 checks it against core's changelog.
+This is the template's manifest with Plainwrite's name, description and the `directory` scope. Plainwrite keeps no files of its own (§9), so no `data`
+path is declared; `"storage": true` is the template's and goes with its file routes (§21 #13). The key that encrypts tokens (§11.2) joins `generate`
+when it is made (task 1.3). The `core` range is the template's; task 2.2 checks it against core's changelog.
 
 ## 14. Interface
 
@@ -533,12 +550,13 @@ The suite's frame (`@sovereignfs/ui`'s `AppFrame`, as Shopper's §16.2): header 
 the content.
 
 - **Home:** the person's projects, each with its site's build state and its drafts' count.
-- **A project:** the sidebar lists its collections and _Drafts_ (with how many are ready), _History_ and, for the owner, _Settings_. The top of the
-  page shows the head commit's build state and the site's link.
+- **A project:** the sidebar lists its collections, _Drafts_ (with how many are ready), _Media_, _History_ and, for the owner, _Settings_. The top of
+  the page shows the head commit's build state and the site's link.
 - **A collection:** its entries as a list (the `summary` fields, sorted as `sort` says), with a draft's mark on those that have one, a filter by
   text, and _New_.
 - **An entry:** the field form and the body editor side by side on a desktop (form in a right column), stacked on a phone; _Publish_ (editors) or
   _Mark ready_ (contributors); _Discard draft_; the file's path and its last commit.
+- **Media:** the library, as a grid: every member browses it, editors and owners upload, and each file says whether it is on the site yet.
 - **Publish:** a dialog with what will be committed (files added, changed, removed, media) and the message; then progress, then the build state.
 - **Conflicts:** §10.2's screen.
 - **History:** the project's publishes from Plainwrite, newest first: who, what, the commit, its build state.
@@ -558,8 +576,8 @@ person. Each declared once in `@sovereignfs/config`, in `.env.example` and in th
 
 ## 16. A person's data
 
-- **Export of an account:** the account, its memberships, its commit identity, and the drafts it last wrote, as one JSON file with their media
-  beside it in a zip. Never tokens. Published content is in the repositories already.
+- **Export of an account:** the account, its memberships, its commit identity, and the drafts it last wrote, as one JSON file. Never tokens.
+  Media and published content are in the repositories already.
 - **Deleting an account:** as Shopper's §19 in shape (one routine, safe to run twice): the person's tokens are deleted; projects they own and that
   have other members pass to the longest-standing editor, who is told and asked for a token if the project was shared; projects with no other member
   are deleted (§12); their drafts stay with their projects, marked "by a former member"; invitations they made are revoked. Their name stays on
@@ -591,7 +609,6 @@ Beyond better-auth's, in the auth store. Ids are UUIDs made by the server; times
 | `invitation`                                         | As Shopper's, with `project_id` and `role`                                                                                                                                                                                   |
 | `github_token`                                       | `id`, `project_id`, `person_id`, `secret` (encrypted), `kind` (`fine_grained`, `classic`), `login`, `github_id`, `last4`, `expires_at`, `state`, `checked_at`, `last_used_at`, `created_at`                                  |
 | `draft`                                              | `id`, `project_id`, `collection`, `path`, `new_path`, `kind` (`create`, `edit`, `move`, `delete`), `base_sha`, `fields` (JSON), `body`, `format`, `ready`, `version`, `created_by`, `updated_by`, `created_at`, `updated_at` |
-| `draft_media`                                        | `id`, `draft_id`, `project_id`, `path`, `file` (§9), `bytes`, `type`, `sha256`, `created_at`                                                                                                                                 |
 | `publish`                                            | `id`, `project_id`, `commit_sha`, `published_by`, `token_id`, `paths` (JSON), `message`, `state`, `error`, `created_at`                                                                                                      |
 | `repo_cache`                                         | `project_id`, `kind` (`tree`, `blob`, `config`, `astro`), `sha` (the key), `value`, `read_at` — pruned by a job                                                                                                              |
 | `notice`, `mail_outbox`, `credential`, `rate_bucket` | As Shopper's                                                                                                                                                                                                                 |
@@ -616,43 +633,44 @@ app for local accounts.
 
 ## 21. Open questions
 
-Proposals, waiting on the owner; nothing here is decided until it moves to §22. The eleven raised in planning are settled; these came up when the
-app was made from the template.
+Proposals, waiting on the owner; nothing here is decided until it moves to §22. The eleven raised in planning are settled; these have come up
+since the app was made from the template.
 
-| #   | Question                                                                                                                                                                                                                                                                                                                     | Proposal                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 12  | **The database layer.** The template now has all three database forms through `@sovereignfs/auth/database`: hand-written SQL migrations, the sign-in's tables in the app's database, PostgreSQL by default. §18.1 has Drizzle, a store of its own for the sign-in and sqld by default, as Shopper. Which? (Before task 1.4.) | Keep §18.1: it is the stack of the suite's guide for building an app, and Shopper's; task 1.4 replaces the template's layer                                                                                                                                                                                                                                                                                                                                  |
-| 13  | **The template's starting point:** a notes page, a person's files and Web Push. Plainwrite's design has none of them, and its notices are the bell and email (§13.2). (Before task 1.5.)                                                                                                                                     | Remove the notes page and the file routes (keeping storage for draft media), and Web Push, in a change of its own before task 1.5                                                                                                                                                                                                                                                                                                                            |
-| 14  | **The media library:** where is an upload committed, so that it does not build the site, and how does it reach the site? The owner suggested a branch of its own, served from there. (Before task 7.3.)                                                                                                                      | A branch for media (`plainwrite/media`) that the library reads and uploads commit to, each message starting with `[skip ci]`; a publish copies the images an entry uses into the site's branch in its one commit, so the site stays a plain Astro project. Serving the live site from the media branch would need public repositories or a change to the site's build. Vercel may build the branch regardless, unless set not to (task 5.1 checks each host) |
+| #   | Question                                                                                                                                                                                                                                                                                                                     | Proposal                                                                                                                          |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 12  | **The database layer.** The template now has all three database forms through `@sovereignfs/auth/database`: hand-written SQL migrations, the sign-in's tables in the app's database, PostgreSQL by default. §18.1 has Drizzle, a store of its own for the sign-in and sqld by default, as Shopper. Which? (Before task 1.4.) | Keep §18.1: it is the stack of the suite's guide for building an app, and Shopper's; task 1.4 replaces the template's layer       |
+| 13  | **The template's starting point:** a notes page, a person's files and Web Push. Plainwrite's design has none of them, and its notices are the bell and email (§13.2). (Before task 1.5.)                                                                                                                                     | Remove the notes page and the file routes with storage, and Web Push, in a change of its own before task 1.5                      |
+| 15  | **Taking a file out of the library.** Uploads stay on the media branch for good, used or not. (Before task 7.3.)                                                                                                                                                                                                             | Not in phase 1: Plainwrite only adds. An owner who wants the branch cleared does it on GitHub, once nothing unpublished is needed |
 
 ## 22. Decision log
 
-| Date       | Decision                                                                                                                                                                                                                     | Rejected, and why                                                                                                                                                      |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-11-28 | **A new app of its own,** named Plainwrite; planned from nothing, with no tie to any other app's format or code                                                                                                              | Building it into another app of the suite: the owner's choice to make it standalone                                                                                    |
-| 2026-11-28 | An app of the suite in the shape of Shopper and Tally; **every feature works alone**                                                                                                                                         | The owner's rule for every app of the suite                                                                                                                            |
-| 2026-11-28 | **A plain Astro project,** with Jekyll later                                                                                                                                                                                 | A repository in a format of Plainwrite's own: the owner's choice; sites must stay as they are                                                                          |
-| 2026-11-28 | **`plainwrite.json` in the repository is the source of truth; `content.config.ts` is read too, parsed statically, never run;** the config wins                                                                               | Running `content.config.ts` in a sandbox (untrusted code on the server); Astro's file winning; fields kept only in Plainwrite's database (not versioned with the site) |
-| 2026-11-28 | **The MVP is a git-backed editor:** a field form and a body editor, committing through the git host                                                                                                                          | A content API the site queries; visual editing on the page (both larger, both later)                                                                                   |
-| 2026-11-28 | **GitHub only in phase 1, behind a provider interface** for GitLab, Forgejo and others                                                                                                                                       | Several hosts at once; plain git over SSH or HTTPS (no statuses, no protection rules)                                                                                  |
-| 2026-11-28 | **Drafts in Plainwrite's database; publish is one commit**                                                                                                                                                                   | Committing straight to the branch on every save (a build per save); a drafts branch and pull requests (later, §19)                                                     |
-| 2026-11-28 | **A change made elsewhere since the draft began is detected and shown;** the person chooses, per field and in the body                                                                                                       | Refusing and reloading the draft (loses work); last write wins (loses others' work)                                                                                    |
-| 2026-11-28 | **Media are committed into the repository,** in a folder set per site                                                                                                                                                        | Object storage (later); both at once                                                                                                                                   |
-| 2026-11-28 | **Markdown in a rich editor; MDX in a source editor;** MDX components as blocks later                                                                                                                                        | MDX components in the MVP (much larger); Markdown only                                                                                                                 |
-| 2026-11-28 | **Members per project: owner, editor, contributor;** a contributor drafts, an editor publishes                                                                                                                               | One person per project; access by GitHub collaborators only                                                                                                            |
-| 2026-11-28 | **After a publish, the host's build status and the site's link,** read from GitHub; Plainwrite never builds or deploys                                                                                                       | Previews of drafts in the MVP (later, §19); nothing                                                                                                                    |
-| 2026-11-28 | **Access by a GitHub personal access token.** The owner connects the repository with theirs and **declares the project shared or not:** shared, members publish with it and need no token; not shared, each brings their own | A GitHub App in the MVP (later, §20)                                                                                                                                   |
-| 2026-11-28 | **Sign-in as the other apps of the suite, Shopper's being the model:** `@sovereignfs/auth`, suite mode or standalone, never both                                                                                             | Sign-in of Plainwrite's own design                                                                                                                                     |
-| 2026-11-28 | **No end-to-end encryption in the MVP;** tokens encrypted at rest with the server's key                                                                                                                                      | Encrypting drafts under the suite's keys now (later, §20)                                                                                                              |
-| 2026-11-28 | **Port 3012, settings prefixed `PLAINWRITE_`, repository `sovereignfs/plainwrite`**                                                                                                                                          | Another port (3010 is PaperTrail's, 3011 Foundry's)                                                                                                                    |
-| 2026-11-28 | **Standalone sign-up is by invitation by default:** the first account, then invitation holders                                                                                                                               | Open sign-up (anyone who reaches the instance)                                                                                                                         |
-| 2026-11-28 | **Reads always use the owner's token;** "shared" governs commits only                                                                                                                                                        | Each member reading with their own token (a member without one could not even draft)                                                                                   |
-| 2026-11-28 | **In a shared project, a member's own token wins** when they have set one; the commit is then fully theirs                                                                                                                   | Always the shared token (a member could not commit as themselves)                                                                                                      |
-| 2026-11-28 | **A draft is the project's:** one per entry, seen and continued by every member who may edit                                                                                                                                 | Personal drafts (a contributor's work would not reach editors)                                                                                                         |
-| 2026-11-28 | **Several drafts can be published in one commit,** from the Drafts page and a collection's list                                                                                                                              | One entry per publish (a build per entry)                                                                                                                              |
-| 2026-11-28 | **When the branch moved during a publish, retry once,** only if the new commits touch none of the drafts' files                                                                                                              | Never retrying (needless failures when someone else pushed)                                                                                                            |
-| 2026-11-28 | **The default commit email is a no-reply address,** `<person-id>@users.noreply.<PLAINWRITE_URL's host>`; the sign-in email only by choice                                                                                    | The sign-in email by default (published in the site's history without asking)                                                                                          |
-| 2026-11-28 | **A "ready for review" flag in phase 1,** with a notice to editors; full review is phase 2                                                                                                                                   | No signal until phase 2                                                                                                                                                |
-| 2026-11-28 | **Online only in phase 1;** unsaved text kept in the browser until saved                                                                                                                                                     | Offline drafting with sync (much larger)                                                                                                                               |
-| 2026-11-28 | **The schema is served by every Plainwrite at `/schema/v1.json`** and published with each release                                                                                                                            | One fixed public address                                                                                                                                               |
-| 2026-11-28 | **Media are a library:** an upload is committed to the repository at once and every member sees it; editors and owners upload (where it is committed: §21 #14)                                                               | Holding uploads with a draft until publish (not available to others until then); contributors uploading                                                                |
+| Date       | Decision                                                                                                                                                                                                                     | Rejected, and why                                                                                                                                                                                  |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-28 | **A new app of its own,** named Plainwrite; planned from nothing, with no tie to any other app's format or code                                                                                                              | Building it into another app of the suite: the owner's choice to make it standalone                                                                                                                |
+| 2026-11-28 | An app of the suite in the shape of Shopper and Tally; **every feature works alone**                                                                                                                                         | The owner's rule for every app of the suite                                                                                                                                                        |
+| 2026-11-28 | **A plain Astro project,** with Jekyll later                                                                                                                                                                                 | A repository in a format of Plainwrite's own: the owner's choice; sites must stay as they are                                                                                                      |
+| 2026-11-28 | **`plainwrite.json` in the repository is the source of truth; `content.config.ts` is read too, parsed statically, never run;** the config wins                                                                               | Running `content.config.ts` in a sandbox (untrusted code on the server); Astro's file winning; fields kept only in Plainwrite's database (not versioned with the site)                             |
+| 2026-11-28 | **The MVP is a git-backed editor:** a field form and a body editor, committing through the git host                                                                                                                          | A content API the site queries; visual editing on the page (both larger, both later)                                                                                                               |
+| 2026-11-28 | **GitHub only in phase 1, behind a provider interface** for GitLab, Forgejo and others                                                                                                                                       | Several hosts at once; plain git over SSH or HTTPS (no statuses, no protection rules)                                                                                                              |
+| 2026-11-28 | **Drafts in Plainwrite's database; publish is one commit**                                                                                                                                                                   | Committing straight to the branch on every save (a build per save); a drafts branch and pull requests (later, §19)                                                                                 |
+| 2026-11-28 | **A change made elsewhere since the draft began is detected and shown;** the person chooses, per field and in the body                                                                                                       | Refusing and reloading the draft (loses work); last write wins (loses others' work)                                                                                                                |
+| 2026-11-28 | **Media are committed into the repository,** in a folder set per site                                                                                                                                                        | Object storage (later); both at once                                                                                                                                                               |
+| 2026-11-28 | **Markdown in a rich editor; MDX in a source editor;** MDX components as blocks later                                                                                                                                        | MDX components in the MVP (much larger); Markdown only                                                                                                                                             |
+| 2026-11-28 | **Members per project: owner, editor, contributor;** a contributor drafts, an editor publishes                                                                                                                               | One person per project; access by GitHub collaborators only                                                                                                                                        |
+| 2026-11-28 | **After a publish, the host's build status and the site's link,** read from GitHub; Plainwrite never builds or deploys                                                                                                       | Previews of drafts in the MVP (later, §19); nothing                                                                                                                                                |
+| 2026-11-28 | **Access by a GitHub personal access token.** The owner connects the repository with theirs and **declares the project shared or not:** shared, members publish with it and need no token; not shared, each brings their own | A GitHub App in the MVP (later, §20)                                                                                                                                                               |
+| 2026-11-28 | **Sign-in as the other apps of the suite, Shopper's being the model:** `@sovereignfs/auth`, suite mode or standalone, never both                                                                                             | Sign-in of Plainwrite's own design                                                                                                                                                                 |
+| 2026-11-28 | **No end-to-end encryption in the MVP;** tokens encrypted at rest with the server's key                                                                                                                                      | Encrypting drafts under the suite's keys now (later, §20)                                                                                                                                          |
+| 2026-11-28 | **Port 3012, settings prefixed `PLAINWRITE_`, repository `sovereignfs/plainwrite`**                                                                                                                                          | Another port (3010 is PaperTrail's, 3011 Foundry's)                                                                                                                                                |
+| 2026-11-28 | **Standalone sign-up is by invitation by default:** the first account, then invitation holders                                                                                                                               | Open sign-up (anyone who reaches the instance)                                                                                                                                                     |
+| 2026-11-28 | **Reads always use the owner's token;** "shared" governs commits only                                                                                                                                                        | Each member reading with their own token (a member without one could not even draft)                                                                                                               |
+| 2026-11-28 | **In a shared project, a member's own token wins** when they have set one; the commit is then fully theirs                                                                                                                   | Always the shared token (a member could not commit as themselves)                                                                                                                                  |
+| 2026-11-28 | **A draft is the project's:** one per entry, seen and continued by every member who may edit                                                                                                                                 | Personal drafts (a contributor's work would not reach editors)                                                                                                                                     |
+| 2026-11-28 | **Several drafts can be published in one commit,** from the Drafts page and a collection's list                                                                                                                              | One entry per publish (a build per entry)                                                                                                                                                          |
+| 2026-11-28 | **When the branch moved during a publish, retry once,** only if the new commits touch none of the drafts' files                                                                                                              | Never retrying (needless failures when someone else pushed)                                                                                                                                        |
+| 2026-11-28 | **The default commit email is a no-reply address,** `<person-id>@users.noreply.<PLAINWRITE_URL's host>`; the sign-in email only by choice                                                                                    | The sign-in email by default (published in the site's history without asking)                                                                                                                      |
+| 2026-11-28 | **A "ready for review" flag in phase 1,** with a notice to editors; full review is phase 2                                                                                                                                   | No signal until phase 2                                                                                                                                                                            |
+| 2026-11-28 | **Online only in phase 1;** unsaved text kept in the browser until saved                                                                                                                                                     | Offline drafting with sync (much larger)                                                                                                                                                           |
+| 2026-11-28 | **The schema is served by every Plainwrite at `/schema/v1.json`** and published with each release                                                                                                                            | One fixed public address                                                                                                                                                                           |
+| 2026-11-28 | **Media are a library:** an upload is committed to the repository at once and every member sees it; editors and owners upload                                                                                                | Holding uploads with a draft until publish (not available to others until then); contributors uploading                                                                                            |
+| 2026-11-28 | **Uploads are committed to a branch of their own, `plainwrite/media`,** and a publish brings those an entry uses to the site's branch, in its one commit                                                                     | Committing to the site's branch (a build and a change to the live branch for each upload); serving the live site from the media branch (public repositories only, or a change to the site's build) |

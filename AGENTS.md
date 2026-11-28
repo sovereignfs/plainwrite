@@ -94,13 +94,15 @@ From `DESIGN.md` §5.3. The folders named are where the design puts that code; m
 - **Every feature works with no Sovereign instance.** A call to core that fails or is refused changes nothing but that call.
 - **Nothing of a connected repository is executed.** `content.config.ts` and every other file are read as text. A test plants a config whose
   evaluation would have a side effect and checks none happens.
-- **Plainwrite writes only the paths a publish names** (entries, their media, and `plainwrite.json` when the owner commits it). A test checks
-  the tree of every commit against its change set.
+- **Plainwrite writes only what an act names:** to the site's branch the paths a publish names (entries, the media they use, and
+  `plainwrite.json` when the owner commits it); to the media branch the one file an upload names. A test checks the tree of every commit against
+  its change set.
 - **No publish replaces a file whose blob changed since its draft began** without the person choosing so on the conflict screen (§10.2).
 - **A file is written back byte for byte except where it was edited** (§7.2). A round-trip test runs over a corpus of real Astro entries.
 - **A GitHub token is never sent to the browser, never logged, and never shown back** after it is saved. It is stored through `src/crypto/` and
   used only by `src/provider/`.
-- **Every write to GitHub is the act of a member allowed to publish** (§12), decided in `src/access/` before `src/tokens/` chooses a token.
+- **Every write to GitHub, an upload included, is the act of a member allowed to publish** (§12), decided in `src/access/` before `src/tokens/`
+  chooses a token.
 - **Logs hold no entry content, field value, file path's text, token or email:** a project id, an entry id, a kind of failure, a status and a
   duration.
 - **A job claims its work in the database** and is safe to run twice and from two processes.

@@ -32,8 +32,9 @@ use a sandbox GitHub repository with a fine-grained and a classic token. To conf
 - **GitHub, tokens:** which fine-grained permissions each call needs; whether a fine-grained token can read check runs, statuses and deployments; a
   way to know a token may write without writing (else the unreferenced-blob check of §11.2); how expiry is reported; the rate limits as seen.
 - **Hosts:** what Cloudflare, Netlify, Vercel and GitHub Pages report on a commit (statuses, checks, deployments), recorded as fixtures.
-- **A media branch** (`DESIGN.md` §21 #14), for each of those hosts: whether a push to a branch other than the site's builds a preview, and
-  whether a skip flag at the start of the commit message (`[skip ci]`) stops it.
+- **The media branch** (`DESIGN.md` §9): that the API makes a branch whose first commit has no parent, and that a commit on the site's branch may
+  name a blob only the media branch holds. For each of those hosts, whether a push to a branch other than the site's builds it, and whether
+  `[skip ci]` at the start of the commit message stops it; for Vercel, whether a `vercel.json` on the media branch itself stops it.
 
 **Accepts when:** every question has an answer with its source and date, the design's "confirmed by the spike" lines are updated to say what was
 found, and any answer that changes a decision is brought to the owner before the tasks that depend on it start.

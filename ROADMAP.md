@@ -11,7 +11,8 @@ first row not done, with its dependencies met, is what the order recommends.
 
 _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a decision · ➖ Superseded_
 
-_Priority:_ **P0** nothing else can stand without it · **P1** the product · **P2** needed before the release · **P3** can follow the release if it must
+_Priority:_ **P0** nothing else can stand without it · **P1** the product · **P2** needed before the release · **P3** can follow the release if it
+must
 
 ## How this is ordered
 
@@ -119,13 +120,13 @@ status read.
 | --- | ------------------------------- | -------------------------------- | -------- | ----------------------- | ------ |
 | 34  | [7.1](docs/epics/publishing.md) | Drafts                           | P0       | 6.2, 3.2                | 📋     |
 | 35  | [7.2](docs/epics/publishing.md) | New, renamed and deleted entries | P0       | 7.1                     | 📋     |
-| 36  | [7.3](docs/epics/publishing.md) | Media                            | P0       | 7.1, 4.1                | 🚧     |
+| 36  | [7.3](docs/epics/publishing.md) | Media                            | P0       | 4.4                     | 🚧     |
 | 37  | [7.4](docs/epics/publishing.md) | Publish                          | P0       | 7.2, 7.3, 4.4, 6.3, 2.5 | 📋     |
 | 38  | [7.5](docs/epics/publishing.md) | Conflicts                        | P0       | 7.4, 13.2               | 📋     |
 | 39  | [7.6](docs/epics/publishing.md) | Ready for review                 | P2       | 7.1                     | 📋     |
 | 40  | [4.5](docs/epics/github.md)     | Build status                     | P1       | 4.1                     | 📋     |
 
-7.3 waits on `DESIGN.md` §21 #14 (the media library).
+7.3 waits on `DESIGN.md` §21 #15 (taking a file out of the library).
 
 ### Milestone H — The screens
 
@@ -134,7 +135,7 @@ status read.
 | #   | ID                           | Task                           | Priority | Depends on                   | Status |
 | --- | ---------------------------- | ------------------------------ | -------- | ---------------------------- | ------ |
 | 41  | [8.1](docs/epics/screens.md) | The frame and home             | P1       | 3.1, 2.1                     | 📋     |
-| 42  | [8.2](docs/epics/screens.md) | A project and a collection     | P1       | 8.1, 6.1, 4.5                | 📋     |
+| 42  | [8.2](docs/epics/screens.md) | A project and a collection     | P1       | 8.1, 6.1, 4.5, 7.3           | 📋     |
 | 43  | [8.3](docs/epics/screens.md) | An entry                       | P1       | 8.2, 6.4, 6.5, 6.6, 7.1, 7.3 | 📋     |
 | 44  | [8.4](docs/epics/screens.md) | Publish, conflicts and history | P1       | 8.3, 7.4, 7.5                | 📋     |
 | 45  | [8.5](docs/epics/screens.md) | Project settings               | P1       | 8.2, 4.3, 3.3, 3.4, 5.4      | 📋     |
@@ -149,7 +150,7 @@ status read.
 | 47  | [2.2](docs/epics/accounts.md) | Sign-in through core            | P0       | 2.1           | 📋     |
 | 48  | [2.3](docs/epics/accounts.md) | Core's notices                  | P0       | 2.2, 2.4      | 📋     |
 | 49  | [9.1](docs/epics/suite.md)    | Core's bell, email and activity | P2       | 2.2, 7.6, 4.2 | 📋     |
-| 50  | [9.2](docs/epics/suite.md)    | Export of an account            | P2       | 7.3, 2.5      | 📋     |
+| 50  | [9.2](docs/epics/suite.md)    | Export of an account            | P2       | 7.1, 2.5      | 📋     |
 
 ### Milestone J — Release 0.1.0
 

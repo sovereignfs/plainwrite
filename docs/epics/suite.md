@@ -26,9 +26,9 @@ Plainwrite's bell.
 
 #### 📋 9.2 — Export of an account
 
-**Goal:** a person's data in one file. **Design:** §16. **Depends on:** 7.3, 2.5.
+**Goal:** a person's data in one file. **Design:** §16. **Depends on:** 7.1, 2.5.
 
-**Technical:** a zip of a JSON file (account, memberships, commit identity, drafts last written by the person) and those drafts' media; never a
-token; a claimed job; core's export endpoint once the manifest asks for it.
+**Technical:** a JSON file (account, memberships, commit identity, drafts last written by the person); never a token, and no media, which are in
+the repositories; a claimed job; core's export endpoint once the manifest asks for it.
 
 **Accepts when:** an export holds what §16 lists, no token in any form, and a person with no drafts gets a file with their account alone.
