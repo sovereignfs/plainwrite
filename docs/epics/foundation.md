@@ -150,7 +150,7 @@ network.
 
 **Accepts when:** each Compose setup boots from the image and answers health.
 
-#### 📋 1.9 — A fake GitHub for tests
+#### ✅ 1.9 — A fake GitHub for tests
 
 **Goal:** an in-process GitHub that answers the calls the provider makes, so every task tests against it. **Design:** §10.1, §11.1.
 **Depends on:** 1.2.
@@ -161,3 +161,11 @@ deployments, rate-limit headers, token kinds and their permissions, and expiry h
 spike's recorded answers (5.1), kept as fixtures. A test switch makes it fail any call once.
 
 **Accepts when:** a test makes a commit of three files on the fake, reads them back at the new head, and sees a racing ref update refused.
+
+**Done as** (2026-11-28): `src/testing/github/`, an HTTP server on the local machine holding repositories in memory, with Git's own object
+hashing: refs (a branch made, a non-forced update refusing what is not a fast forward), trees (recursive, cut short on demand), blobs, commits
+(with no parent too, author and committer), branch protection, statuses, check runs, deployments, ETags, rate-limit and token-expiry headers,
+classic and fine-grained tokens, and a failure planted for one call. A small Astro site of its own to start from, and a site checked out on
+this machine listed when `PLAINWRITE_TEST_SITE_DIR` names it. Its answers follow GitHub's documentation; recorded answers come with the spike
+(5.1), and the protection and permission messages are its to confirm. Verified: its trees equal Git's own for the sample and for the owner's
+sample site; the fast-forward test failing with the check removed.

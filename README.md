@@ -32,7 +32,8 @@ types, tests and the manifest check. CI also builds the app, checks the migratio
 fresh start on sqld, a SQLite file and PostgreSQL.
 
 The tests use a throwaway SQLite file. To run them against another database, set `PLAINWRITE_TEST_DB_DIALECT` and the address
-(`src/db/test-support.ts`); **they empty it.** `pnpm build && pnpm boot-check` starts the built server on the database your settings name
+(`src/db/test-support.ts`); **they empty it.** GitHub is never called: the tests use a fake one (`src/testing/github/`), and also list a
+site checked out on your machine when `PLAINWRITE_TEST_SITE_DIR` names its folder. `pnpm build && pnpm boot-check` starts the built server on the database your settings name
 and waits for it to answer.
 
 ## Run it on your machine
