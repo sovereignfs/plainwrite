@@ -376,6 +376,8 @@ Data API:
 6. move the branch to it **without forcing** it. If the branch moved meanwhile, go back to step 1 once; if any of the drafts' files changed in the
    commits that arrived, that is a conflict.
 
+**Nothing is ever written under `.git` or `.github`,** whatever asks: a workflow written there would run with the repository's secrets.
+
 A publish is all or nothing: a failure at any step leaves the branch as it was and every draft as it was. The publish is recorded (`publish` row)
 with its commit, who published, and what it held. Its drafts are then deleted.
 

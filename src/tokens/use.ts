@@ -27,8 +27,17 @@ export type WithRepository<T> =
   /** Not a member, or a role that may not: one answer, and no token is looked for. */
   | { readonly status: 'not-found'; readonly error: typeof NOT_FOUND };
 
+/** What a caller may know of the token chosen for it: enough to name a commit's committer, and to record whose it was. */
+export interface UsedToken {
+  readonly id: string;
+  readonly login: string;
+  readonly githubId: number;
+}
+
 interface Row {
   id: string;
+  login: string;
+  githubId: number | string;
   personId: string;
   secret: string;
   state: Candidate['state'];
@@ -45,7 +54,7 @@ export async function withRepository<T>(
   personId: string,
   projectId: string,
   purpose: Purpose,
-  work: (provider: Provider, project: Project) => Promise<T>,
+  work: (provider: Provider, project: Project, token: UsedToken) => Promise<T>,
   now: () => number = Date.now,
 ): Promise<WithRepository<T>> {
   const { database } = deps;
@@ -53,7 +62,8 @@ export async function withRepository<T>(
   // Only the two tokens that may be chosen are read, and only for someone whose role allows the operation.
   const rows = await dbAll<Row>(
     database,
-    sql`SELECT t.id AS id, t.person_id AS "personId", t.secret AS secret, t.state AS state, t.expires_at AS "expiresAt",
+    sql`SELECT t.id AS id, t.login AS login, t.github_id AS "githubId", t.person_id AS "personId", t.secret AS secret,
+               t.state AS state, t.expires_at AS "expiresAt",
                t.last_used_at AS "lastUsedAt", CASE WHEN t.person_id = p.owner_id THEN 1 ELSE 0 END AS "isOwners"
         FROM ${appTable(database, 'github_token')} AS t
         JOIN ${appTable(database, 'project')} AS p ON p.id = t.project_id
@@ -82,7 +92,11 @@ export async function withRepository<T>(
 
   const provider = deps.provider(openToken(row.secret, row.id, deps.ring), project.repository);
   try {
-    const value = await work(provider, project);
+    const value = await work(provider, project, {
+      id: row.id,
+      login: row.login,
+      githubId: Number(row.githubId),
+    });
     await noteUse(database, row, provider.expiresAt(), now());
     return { status: 'done', value, tokenId: row.id };
   } catch (error) {

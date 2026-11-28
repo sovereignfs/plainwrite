@@ -49,6 +49,9 @@ function filesOf(entries: readonly Entry[], prefix: string): TreeFile[] {
     }));
 }
 
+/** A branch's name in an address: each part on its own, so that a slash in it stays a slash. */
+const refPath = (branch: string) => branch.split('/').map(encodeURIComponent).join('/');
+
 const optional = (value: unknown): string | undefined =>
   typeof value === 'string' && value !== '' ? value : undefined;
 
@@ -82,8 +85,15 @@ export function githubProvider({ repository, ...options }: GitHubOptions): Provi
   const { owner, name } = repository;
   checked(isOwner(owner) && isRepositoryName(name));
   const client = new GitHubClient(options);
+  const base = `/repos/${owner}/${name}`;
   const get = async <T>(path: string, changes = true) =>
-    (await client.get(`/repos/${owner}/${name}${path}`, { changes })) as T;
+    (await client.get(`${base}${path}`, { changes })) as T;
+  /** Writes an object to the repository and answers its SHA. */
+  const made = async (path: string, body: unknown) => {
+    const { sha } = (await client.send(`${base}${path}`, body)) as { sha: string };
+    checked(isSha(sha));
+    return sha;
+  };
   /** What is named by its SHA, and so is the same whenever it is read. */
   const fixed = <T>(path: string) => get<T>(path, false);
 
@@ -149,13 +159,44 @@ export function githubProvider({ repository, ...options }: GitHubOptions): Provi
       return { login, id, kind, expiresAt };
     },
 
-    async createBlob(bytes) {
-      const { sha } = (await client.post(`/repos/${owner}/${name}/git/blobs`, {
-        content: Buffer.from(bytes).toString('base64'),
-        encoding: 'base64',
-      })) as { sha: string };
-      checked(isSha(sha));
-      return sha;
+    createBlob: (bytes) =>
+      made('/git/blobs', { content: Buffer.from(bytes).toString('base64'), encoding: 'base64' }),
+
+    async createTree(base, changes) {
+      checked(base === undefined || isSha(base));
+      const tree = changes.map((change) => {
+        checked(change.sha === null || isSha(change.sha));
+        const mode = change.sha !== null && change.executable ? EXECUTABLE : REGULAR;
+        return { path: change.path, mode, type: 'blob', sha: change.sha };
+      });
+      return made('/git/trees', { ...(base ? { base_tree: base } : {}), tree });
+    },
+
+    async createCommit({ tree, parents, author, committer, message }) {
+      checked(isSha(tree) && parents.every(isSha));
+      const person = ({ name, email }: { name: string; email: string }) => ({ name, email });
+      return made('/git/commits', {
+        tree,
+        parents,
+        message,
+        // Both set, always: with no committer GitHub takes the author, and with neither the token's account (DESIGN.md §11.5).
+        author: person(author),
+        committer: person(committer),
+      });
+    },
+
+    async moveBranch(branch, sha) {
+      checked(isBranch(branch) && isSha(sha));
+      await client.send(
+        `${base}/git/refs/heads/${refPath(branch)}`,
+        { sha, force: false },
+        'PATCH',
+      );
+    },
+
+    async createBranch(branch, sha) {
+      checked(isBranch(branch) && isSha(sha));
+      await client.send(`${base}/git/refs`, { ref: `refs/heads/${branch}`, sha });
     },
 
     async repository() {
@@ -177,9 +218,9 @@ export function githubProvider({ repository, ...options }: GitHubOptions): Provi
 
     async head(branch) {
       checked(isBranch(branch));
-      // Each part of the name on its own: a slash in a branch's name stays a slash.
-      const path = branch.split('/').map(encodeURIComponent).join('/');
-      const ref = await get<{ object: { type: string; sha: string } }>(`/git/ref/heads/${path}`);
+      const ref = await get<{ object: { type: string; sha: string } }>(
+        `/git/ref/heads/${refPath(branch)}`,
+      );
       checked(ref.object?.type === 'commit' && isSha(ref.object.sha));
       return ref.object.sha;
     },

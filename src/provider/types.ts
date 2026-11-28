@@ -45,11 +45,28 @@ export interface TreeListing {
   readonly folders: readonly string[] | null;
 }
 
-export interface Signature {
+export interface Person {
   readonly name: string;
   readonly email: string;
+}
+
+export interface Signature extends Person {
   /** ISO 8601. */
   readonly date: string;
+}
+
+/** What a new tree changes of the one it is made on. */
+export type TreeChange =
+  | { readonly path: string; readonly sha: string; readonly executable?: boolean }
+  | { readonly path: string; readonly sha: null };
+
+export interface NewCommit {
+  readonly tree: string;
+  /** None begins a history of its own. */
+  readonly parents: readonly string[];
+  readonly author: Person;
+  readonly committer: Person;
+  readonly message: string;
 }
 
 export interface Commit {
@@ -98,6 +115,17 @@ export interface Provider {
   blob(sha: string): Promise<Uint8Array>;
   /** Writes a file's bytes to the repository, on no branch, and answers their SHA. */
   createBlob(bytes: Uint8Array): Promise<string>;
+  /** A tree made of another's files with these changes, or of these alone. */
+  createTree(base: string | undefined, changes: readonly TreeChange[]): Promise<string>;
+  /** A commit on no branch yet. */
+  createCommit(commit: NewCommit): Promise<string>;
+  /**
+   * Moves a branch to a commit that follows from where it is, and never by force: where it has moved meanwhile, it is left as it is and
+   * this is `moved`.
+   */
+  moveBranch(branch: string, sha: string): Promise<void>;
+  /** Begins a branch at a commit; `moved` where there is one of that name already. */
+  createBranch(branch: string, sha: string): Promise<void>;
   /** What a build said of a commit; `null` where this token may not read it. */
   statuses(sha: string): Promise<readonly CommitStatus[] | null>;
   checkRuns(sha: string): Promise<readonly CheckRun[] | null>;

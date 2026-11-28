@@ -69,7 +69,7 @@ export class GitHubClient {
   private readonly memory: ClientMemory;
   private readonly now: () => number;
   private readonly sleep: (ms: number) => Promise<void>;
-  private readonly send: typeof fetch;
+  private readonly fetch: typeof fetch;
   /** When the token ends, as the last answer that said so had it. */
   expiresAt: number | undefined;
 
@@ -81,12 +81,13 @@ export class GitHubClient {
     this.memory = options.memory ?? shared();
     this.now = options.now ?? Date.now;
     this.sleep = options.sleep ?? wait;
-    this.send = options.fetch ?? fetch;
+    this.fetch = options.fetch ?? fetch;
   }
 
-  /** The answer to a `POST` of a body as JSON, to a path as `get` takes one. */
-  async post(path: string, body: unknown): Promise<unknown> {
-    const response = await this.request(path, { 'content-type': 'application/json' }, body);
+  /** The answer to a `POST` or `PATCH` of a body as JSON, to a path as `get` takes one. */
+  async send(path: string, body: unknown, method: 'POST' | 'PATCH' = 'POST'): Promise<unknown> {
+    const headers = { 'content-type': 'application/json' };
+    const response = await this.request(path, headers, { method, body });
     return this.parse(await this.read(response), response.status);
   }
 
@@ -129,7 +130,7 @@ export class GitHubClient {
   private async request(
     path: string,
     headers: Record<string, string>,
-    body?: unknown,
+    write?: { method: 'POST' | 'PATCH'; body: unknown },
   ): Promise<Response> {
     const limit = this.memory.limits.get(this.#fingerprint);
     if (limit && limit.resetAt > this.now()) {
@@ -141,8 +142,8 @@ export class GitHubClient {
     }
     let response: Response;
     try {
-      response = await this.send(`${this.apiUrl}${path}`, {
-        ...(body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
+      response = await this.fetch(`${this.apiUrl}${path}`, {
+        ...(write ? { method: write.method, body: JSON.stringify(write.body) } : {}),
         headers: {
           accept: 'application/vnd.github+json',
           authorization: `Bearer ${this.#token}`,
@@ -219,6 +220,17 @@ export class GitHubClient {
       // No sentence of GitHub's own: the kind says enough.
     }
     const details = { status, said };
+    // How a branch's protection words its refusal is GitHub's, and unconfirmed (research 0001 §4).
+    const protection =
+      /pull request|protected branch|verified signature|rule violation|required status check/i.test(
+        said ?? '',
+      );
+    if ((status === 403 || status === 422 || status === 409) && protection) {
+      return new ProviderError('protected', details);
+    }
+    if (status === 422 && /not a fast forward|reference already exists/i.test(said ?? '')) {
+      return new ProviderError('moved', details);
+    }
     if (status === 403 || status === 429) {
       const after = headers.get('retry-after');
       const spent = headers.get('x-ratelimit-remaining') === '0';
@@ -237,9 +249,6 @@ export class GitHubClient {
     // 409 is how a repository with no commit answers for its branches and trees.
     if (status === 404 || status === 409 || status === 410) {
       return new ProviderError('not-found', details);
-    }
-    if (status === 422 && /pull request|protected branch|verified signature/i.test(said ?? '')) {
-      return new ProviderError('protected', details);
     }
     return new ProviderError('unavailable', details);
   }

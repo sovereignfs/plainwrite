@@ -75,7 +75,7 @@ repository: the role in the statement that reads the tokens, one chosen, opened 
 answers 401 to marked refused. Turning sharing off raises `sharing-off` for each member who may publish and has no working token. **Left
 out:** recording whose token a publish used (7.4's `publish` row); delivering the notice (8.1, 9.1).
 
-#### 📋 4.4 — One commit of many files
+#### ⏳ 4.4 — One commit of many files
 
 **Goal:** write a set of changes as one commit with a chosen author and committer, or nothing. **Design:** §10.1, §11.5. **Depends on:** 4.1, 4.3.
 
@@ -87,6 +87,13 @@ retry; branch protection reported in words.
 **Accepts when:** against the fake, a commit holds exactly its change set, names both people, a racing update is reported and leaves the branch as
 it was, and a protected branch's refusal reaches the caller as "protected"; the same is shown once against a real sandbox repository with a test
 token (`PLAINWRITE_TEST_GITHUB_*`, skipped without it).
+
+**So far:** `writeCommit` (`src/publish/commit.ts`): blobs, a tree on the head's, a commit that follows it with the author and committer both
+set, and the branch moved without force; with no head it begins a branch of its own, for the media library. A moved branch is the provider's new
+`moved`, a protected one `protected` with GitHub's sentence, and either leaves the branch as it was. Paths are checked, and nothing is written
+under `.git` or `.github` (`paths.ts`). The committer is the token's account under its GitHub no-reply address. **Waits for the sandbox:** the
+live test (`src/publish/live.test.ts`) is written, is skipped without `PLAINWRITE_TEST_GITHUB_TOKEN` and `_REPOSITORY`, and **has never run**, so
+nothing here has met real GitHub (research 0001 §4). The owner deferred the sandbox on 2026-11-28.
 
 #### 📋 4.5 — Build status
 

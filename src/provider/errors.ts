@@ -4,11 +4,12 @@
  * the request or the rest of the answer.
  */
 export type ProviderErrorKind =
-  'no-access' | 'not-found' | 'protected' | 'rate-limited' | 'unavailable';
+  'no-access' | 'not-found' | 'moved' | 'protected' | 'rate-limited' | 'unavailable';
 
 const WORDS: Readonly<Record<ProviderErrorKind, string>> = {
   'no-access': 'GitHub does not allow this token to do that.',
   'not-found': 'GitHub has nothing there that this token can see.',
+  moved: 'The branch moved while the commit was being made.',
   protected: 'The branch is protected, and does not take this commit.',
   'rate-limited': 'This token has made all the requests GitHub allows it for now.',
   unavailable: 'GitHub could not be reached.',

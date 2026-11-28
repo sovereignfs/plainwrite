@@ -6,8 +6,9 @@ in [`docs/epics/`](docs/epics/README.md). Phase 1 is run leg by leg by [workstre
 milestones.
 
 State as of 2026-11-28: **milestones A, B and C are done,** and GitHub and the site's model (leg 4) are under way: a project's owner connects a
-repository with a token, and nothing is read from it or written to it for a person yet. Every question raised so far is settled (`DESIGN.md` §22).
-The first row not done, with its dependencies met, is what the order recommends.
+repository with a token, and a commit can be written to it, shown so far only against the fake GitHub; 4.4, and with it milestone D, waits for a
+sandbox repository. Every question raised so far is settled (`DESIGN.md` §22). The first row not done, with its dependencies met, is what the
+order recommends.
 
 _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a decision · ➖ Superseded_
 
@@ -78,7 +79,7 @@ lands on the fake and on a sandbox repository.
 | 16  | [4.1](docs/epics/github.md)   | The provider and its reads                | P0       | 1.9, 5.1   | ✅     |
 | 17  | [4.2](docs/epics/github.md)   | Tokens: storing, checking, expiry         | P0       | 4.1, 3.2   | ✅     |
 | 18  | [4.3](docs/epics/github.md)   | Sharing, and choosing a token             | P0       | 4.2        | ✅     |
-| 19  | [4.4](docs/epics/github.md)   | One commit of many files                  | P0       | 4.1, 4.3   | 📋     |
+| 19  | [4.4](docs/epics/github.md)   | One commit of many files                  | P0       | 4.1, 4.3   | ⏳     |
 | 20  | [3.4](docs/epics/projects.md) | Hand-over, removal and deleting a project | P1       | 3.2, 4.2   | 📋     |
 | 21  | [2.4](docs/epics/accounts.md) | Deleting an account                       | P0       | 3.4, 4.2   | 📋     |
 

@@ -15,7 +15,7 @@ repository with a token, from which nothing is yet read, on the suite's app temp
 | `sovereign.manifest.json`                        | The manifest, the one copy: what the instance needs to know to host it (its address paths, the scopes it asks for, its port and health path) |
 | `app/`                                           | The pages and routes                                                                                                                         |
 | `src/auth/`                                      | The sign-in ([`@sovereignfs/auth`](https://www.npmjs.com/package/@sovereignfs/auth)): its ways in, who may sign up, the session, its store   |
-| `src/provider/`                                  | GitHub behind one interface: reads, kept by commit (writing comes next)                                                                      |
+| `src/provider/`, `src/publish/`                  | GitHub behind one interface, reads kept by commit; and writing a set of changes as one commit with its author and committer                  |
 | `src/tokens/`, `src/crypto/`                     | GitHub tokens: checked when saved, sealed under the server's key, never shown back; their owners told before they end                        |
 | `src/projects/`, `src/access/`                   | Projects, and who may use what: the list of every page, route and action, and the condition that holds a statement to a project's members    |
 | `src/people/`, `src/mail/`                       | The person each account makes, and the mail that confirms an address, resets a password and invites                                          |
@@ -34,6 +34,9 @@ repository with a token, from which nothing is yet read, on the suite's app temp
 `pnpm run verify` runs what the pre-push hook and CI run before a change goes out: formatting (`pnpm format` fixes it), linting,
 types, tests and the manifest check. CI also builds the app, checks the migrations match the schemas, and runs the data layer and a
 fresh start on sqld, a SQLite file and PostgreSQL.
+
+One test writes to real GitHub and is skipped unless `PLAINWRITE_TEST_GITHUB_TOKEN` and `PLAINWRITE_TEST_GITHUB_REPOSITORY` (`owner/name`)
+name a token and a sandbox repository kept for it; it makes a branch under `plainwrite-test/` and leaves it there. It has not been run yet.
 
 The tests use a throwaway SQLite file. To run them against another database, set `PLAINWRITE_TEST_DB_DIALECT` and the address
 (`src/db/test-support.ts`); **they empty it.** GitHub is never called: the tests use a fake one (`src/testing/github/`), and also list a
