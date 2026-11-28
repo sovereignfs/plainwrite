@@ -15,6 +15,7 @@ repository, on the suite's app template.
 | `sovereign.manifest.json`                        | The manifest, the one copy: what the instance needs to know to host it (its address paths, the scopes it asks for, its port and health path) |
 | `app/`                                           | The pages and routes                                                                                                                         |
 | `src/auth/`                                      | The sign-in ([`@sovereignfs/auth`](https://www.npmjs.com/package/@sovereignfs/auth)): its ways in, who may sign up, the session, its store   |
+| `src/provider/`                                  | GitHub behind one interface: reads, kept by commit (writing comes next)                                                                      |
 | `src/projects/`, `src/access/`                   | Projects, and who may use what: the list of every page, route and action, and the condition that holds a statement to a project's members    |
 | `src/people/`, `src/mail/`, `src/crypto/`        | The person each account makes; the mail that confirms an address and resets a password; and sealing what is stored (core's refresh tokens)   |
 | `src/sovereign/`, `app/api/sovereign/`           | Core's back-channel logout, its notice that a person deleted their account, and its request for a person's export                            |

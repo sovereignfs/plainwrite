@@ -132,6 +132,33 @@ export class FakeRepository {
     this.protections.set(branch, protection);
   }
 
+  /** Commits a symbolic link, which GitHub lists as a blob holding the path it points to. */
+  link(path: string, target: string): string {
+    return this.entry(path, { mode: '120000', sha: this.objects.blob(Buffer.from(target)) });
+  }
+
+  /** Commits a submodule: an entry naming a commit of another repository. */
+  submodule(path: string, sha = 'f'.repeat(40)): string {
+    return this.entry(path, { mode: '160000', sha });
+  }
+
+  private entry(path: string, entry: FileEntry): string {
+    const files = this.files();
+    files.set(path, entry);
+    const parent = this.head();
+    const who = { ...SOMEONE, date: this.now() };
+    const sha = this.objects.put({
+      type: 'commit',
+      tree: this.objects.tree(files),
+      parents: parent === undefined ? [] : [parent],
+      author: who,
+      committer: who,
+      message: 'Change',
+    });
+    this.refs.set(this.defaultBranch, sha);
+    return sha;
+  }
+
   /** What the site's host says of a commit. */
   report(
     sha: string,

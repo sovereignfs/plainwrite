@@ -104,3 +104,23 @@ export const invitation = sqliteTable(
     index('invitation_project_idx').on(table.projectId),
   ],
 );
+
+/**
+ * What was read of a project's repository, kept by the SHA it was read at, which never changes (DESIGN.md §5, §7.1): a cache and nothing
+ * else, so deleting any of it loses nothing. Keyed by the project too, so that what one project's token read is only that project's, and a
+ * project's deletion takes its rows. Pruned when long unread.
+ */
+export const repoCache = sqliteTable(
+  'repo_cache',
+  {
+    projectId: ref('project_id').notNull(),
+    kind: text('kind').notNull(),
+    sha: text('sha').notNull(),
+    value: text('value').notNull(),
+    readAt: epochMs('read_at').notNull(),
+  },
+  (table) => [
+    primaryKey({ name: 'repo_cache_pk', columns: [table.projectId, table.kind, table.sha] }),
+    index('repo_cache_read_at_idx').on(table.readAt),
+  ],
+);

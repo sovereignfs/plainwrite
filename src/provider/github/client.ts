@@ -1,0 +1,183 @@
+import { createHash } from 'node:crypto';
+import { ProviderError } from '../errors';
+
+/**
+ * GitHub's REST API with one token (DESIGN.md §11.1): conditional requests, the rate limit, a timeout, and errors as the few kinds of
+ * `errors.ts`. **This is the only code that holds a token in memory,** in a field nothing can read or print; what is remembered between
+ * requests is keyed by the token's hash.
+ */
+const TIMEOUT_MS = 15_000;
+const API_VERSION = '2022-11-28';
+/** Below this many requests left, each one waits a moment first, so that a burst does not spend the last of them at once. */
+export const LOW_REMAINING = 100;
+const SLOWED_MS = 500;
+/** Answers kept for asking again with their ETag: so many, and none larger than this. */
+const KEPT_ANSWERS = 500;
+const LARGEST_KEPT = 1024 * 1024;
+
+/** What is remembered between requests, for every client of this process: what GitHub last said of each token, and answers to ask again. */
+export interface ClientMemory {
+  readonly limits: Map<string, { remaining: number; resetAt: number }>;
+  readonly answers: Map<string, { etag: string; body: string }>;
+}
+
+export const newMemory = (): ClientMemory => ({ limits: new Map(), answers: new Map() });
+
+const KEY = Symbol.for('plainwrite.github');
+type Holder = { [KEY]?: ClientMemory };
+const shared = (): ClientMemory => ((globalThis as Holder)[KEY] ??= newMemory());
+
+export interface ClientOptions {
+  /** With no slash at its end. */
+  readonly apiUrl: string;
+  readonly token: string;
+  readonly timeoutMs?: number;
+  readonly memory?: ClientMemory;
+  readonly now?: () => number;
+  readonly sleep?: (ms: number) => Promise<void>;
+  readonly fetch?: typeof fetch;
+}
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+export class GitHubClient {
+  readonly #token: string;
+  readonly #fingerprint: string;
+  private readonly apiUrl: string;
+  private readonly timeoutMs: number;
+  private readonly memory: ClientMemory;
+  private readonly now: () => number;
+  private readonly sleep: (ms: number) => Promise<void>;
+  private readonly send: typeof fetch;
+
+  constructor(options: ClientOptions) {
+    this.#token = options.token;
+    this.#fingerprint = createHash('sha256').update(options.token).digest('hex');
+    this.apiUrl = options.apiUrl;
+    this.timeoutMs = options.timeoutMs ?? TIMEOUT_MS;
+    this.memory = options.memory ?? shared();
+    this.now = options.now ?? Date.now;
+    this.sleep = options.sleep ?? wait;
+    this.send = options.fetch ?? fetch;
+  }
+
+  /**
+   * The answer to a `GET` of a path under the API's address, which the caller has made of checked parts. Asked again with the ETag of the
+   * last answer: unchanged, it costs nothing of the rate limit.
+   */
+  async get(path: string): Promise<unknown> {
+    const key = `${this.#fingerprint} ${path}`;
+    const kept = this.memory.answers.get(key);
+    const response = await this.request(path, kept ? { 'if-none-match': kept.etag } : {});
+    if (response.status === 304 && kept) return JSON.parse(kept.body) as unknown;
+    const text = await this.read(response);
+    const body = this.parse(text, response.status);
+    const etag = response.headers.get('etag');
+    if (etag && text.length <= LARGEST_KEPT) this.keep(key, { etag, body: text });
+    return body;
+  }
+
+  private async request(path: string, headers: Record<string, string>): Promise<Response> {
+    const limit = this.memory.limits.get(this.#fingerprint);
+    if (limit && limit.resetAt > this.now()) {
+      // Known to be spent: GitHub is not asked, and counts nothing against the token.
+      if (limit.remaining <= 0) {
+        throw new ProviderError('rate-limited', { retryAt: limit.resetAt });
+      }
+      if (limit.remaining < LOW_REMAINING) await this.sleep(SLOWED_MS);
+    }
+    let response: Response;
+    try {
+      response = await this.send(`${this.apiUrl}${path}`, {
+        headers: {
+          accept: 'application/vnd.github+json',
+          authorization: `Bearer ${this.#token}`,
+          'user-agent': 'Plainwrite',
+          'x-github-api-version': API_VERSION,
+          ...headers,
+        },
+        // Never Next's cache of fetched answers: this one is one token's.
+        cache: 'no-store',
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+    } catch {
+      // What was thrown may hold the request: nothing of it is kept.
+      throw new ProviderError('unavailable');
+    }
+    this.note(response.headers);
+    if (response.ok || response.status === 304) return response;
+    throw await this.refusal(response);
+  }
+
+  private async read(response: Response): Promise<string> {
+    try {
+      return await response.text();
+    } catch {
+      throw new ProviderError('unavailable', { status: response.status });
+    }
+  }
+
+  private parse(text: string, status: number): unknown {
+    try {
+      return JSON.parse(text) as unknown;
+    } catch {
+      throw new ProviderError('unavailable', { status });
+    }
+  }
+
+  private note(headers: Headers): void {
+    const remaining = headers.get('x-ratelimit-remaining');
+    const reset = headers.get('x-ratelimit-reset');
+    if (remaining === null || reset === null) return;
+    this.memory.limits.set(this.#fingerprint, {
+      remaining: Number(remaining),
+      resetAt: Number(reset) * 1000,
+    });
+  }
+
+  private keep(key: string, answer: { etag: string; body: string }): void {
+    // Oldest first out: a map keeps the order its keys were set in.
+    this.memory.answers.delete(key);
+    this.memory.answers.set(key, answer);
+    if (this.memory.answers.size > KEPT_ANSWERS) {
+      const oldest = this.memory.answers.keys().next().value;
+      if (oldest !== undefined) this.memory.answers.delete(oldest);
+    }
+  }
+
+  /** What an answer that is not a success means. A 403 is a limit when GitHub says so, and otherwise a refusal of the token. */
+  private async refusal(response: Response): Promise<ProviderError> {
+    const { status, headers } = response;
+    let said: string | undefined;
+    try {
+      const { message } = (await response.json()) as { message?: unknown };
+      if (typeof message === 'string') said = message.slice(0, 300);
+    } catch {
+      // No sentence of GitHub's own: the kind says enough.
+    }
+    const details = { status, said };
+    if (status === 403 || status === 429) {
+      const after = headers.get('retry-after');
+      const spent = headers.get('x-ratelimit-remaining') === '0';
+      if (status === 429 || spent || after !== null || /rate limit/i.test(said ?? '')) {
+        const retryAt =
+          after !== null
+            ? this.now() + Number(after) * 1000
+            : spent
+              ? Number(headers.get('x-ratelimit-reset')) * 1000
+              : this.now() + 60_000;
+        return new ProviderError('rate-limited', { ...details, retryAt });
+      }
+      return new ProviderError('no-access', details);
+    }
+    if (status === 401 || status === 451) return new ProviderError('no-access', details);
+    // 409 is how a repository with no commit answers for its branches and trees.
+    if (status === 404 || status === 409 || status === 410) {
+      return new ProviderError('not-found', details);
+    }
+    if (status === 422 && /pull request|protected branch|verified signature/i.test(said ?? '')) {
+      return new ProviderError('protected', details);
+    }
+    return new ProviderError('unavailable', details);
+  }
+}

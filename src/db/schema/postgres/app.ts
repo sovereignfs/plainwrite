@@ -87,3 +87,19 @@ export const invitation = app.table(
     index('invitation_project_idx').on(table.projectId),
   ],
 );
+
+/** See `schema/sqlite/app.ts`. */
+export const repoCache = app.table(
+  'repo_cache',
+  {
+    projectId: ref('project_id').notNull(),
+    kind: text('kind').notNull(),
+    sha: text('sha').notNull(),
+    value: text('value').notNull(),
+    readAt: epochMs('read_at').notNull(),
+  },
+  (table) => [
+    primaryKey({ name: 'repo_cache_pk', columns: [table.projectId, table.kind, table.sha] }),
+    index('repo_cache_read_at_idx').on(table.readAt),
+  ],
+);

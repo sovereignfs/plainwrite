@@ -43,6 +43,8 @@ const instance = {
   PLAINWRITE_AUTH_SIGNUP: 'open',
   // The tests report each browser's address as a proxy in front of the instance would (e2e/helpers.ts).
   PLAINWRITE_AUTH_TRUSTED_PROXIES: '127.0.0.1,::1',
+  // The fake GitHub started beside the app: nothing here reaches the network.
+  PLAINWRITE_GITHUB_API_URL: `http://127.0.0.1:${PORTS.github}`,
 };
 
 mkdirSync(join(folder, 'mail'), { recursive: true });

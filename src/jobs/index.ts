@@ -1,8 +1,19 @@
 import type { Config } from '../config';
+import { getDatabase } from '../db/boot';
+import { pruneRepoCache } from '../provider/cache';
 import { JobRunner, realDeps, type JobDefinition, type RunnerDeps } from './runner';
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 /** Every job the app has. Each task that has one adds it here. */
-export const jobs: readonly JobDefinition[] = [];
+export const jobs: readonly JobDefinition[] = [
+  {
+    name: 'prune-repo-cache',
+    everyMs: DAY_MS,
+    runAtStart: true,
+    run: async ({ now }) => pruneRepoCache(await getDatabase(), now.getTime()),
+  },
+];
 
 /**
  * Starts the jobs, or says why not. `PLAINWRITE_WORKER=off` runs nothing in this process: when several share a database, one runs the jobs

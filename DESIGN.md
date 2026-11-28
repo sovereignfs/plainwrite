@@ -282,6 +282,7 @@ tree is read once per head (one recursive tree call), and an entry's fields are 
 then kept under the blob SHA.
 
 GitHub truncates a recursive tree past its limits; a truncated answer is read again folder by folder for the collections' folders only.
+Symbolic links and submodules are neither entries nor media, and are never followed.
 
 ### 7.2 The file: fields and body
 
@@ -598,7 +599,8 @@ and three-way merge view) is built there first (epic 13).
 
 Per account: as §14's account settings. Per project: as §14's project settings. Per operator, by environment: the shared names of
 `contracts/env.md` (the address, the sign-in, core, the database, mail), and Plainwrite's own: `PLAINWRITE_WORKER` (`on` or `off`),
-`PLAINWRITE_MIGRATIONS_DIR` and the limits of §17. `PLAINWRITE_ENCRYPTION_KEY` and `_PREVIOUS` encrypt tokens (§11.2). Each is declared once
+`PLAINWRITE_MIGRATIONS_DIR`, `PLAINWRITE_GITHUB_API_URL` (GitHub's own unless set; https, except on localhost, since every call carries a
+token to it) and the limits of §17. `PLAINWRITE_ENCRYPTION_KEY` and `_PREVIOUS` encrypt tokens (§11.2). Each is declared once
 through `@sovereignfs/config` (`src/config/`), given in `.env.example`, and read nowhere else; a wrong or missing one stops the server at
 start-up, naming it and never its value.
 

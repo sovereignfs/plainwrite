@@ -44,6 +44,7 @@ export interface Seen {
   readonly status: number;
 }
 
+const SUBMODULE = '160000';
 const RATE_LIMIT = 5000;
 const NOT_FOUND = 'Not Found';
 const NOT_ALLOWED = 'Resource not accessible by personal access token';
@@ -125,6 +126,9 @@ function listTree(repo: FakeRepository, tree: string, recursive: boolean, prefix
       const folder = { path, mode: entry.mode, type: 'tree', sha: entry.sha };
       return recursive ? [folder, ...listTree(repo, entry.sha, true, `${path}/`)] : [folder];
     }
+    // A submodule is a commit of another repository, which this one does not hold.
+    if (entry.mode === SUBMODULE)
+      return [{ path, mode: entry.mode, type: 'commit', sha: entry.sha }];
     const size = object(repo, entry.sha, 'blob').content.length;
     return [{ path, mode: entry.mode, type: 'blob', sha: entry.sha, size }];
   });
@@ -207,6 +211,14 @@ export class FakeGitHub {
       if (planted !== -1) {
         const [failure] = this.failures.splice(planted, 1) as [PlantedFailure];
         send(failure.status, { message: failure.message ?? 'Server Error' }, failure.headers);
+        return;
+      }
+
+      if (!request.headers['user-agent']) {
+        send(403, {
+          message:
+            'Request forbidden by administrative rules. Please make sure your request has a User-Agent header.',
+        });
         return;
       }
 
@@ -344,6 +356,7 @@ const ROUTES: readonly Route[] = [
     path: /^\/git\/ref\/heads\/(.+)$/,
     needs: ['contents', 'read'],
     answer: ({ repo, params: [branch = ''] }) => {
+      if (repo.refs.size === 0) throw new Refusal(409, 'Git Repository is empty.');
       const sha = repo.refs.get(branch);
       if (sha === undefined) throw new Refusal(404, NOT_FOUND);
       return { body: refBody(branch, sha) };

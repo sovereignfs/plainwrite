@@ -55,6 +55,7 @@ const TEXT = [
   'LIMIT_DRAFT_BODY_KB',
   'LIMIT_PROJECT_DRAFTS',
   'LIMIT_PUBLISH_FILES',
+  'GITHUB_API_URL',
 ] as const;
 
 export const PREFIX = 'PLAINWRITE_';

@@ -1,6 +1,7 @@
 import { type DatabaseSettings, resolveDatabase } from '../db/config';
 import { type Limits, resolveLimits } from '../limits/config';
 import { type MailSettings, resolveMail } from '../mail/config';
+import { type GitHubSettings, resolveGitHub } from '../provider/config';
 import { type Env, readEnvironment, type ReadFile } from './env';
 import { resolveSignIn, type SignInConfig } from './sign-in';
 import { checkOrigin } from './url';
@@ -19,6 +20,8 @@ export interface Config {
   readonly mail: MailSettings | undefined;
   /** The operator's limits (DESIGN.md §17). */
   readonly limits: Limits;
+  /** Where GitHub's API is. */
+  readonly github: GitHubSettings;
 }
 
 export type LoadResult =
@@ -59,10 +62,11 @@ export function loadConfig(env: Env, readFile?: ReadFile): LoadResult {
   const database = resolveDatabase(read, env.PGSSLROOTCERT, problems);
   const mail = resolveMail(read, problems);
   const limits = resolveLimits(read, problems);
+  const github = resolveGitHub(read, problems);
 
   if (problems.length > 0 || !url || !signIn || !database) return { ok: false, problems };
   return {
     ok: true,
-    config: { url, worker: worker !== 'off', signIn, database, mail, limits },
+    config: { url, worker: worker !== 'off', signIn, database, mail, limits, github },
   };
 }
