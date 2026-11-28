@@ -462,7 +462,7 @@ GitHub records an author and a committer for a commit, and the Git Data API lets
 
 - **Author:** the member who published (or, for a contributor's draft, its last writer). Their **commit identity** is a name and an email they set
   in their settings: by default their name in Plainwrite and a no-reply address made from their account,
-  `<person-id>@users.noreply.<PLAINWRITE_URL's host>`. Their sign-in email is used only if they choose it. A member who wants GitHub to link the
+  `<person-id>@users.noreply.<PLAINWRITE_URL's host>` (the host without its port). Their sign-in email is used only if they choose it. A member who wants GitHub to link the
   commit to their profile sets their GitHub email or GitHub's no-reply address for them.
 - **Committer:** the account the token belongs to, with its GitHub no-reply address (`<id>+<login>@users.noreply.github.com`), set explicitly so
   that GitHub shows the token's owner as the committer.

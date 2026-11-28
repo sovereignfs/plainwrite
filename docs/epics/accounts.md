@@ -70,7 +70,7 @@ removed; the `sub` link last. Reached from settings standalone (after the passwo
 **Accepts when:** a test seeding one row of every table finds nothing personal of the deleted account after, others' projects intact, and running
 it twice changes nothing more.
 
-#### 📋 2.5 — Commit identity
+#### ✅ 2.5 — Commit identity
 
 **Goal:** the name and email a member's commits carry. **Design:** §11.5. **Depends on:** 2.1.
 
@@ -78,3 +78,9 @@ it twice changes nothing more.
 never used unless the person chooses it.
 
 **Accepts when:** a new member has the default identity, can set their own, and the commit builder (7.4) reads it.
+
+**Done as:** `commitIdentity` (`src/people/identity.ts`), pure, gives a person's name and address as a commit carries them: what they set in
+`person.commit_name` and `commit_email`, and otherwise their name, cleaned of what git cannot carry, and
+`<person-id>@users.noreply.<host>`, the host without its port. `/account` shows it and sets each part, with a button that puts the sign-in
+address in the box, the only way it is ever used. The commit builder does not exist yet: that it reads the identity from this function is
+7.4's to check. **Left out:** the rest of the account settings (8.x).

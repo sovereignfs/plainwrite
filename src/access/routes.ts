@@ -28,6 +28,12 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'page',
+    address: '/account',
+    who: 'signed-in',
+    note: 'The person’s own account settings: the identity their commits carry.',
+  },
+  {
+    kind: 'page',
     address: '/forgot-password',
     who: 'public',
     note: 'Asking for a link to choose a new password; 404 without mail.',
@@ -133,6 +139,12 @@ export const ACCESS: readonly Access[] = [
     address: '/sw.js',
     who: 'public',
     note: 'The service worker, which keeps only what is the same for everyone.',
+  },
+  {
+    kind: 'action',
+    address: 'app/account/actions.ts#saveCommitIdentityAction',
+    who: 'signed-in',
+    note: 'Sets what the commits of the person acting carry, and nobody else’s.',
   },
   {
     kind: 'action',

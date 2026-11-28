@@ -76,3 +76,18 @@ export async function ensurePerson(
   if (!made) throw new Error('the person of an account could not be made');
   return made;
 }
+
+/** Sets what a person's commits carry (identity.ts); `null` is the default. The id is the session's person, never the request's. */
+export async function setCommitIdentity(
+  database: Database,
+  personId: string,
+  identity: { name: string | null; email: string | null },
+  now = Date.now(),
+): Promise<void> {
+  await dbRun(
+    database,
+    sql`UPDATE ${appTable(database, 'person')}
+        SET commit_name = ${identity.name}, commit_email = ${identity.email}, updated_at = ${now}
+        WHERE id = ${personId}`,
+  );
+}

@@ -47,6 +47,9 @@ export default async function Home() {
         </>
       )}
       <form action={signOut}>
+        <ButtonLink href="/account" variant="secondary">
+          Account
+        </ButtonLink>{' '}
         <ButtonLink href="/security" variant="secondary">
           Security
         </ButtonLink>{' '}

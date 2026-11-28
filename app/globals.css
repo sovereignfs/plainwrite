@@ -29,6 +29,7 @@ body {
 
 .page form {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--sv-space-2);
 }
 
@@ -83,4 +84,10 @@ body {
 .invitation > input,
 .invitation > [role] {
   justify-self: stretch;
+}
+
+/* A commit identity, as a commit writes it: one long word where it must be. */
+.identity {
+  overflow-wrap: anywhere;
+  font-weight: var(--sv-font-weight-semibold);
 }
