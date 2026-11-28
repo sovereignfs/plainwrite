@@ -408,3 +408,13 @@ describe('names that go into a request’s address', () => {
     expect(asked()).toBe(from);
   });
 });
+
+describe('asking for no folder of a tree too large to list at once', () => {
+  it('lists the root’s files all the same', async () => {
+    github.truncateTreesOver(2);
+    const listing = await provider().tree(repo.head() ?? '', []);
+    expect(listing.folders).toEqual([]);
+    expect(listing.files.map((file) => file.path)).toEqual(['plainwrite.json']);
+    github.truncateTreesOver(1_000_000);
+  });
+});

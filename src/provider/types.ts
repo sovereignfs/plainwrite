@@ -40,7 +40,7 @@ export interface TreeListing {
   readonly files: readonly TreeFile[];
   /**
    * `null` when every file of the commit is listed. Otherwise the tree was too large to list at once, and these folders are listed whole,
-   * with the files of the root and of the folders on the way to them.
+   * with the files of the folders on the way to them, and always those of the root, even when no folder was asked for.
    */
   readonly folders: readonly string[] | null;
 }

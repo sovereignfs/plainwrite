@@ -30,9 +30,10 @@ kind is shown by a test against the fake.
 per token's hash, the rate limit (nothing asked once spent; a moment's wait under 100 left), a timeout, Next's fetch cache off, and the five
 kinds of `errors.ts`, which carry GitHub's sentence and never the token or the request. Owner, repository, branch, SHA and folder are checked
 before they reach an address (`names.ts`). A tree lists regular files only, never a link or a submodule; one too large is read folder by
-folder. A report a token may not read is `null`. `repo_cache` (migration `0004_add_repo_cache`) and `cachedReads` keep trees and files up
-to 1 MB by project and SHA, and a daily job prunes what has not been read for 30 days. `PLAINWRITE_GITHUB_API_URL` points elsewhere, for
-GitHub Enterprise Server and the tests' fake, which now has links, submodules, an empty repository's 409 and the User-Agent it requires.
+folder, its root's files always among them, whatever folders are asked for. A report a token may not read is `null`. `repo_cache`
+(migration `0004_add_repo_cache`) and `cachedReads` keep trees and files up to 1 MB by project and SHA, and a daily job prunes what has not
+been read for 30 days. `PLAINWRITE_GITHUB_API_URL` points elsewhere, for GitHub Enterprise Server and the tests' fake, which now has
+links, submodules, an empty repository's 409 and the User-Agent it requires.
 **Left out:** writing (4.4); caching parsed configs (5.2, 5.3); nothing here has met real GitHub, whose answers the fake follows from its
 documentation and the spike.
 

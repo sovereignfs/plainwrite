@@ -226,6 +226,34 @@ describe(`a project’s site (${leg})`, () => {
     await expect(s.commit(minimal, view.sha)).resolves.toMatchObject({ ok: false });
   });
 
+  // A commit made from a head no page has listed: the listing it checks against is its own.
+  it('sees its file in a repository too large to list at once, after the branch has moved', async () => {
+    const s = await site(
+      Object.fromEntries([1, 2, 3, 4].map((n) => [`src/content/blog/${n}.md`, `${n}\n`])),
+    );
+    github.truncateTreesOver(2);
+    try {
+      await expect(s.view()).resolves.toMatchObject({ status: 'unset' });
+      // Someone adds the file after the page was opened: theirs stays.
+      s.repo.commit({ 'plainwrite.json': minimal });
+      const theirs = s.repo.head();
+      await expect(s.commit(minimal.replace('[]', '[ ]'), null)).resolves.toMatchObject({
+        ok: false,
+        error: expect.stringContaining('changed'),
+      });
+      expect(s.repo.head()).toBe(theirs);
+      // And a push that leaves the file as it was is no reason to refuse a change to it.
+      const view = await s.view();
+      if (view.status !== 'ready') throw new Error(`not ready: ${view.status}`);
+      s.repo.commit({ 'src/content/blog/5.md': '5\n' });
+      await expect(s.commit(minimal.replace('[]', '[ ]'), view.sha)).resolves.toMatchObject({
+        ok: true,
+      });
+    } finally {
+      github.truncateTreesOver(1_000_000);
+    }
+  });
+
   it('is written when the branch moves under it once, where the file did not change', async () => {
     const s = await site({ a: 'a' });
     github.failNext({ method: 'PATCH', status: 422, message: 'Update is not a fast forward' });

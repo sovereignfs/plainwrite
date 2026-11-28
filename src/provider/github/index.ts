@@ -132,6 +132,8 @@ export function githubProvider({ repository, ...options }: GitHubOptions): Provi
       for (const file of filesOf(tree.tree, prefix)) files.set(file.path, file);
       return tree;
     };
+    // The root's files are listed whatever is asked: a caller reads `plainwrite.json` there, and a file not listed reads as not there.
+    await listing(commitSha, '');
     for (const folder of wanted) {
       let sha: string | undefined = commitSha;
       let prefix = '';
