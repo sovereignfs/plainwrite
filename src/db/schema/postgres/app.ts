@@ -1,4 +1,4 @@
-import { index, pgSchema, text, uniqueIndex } from 'drizzle-orm/pg-core';
+import { index, primaryKey, pgSchema, text, uniqueIndex } from 'drizzle-orm/pg-core';
 import { APP_STORE } from '../../config';
 import { counter, epochMs, id, ref } from './columns';
 
@@ -34,5 +34,34 @@ export const person = app.table(
   (table) => [
     uniqueIndex('person_account_id_idx').on(table.accountId),
     uniqueIndex('person_core_sub_idx').on(table.coreSub),
+  ],
+);
+
+/** See `schema/sqlite/app.ts`. */
+export const project = app.table(
+  'project',
+  {
+    id: id('id'),
+    name: text('name').notNull(),
+    ownerId: ref('owner_id').notNull(),
+    createdAt: epochMs('created_at').notNull(),
+    updatedAt: epochMs('updated_at').notNull(),
+  },
+  (table) => [index('project_owner_id_idx').on(table.ownerId)],
+);
+
+/** See `schema/sqlite/app.ts`. */
+export const member = app.table(
+  'member',
+  {
+    projectId: ref('project_id').notNull(),
+    personId: ref('person_id').notNull(),
+    role: text('role').notNull(),
+    addedBy: ref('added_by'),
+    addedAt: epochMs('added_at').notNull(),
+  },
+  (table) => [
+    primaryKey({ name: 'member_pk', columns: [table.projectId, table.personId] }),
+    index('member_person_id_idx').on(table.personId),
   ],
 );

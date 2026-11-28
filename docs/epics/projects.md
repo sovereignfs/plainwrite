@@ -2,7 +2,7 @@
 
 ## Status
 
-📋 Planned.
+⏳ In progress.
 
 ## Overview
 
@@ -14,13 +14,21 @@ A project is one site: one repository, one branch, its members and its drafts. A
 
 ## Tasks
 
-#### 📋 3.1 — Projects
+#### ✅ 3.1 — Projects
 
 **Goal:** make, rename and list projects. **Design:** §12. **Depends on:** 2.1.
 
 **Technical:** `project`; a project is made with its name only and connected to a repository by 4.2 and 5.4; projects per person (§17).
 
 **Accepts when:** a person makes, renames and lists their projects, and the limit is refused in words.
+
+**Done as:** `project` and `member` (migration `0002_add_projects`) and their operations in `src/projects/`; a home page that lists them, a page
+to make one, each project's page, and its settings with the name, for its owner. `member` is made here, with the owner's row, so that no
+statement ever reaches a project any other way: `memberMay` (`src/access/membership.ts`) is that condition, so far with `view` and `manage`. A
+name is one line of 80 characters at most. The limit is counted inside the transaction after writing the maker's own row, which makes two at
+once take turns (a test fails without it on PostgreSQL). `app/not-found.tsx` says the same for an address with nothing at it and one that is
+not the person's. **Left out:** the repository's columns and `token_shared` (4.2, 4.3, 5.4); the other roles' operations and the access test of
+every route (3.2); the suite's frame (8.1).
 
 #### 📋 3.2 — Members and access: the permission in the statement
 

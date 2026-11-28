@@ -3,7 +3,8 @@
 Write for your static site in forms and a friendly editor, and publish straight to its GitHub repository. Plainwrite is a git-backed
 headless CMS, for Astro first and Jekyll later, and an app of the [Sovereign](https://github.com/sovereignfs/sovereign) suite.
 
-**It is being built, and does none of that yet.** What runs today is sign-in and an empty home page, on the suite's app template.
+**It is being built, and does none of that yet.** What runs today is sign-in, and projects that so far are only names, on the suite's app
+template.
 [DESIGN.md](DESIGN.md) says what Plainwrite will do, and [ROADMAP.md](ROADMAP.md) in what order.
 
 ## What is here
@@ -14,6 +15,7 @@ headless CMS, for Astro first and Jekyll later, and an app of the [Sovereign](ht
 | `sovereign.manifest.json`                        | The manifest, the one copy: what the instance needs to know to host it (its address paths, the scopes it asks for, its port and health path) |
 | `app/`                                           | The pages and routes                                                                                                                         |
 | `src/auth/`                                      | The sign-in ([`@sovereignfs/auth`](https://www.npmjs.com/package/@sovereignfs/auth)): its ways in, who may sign up, the session, its store   |
+| `src/projects/`, `src/access/`                   | Projects, and who may use what: the list of every page, route and action, and the condition that holds a statement to a project's members    |
 | `src/people/`, `src/mail/`, `src/crypto/`        | The person each account makes; the mail that confirms an address and resets a password; and sealing what is stored (core's refresh tokens)   |
 | `src/sovereign/`, `app/api/sovereign/`           | Core's back-channel logout, its notice that a person deleted their account, and its request for a person's export                            |
 | `instrumentation-node.ts`, `src/db/`             | The settings checked and the two stores made, opened and migrated when the server starts                                                     |

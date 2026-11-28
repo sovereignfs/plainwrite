@@ -1,0 +1,37 @@
+import { notFound } from 'next/navigation';
+import { may, ROLE_NAMES } from '@/src/access/membership';
+import { requirePerson } from '@/src/auth/session';
+import { getDatabase } from '@/src/db/boot';
+import { getProject } from '@/src/projects/projects';
+import { ButtonLink, PageHeader } from '../../ui';
+
+export const dynamic = 'force-dynamic';
+
+export default async function ProjectPage({ params }: { params: Promise<{ projectId: string }> }) {
+  const { projectId } = await params;
+  const { person } = await requirePerson(`/projects/${encodeURIComponent(projectId)}`);
+  const project = await getProject(await getDatabase(), person.id, projectId);
+  // Not a member, or no such project: the same answer.
+  if (!project) notFound();
+  return (
+    <main className="page">
+      <PageHeader
+        title={project.name}
+        action={
+          <ButtonLink href="/" variant="secondary">
+            All projects
+          </ButtonLink>
+        }
+      />
+      <p>Your role: {ROLE_NAMES[project.role]}.</p>
+      <p>Not connected to a repository yet.</p>
+      {may(project.role, 'manage') ? (
+        <p>
+          <ButtonLink href={`/projects/${project.id}/settings`} variant="secondary">
+            Settings
+          </ButtonLink>
+        </p>
+      ) : null}
+    </main>
+  );
+}

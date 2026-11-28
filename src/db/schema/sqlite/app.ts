@@ -1,4 +1,4 @@
-import { index, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { index, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { counter, epochMs, id, ref } from './columns';
 
 /**
@@ -41,5 +41,40 @@ export const person = sqliteTable(
   (table) => [
     uniqueIndex('person_account_id_idx').on(table.accountId),
     uniqueIndex('person_core_sub_idx').on(table.coreSub),
+  ],
+);
+
+/**
+ * A project (DESIGN.md §12): one site, under a name. The repository it is connected to comes with connecting it. `owner_id` is its one
+ * owner, who has a `member` row with that role as well.
+ */
+export const project = sqliteTable(
+  'project',
+  {
+    id: id('id'),
+    name: text('name').notNull(),
+    ownerId: ref('owner_id').notNull(),
+    createdAt: epochMs('created_at').notNull(),
+    updatedAt: epochMs('updated_at').notNull(),
+  },
+  (table) => [index('project_owner_id_idx').on(table.ownerId)],
+);
+
+/**
+ * Who is in a project, and as what (DESIGN.md §12). **Every statement that reaches something of a project joins this** (§5.2,
+ * `src/access/membership.ts`).
+ */
+export const member = sqliteTable(
+  'member',
+  {
+    projectId: ref('project_id').notNull(),
+    personId: ref('person_id').notNull(),
+    role: text('role').notNull(),
+    addedBy: ref('added_by'),
+    addedAt: epochMs('added_at').notNull(),
+  },
+  (table) => [
+    primaryKey({ name: 'member_pk', columns: [table.projectId, table.personId] }),
+    index('member_person_id_idx').on(table.personId),
   ],
 );

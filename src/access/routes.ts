@@ -40,6 +40,24 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'page',
+    address: '/projects/new',
+    who: 'signed-in',
+    note: 'Making a project, which its maker owns.',
+  },
+  {
+    kind: 'page',
+    address: '/projects/[projectId]',
+    who: 'member',
+    note: 'A project’s own page; anyone else gets not found.',
+  },
+  {
+    kind: 'page',
+    address: '/projects/[projectId]/settings',
+    who: 'owner',
+    note: 'A project’s settings; anyone but its owner gets not found.',
+  },
+  {
+    kind: 'page',
     address: '/security',
     who: 'signed-in',
     note: 'The person’s own password, link to core and sessions.',
@@ -115,6 +133,18 @@ export const ACCESS: readonly Access[] = [
     address: 'app/actions.ts#signOut',
     who: 'public',
     note: 'Ends the caller’s own session, if any, and goes on through core’s sign-out for one from core.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/actions.ts#createProjectAction',
+    who: 'signed-in',
+    note: 'Makes a project that the person acting owns, within their limit.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/actions.ts#renameProjectAction',
+    who: 'owner',
+    note: 'Renames a project; for anyone but its owner it is not found.',
   },
   {
     kind: 'action',

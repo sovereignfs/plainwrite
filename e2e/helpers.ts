@@ -3,16 +3,19 @@ import { expect, type Page, test as base } from '@playwright/test';
 /** What the browser tests share. */
 
 /**
- * `test`, with each test's browser at an address of its own, as the proxy in front of an instance would report it: the sign-in's rate limits
- * count by address, and every test here signs up.
+ * An address of a browser's own, as the proxy in front of an instance would report it: the sign-in's rate limits count by address, and every
+ * test here signs up.
  */
+export function addressHeaders(): Record<string, string> {
+  const part = () => Math.floor(Math.random() * 250);
+  return { 'x-forwarded-for': `10.${part()}.${part()}.${1 + part()}` };
+}
+
+/** `test`, with each test's browser at an address of its own. A context a test makes itself is given one by `addressHeaders`. */
 export const test = base.extend<{ ownAddress: null }>({
   ownAddress: [
     async ({ context }, use) => {
-      const part = () => Math.floor(Math.random() * 250);
-      await context.setExtraHTTPHeaders({
-        'x-forwarded-for': `10.${part()}.${part()}.${1 + part()}`,
-      });
+      await context.setExtraHTTPHeaders(addressHeaders());
       await use(null);
     },
     { auto: true },

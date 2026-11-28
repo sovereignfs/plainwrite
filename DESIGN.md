@@ -472,7 +472,7 @@ So history says who wrote each change and whose access pushed it. Without a comm
 
 ## 12. Projects, members and roles
 
-- **A project** is one repository and branch. It has a name, its repository (`owner/name`), its branch, whether its token is shared, its members,
+- **A project** is one repository and branch. It has a name (one line, 80 characters at most), its repository (`owner/name`), its branch, whether its token is shared, its members,
   and its drafts. A person may own many.
 - **Roles:**
 

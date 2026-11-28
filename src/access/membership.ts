@@ -1,0 +1,47 @@
+import { sql, type SQL } from 'drizzle-orm';
+import type { Database } from '../db/client';
+import { appTable } from '../db/tables';
+
+/**
+ * **The permission is in the statement** (DESIGN.md §5.2, §12). A statement that reads or changes something of a project reaches it only
+ * through `memberMay`, in the same statement: never checked first and then touched. A person who is not a member, or whose role may not,
+ * matches nothing, so a refusal reads as not found.
+ */
+export type Role = 'owner' | 'editor' | 'contributor';
+
+/**
+ * What can be done in a project, and who may: `view` it, as every member does; `manage` it (its repository and token, sharing, the site's
+ * model, its members, deleting it), as its owner does.
+ */
+export type Operation = 'view' | 'manage';
+
+export const ROLES: Readonly<Record<Operation, readonly Role[]>> = {
+  view: ['owner', 'editor', 'contributor'],
+  manage: ['owner'],
+};
+
+export const may = (role: Role, operation: Operation): boolean => ROLES[operation].includes(role);
+
+/** A role in words, for people. */
+export const ROLE_NAMES: Readonly<Record<Role, string>> = {
+  owner: 'Owner',
+  editor: 'Editor',
+  contributor: 'Contributor',
+};
+
+/**
+ * The condition that holds a statement to the projects `personId` may do `operation` in. `projectId` is the statement's own column (or a
+ * bound value) naming the project.
+ */
+export function memberMay(
+  database: Database,
+  projectId: SQL,
+  personId: string,
+  operation: Operation,
+): SQL {
+  const roles = sql.join(
+    ROLES[operation].map((role) => sql`${role}`),
+    sql`, `,
+  );
+  return sql`EXISTS (SELECT 1 FROM ${appTable(database, 'member')} AS acting WHERE acting.project_id = ${projectId} AND acting.person_id = ${personId} AND acting.role IN (${roles}))`;
+}

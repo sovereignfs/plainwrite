@@ -27,7 +27,7 @@ test('a person signs up and sees their empty home, then signs out', async ({ pag
   await expect(page).toHaveURL('/');
   await expect(page.getByRole('heading', { name: 'Plainwrite' })).toBeVisible();
   await expect(page.getByText('Signed in as Asha.')).toBeVisible();
-  await expect(page.getByText('Your projects will be listed here.')).toBeVisible();
+  await expect(page.getByText('No projects yet')).toBeVisible();
   // Nothing sideways to scroll, at any width.
   expect(
     await page.evaluate(

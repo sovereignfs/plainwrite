@@ -49,3 +49,9 @@ export async function requirePerson(
   const person = await ensurePerson(await getDatabase(), session.user);
   return { session, person };
 }
+
+/** Who is acting, for a server action or a route: the signed-in person, or nobody. It reads the session itself, as each of them must. */
+export async function actingPerson(): Promise<Person | undefined> {
+  const session = await getSession();
+  return session ? ensurePerson(await getDatabase(), session.user) : undefined;
+}

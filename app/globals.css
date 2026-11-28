@@ -22,3 +22,28 @@ body {
   display: flex;
   gap: var(--sv-space-2);
 }
+
+.page h2 {
+  margin: 0;
+}
+
+/* A form of its own on a page: its fields one under another. */
+.page form.stack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sv-space-4);
+}
+
+.page form.stack > div {
+  align-self: stretch;
+}
+
+/* The person's projects, one under another on a phone and side by side where there is room. */
+.projects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--sv-space-3);
+}
