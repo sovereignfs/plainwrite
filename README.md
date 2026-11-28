@@ -20,7 +20,7 @@ headless CMS, for Astro first and Jekyll later, and an app of the [Sovereign](ht
 | `migrations/`, `scripts/db-generate.mjs`         | The app store's migrations, generated from `src/db/schema/` (`pnpm db:generate <name>`), never written by hand                               |
 | `app/api/health/route.ts`                        | Answers 200 when the database does                                                                                                           |
 | `src/`                                           | Code that is not a route, with tests beside it                                                                                               |
-| `Dockerfile`, `compose.yml`                      | The image, not root, on the manifest's port; and the app with a PostgreSQL database on your own machine                                      |
+| `Dockerfile`, `deploy/`                          | The image, not root, on the manifest's port; and the Compose setups that run it, each with its database                                      |
 | `.github/workflows/ci.yml`, `.githooks/pre-push` | The checks CI and the pre-push hook run                                                                                                      |
 | `.github/workflows/publish.yml`                  | On a `vX.Y.Z` tag of a commit on `main`, builds the image and publishes it to `ghcr.io/<owner>/<repository>`                                 |
 | `AGENTS.md`, `CONTRIBUTING.md`, `RELEASING.md`   | The conventions, and how a version is released                                                                                               |
@@ -71,12 +71,14 @@ app its address, port, database and secrets, and registers it with core. Publish
 
 ## Run it with Docker
 
-`compose.yml` starts the app and a PostgreSQL database for it:
+[`deploy/`](deploy/README.md) runs Plainwrite on its own, with sqld, a database file or PostgreSQL:
 
 ```bash
-cp .env.example .env              # and, to sign in through an instance too, a core you can reach and its client there
-docker compose up --build         # http://localhost:3012
+cd deploy && cp .env.example .env     # set at least PLAINWRITE_URL and PLAINWRITE_AUTH_SECRET
+docker compose up -d --build          # http://localhost:3012
 ```
+
+`scripts/deploy-check.sh` brings every setup up from nothing and checks each (CI runs it).
 
 ## Licence
 

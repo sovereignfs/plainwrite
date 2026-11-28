@@ -5,8 +5,9 @@ disagrees with this file, this file is stale and should be corrected. The detail
 in [`docs/epics/`](docs/epics/README.md). Phase 1 is run leg by leg by [workstream 0001](docs/workstreams/0001-mvp.md); its legs are this file's
 milestones.
 
-State as of 2026-11-28: **leg 1 under way.** The app is the template's, and none of Plainwrite's features exist yet. One question waits on the
-owner (`DESIGN.md` §21), and the row it blocks is marked 🚧. The first row not done, with its dependencies met, is what the order recommends.
+State as of 2026-11-28: **the foundation (milestone A) is done**; none of Plainwrite's own features exist yet, and the spike is next. One
+question waits on the owner (`DESIGN.md` §21), and the row it blocks is marked 🚧. The first row not done, with its dependencies met, is what the
+order recommends.
 
 _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a decision · ➖ Superseded_
 
@@ -29,7 +30,7 @@ product, then the image and the release. Within the product:
 
 ## Phase 1 (0.1.0, the MVP)
 
-### Milestone A — Foundation
+### Milestone A — Foundation ✅
 
 The repository can hold the app. Nothing a person would notice. **Done when** an empty database boots on all three forms from the image, and the
 fake GitHub answers a commit.
@@ -44,7 +45,7 @@ fake GitHub answers a commit.
 | 6   | [1.6](docs/epics/foundation.md) | The job runner                    | P0       | 1.4        | ✅     |
 | 7   | [1.9](docs/epics/foundation.md) | A fake GitHub for tests           | P0       | 1.2        | ✅     |
 | 8   | [1.7](docs/epics/foundation.md) | Browser tests                     | P0       | 1.4, 1.9   | ✅     |
-| 9   | [1.8](docs/epics/foundation.md) | The image and deployment setups   | P0       | 1.4, 1.6   | 📋     |
+| 9   | [1.8](docs/epics/foundation.md) | The image and deployment setups   | P0       | 1.4, 1.6   | ✅     |
 
 ### Milestone B — The spike
 

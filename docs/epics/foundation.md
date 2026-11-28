@@ -2,7 +2,7 @@
 
 ## Status
 
-⏳ In progress.
+✅ Done (2026-11-28).
 
 ## Overview
 
@@ -150,7 +150,7 @@ that the sign-in's rate limits do not meet one another. Changed in the template'
 card's `main` in another, the home page says who is signed in in the page (a phone hides the header's description), and the page styles no
 longer reach into the design system's forms. Verified: 20 tests, on both browsers and widths.
 
-#### 📋 1.8 — The image and deployment setups
+#### ✅ 1.8 — The image and deployment setups
 
 **Goal:** one image, not root, port 3012, three Compose setups. **Design:** §13.4. **Depends on:** 1.4, 1.6.
 
@@ -158,6 +158,14 @@ longer reach into the design system's forms. Verified: 20 tests, on both browser
 `/api/health` answers `200` once the database is ready.
 
 **Accepts when:** each Compose setup boots from the image and answers health.
+
+**Done as** (2026-11-28): Shopper's Debian `Dockerfile`, `.dockerignore`, `deploy/` (sqld by default, a database file, PostgreSQL 18) and
+`scripts/deploy-check.sh`, renamed; the template's `compose.yml` is gone, and the image files are the app's own
+(`sovereign.unmanaged`), as in Shopper, since the template's Alpine base has no build of libSQL's native client. `/data` holds the database
+file alone. CI builds the image and runs the check. Verified: every setup booting from nothing and again on the same database, on SIGTERM
+stopping with 143; the process not root; the hosted setup with secrets as files and a port of its own, sending sign-in to core and refusing a
+notice with no token; the image's label equal to the manifest; a wrong setting refused by name. The sign-up page in suite mode still says
+making an account is closed rather than going on to core: task 2.2's.
 
 #### ✅ 1.9 — A fake GitHub for tests
 

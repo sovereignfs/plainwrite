@@ -71,6 +71,10 @@
     "requiredChecks": [
       "Check"
     ],
-    "unmanaged": []
+    "unmanaged": [
+      "Dockerfile",
+      ".dockerignore",
+      "compose.yml"
+    ]
   }
 }

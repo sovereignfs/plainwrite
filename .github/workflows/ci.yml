@@ -80,7 +80,7 @@ jobs:
       # Pinned, not `latest`: a database that changes under a test run is not something a CI setup should have. sqld must be 0.24.33 or
       # later: earlier releases ignore the `x-namespace` header, so the app's tables and the sign-in's would share one database.
       SQLD_IMAGE: ghcr.io/tursodatabase/libsql-server:v0.24.33
-      POSTGRES_IMAGE: postgres:18-alpine
+      POSTGRES_IMAGE: postgres:18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -180,3 +180,28 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # The image, built as an operator builds it (the port and the label come from the manifest) and brought up from nothing in every setup.
+  image:
+    name: Image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: inputs.ref != '' || github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Build the image
+        run: eval "docker build $(pnpm exec sovereign-manifest docker-args) -t plainwrite:ci ."
+      - name: Check the scripts
+        run: shellcheck -x scripts/*.sh
+      - name: Bring it up in each setup
+        env:
+          PLAINWRITE_IMAGE: plainwrite:ci
+        run: scripts/deploy-check.sh

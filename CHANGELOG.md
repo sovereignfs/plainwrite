@@ -13,3 +13,4 @@ becomes its GitHub release's notes (RELEASING.md).
 - Settings checked at start-up: a wrong or missing one stops the server, naming it.
 - The database on sqld, a SQLite file or PostgreSQL, made and migrated at start-up.
 - A content security policy and the other security headers on every response.
+- One container image, with Compose setups for sqld, a database file and PostgreSQL.

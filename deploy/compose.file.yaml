@@ -1,0 +1,31 @@
+# The smallest setup: one container, and the database is a file on a volume (DESIGN.md §18.1).
+#
+#   cp .env.example .env     # then edit it: at least PLAINWRITE_URL and PLAINWRITE_AUTH_SECRET
+#   docker compose -f compose.file.yaml up -d --build
+#
+# One process, so there is nothing to wait for and nothing else to run. It suits one person or a small group; a second instance cannot share
+# the file, so this setup does not scale out. The file must stay on a local disk, never a network filesystem.
+name: plainwrite
+
+services:
+  web:
+    build:
+      context: ..
+      # The port is written in sovereign.manifest.json, which Compose cannot read; a test holds this to it.
+      args:
+        PORT: '3012'
+    image: ${PLAINWRITE_IMAGE:-plainwrite}
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PLAINWRITE_DB_DIALECT: sqlite
+      PLAINWRITE_SQLITE_URL: file:/data/plainwrite.db
+    volumes:
+      - plainwrite-data:/data
+    ports:
+      - '127.0.0.1:${PLAINWRITE_PORT:-3012}:3012'
+
+volumes:
+  plainwrite-data:

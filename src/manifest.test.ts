@@ -23,9 +23,18 @@ describe('the port', () => {
     );
   });
 
-  it('is the one compose.yml builds with and publishes', () => {
-    const compose = read('compose.yml');
-    expect(compose).toContain(`PORT: '${manifest.port}'`);
-    expect(compose).toContain(`'${manifest.port}:${manifest.port}'`);
+  it.each(['deploy/compose.yaml', 'deploy/compose.file.yaml'])(
+    'is the one %s builds with and publishes',
+    (file) => {
+      const compose = read(file);
+      expect(compose).toContain(`PORT: '${manifest.port}'`);
+      expect(compose).toContain(`\${PLAINWRITE_PORT:-${manifest.port}}:${manifest.port}'`);
+    },
+  );
+
+  it('is the one deploy/.env.example gives the address on', () => {
+    expect(read('deploy/.env.example')).toMatch(
+      new RegExp(`^PLAINWRITE_URL=http://localhost:${manifest.port}$`, 'm'),
+    );
   });
 });
