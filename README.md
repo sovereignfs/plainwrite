@@ -3,123 +3,26 @@
 Write for your static site in forms and a friendly editor, and publish straight to its GitHub repository. Plainwrite is a git-backed
 headless CMS, for Astro first and Jekyll later, and an app of the [Sovereign](https://github.com/sovereignfs/sovereign) suite.
 
-**It is being built, and does none of that yet.** What runs today is the starting point `npm create @sovereignfs app` makes: a notes page,
-to show the pieces. It signs people in with accounts of its own, through the instance's core, or both (`@sovereignfs/auth`), keeps its own
-data in its own database (a SQLite file, sqld, or PostgreSQL, as `PLAINWRITE_DB_DIALECT` says), and can be hosted by the instance's toolkit
-as it stands. [DESIGN.md](DESIGN.md) says what Plainwrite will do, and [ROADMAP.md](ROADMAP.md) in what order.
+**It is being built, and does none of that yet.** What runs today is sign-in and an empty home page, on the suite's app template.
+[DESIGN.md](DESIGN.md) says what Plainwrite will do, and [ROADMAP.md](ROADMAP.md) in what order.
 
 ## What is here
 
-| Where                                                   | What                                                                                                                                         |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DESIGN.md`, `ROADMAP.md`, `docs/`                      | What Plainwrite does, the order it is built in, and each task's detail                                                                       |
-| `sovereign.manifest.json`                               | The manifest, the one copy: what the instance needs to know to host it (its address paths, the scopes it asks for, its port and health path) |
-| `Dockerfile`                                            | One image, not root, on the manifest's port. Its label and port are made from the manifest when it is built                                  |
-| `.github/workflows/publish.yml`                         | On a `vX.Y.Z` tag of a commit on `main`, builds the image for amd64 and arm64 and publishes it to `ghcr.io/<owner>/<repository>`             |
-| `CONTRIBUTING.md`                                       | How work lands on `develop` and is released to `main` (below)                                                                                |
-| `RELEASING.md`, `CHANGELOG.md`                          | How a version is released (a promotion titled `Release vX.Y.Z`), and each version's notes                                                    |
-| `AGENTS.md`, `CLAUDE.md`                                | The conventions for agents: the app's own sections, and one shared by every app of the suite                                                 |
-| `.github/repository.json`                               | The repository's merge settings and rulesets, as code (`npm create @sovereignfs app settings apply`)                                         |
-| `.github/workflows/promotion.yml`, `release.yml`        | The promotion check and the release on merge, which call the workflows every app shares                                                      |
-| `.github/workflows/ci.yml`, `.githooks/pre-push`        | The checks: CI for pull requests into `main` and release tags only, the pre-push hook for everything else                                    |
-| `.github/workflows/sync-develop.yml`                    | After a promotion into `main` is merged, fast-forwards `develop` to the merge commit                                                         |
-| `lib/sign-in.ts`, `lib/session.ts`                      | The sign-in ([`@sovereignfs/auth`](https://www.npmjs.com/package/@sovereignfs/auth)): its ways in, from the settings, and the session        |
-| `app/sign-in/`, `app/sign-up/`, `app/security/`         | The sign-in and sign-up pages, and a person's password and sessions                                                                          |
-| `app/api/auth/`, `app/api/sovereign/`                   | The sign-in's routes, core's back-channel logout, and core's notice that a person deleted their account (`lib/notices.ts`)                   |
-| `lib/sovereign.ts`, `lib/stores.ts`                     | Core as a way in: the SDK, and where it keeps refresh tokens (your database; encrypted)                                                      |
-| `app/api/health/route.ts`                               | Answers 200 when the database does                                                                                                           |
-| `instrumentation.ts`, `lib/migrate.ts`, `migrations/`   | The app applies its own migrations when it starts, each once                                                                                 |
-| `app/page.tsx`                                          | A page behind sign-in, using [`@sovereignfs/ui`](https://www.npmjs.com/package/@sovereignfs/ui)                                              |
-| `lib/files.ts`, `app/api/files/`, `app/upload.tsx`      | People's files, kept the suite's way: a folder and a quota for each person, served only to them (below)                                      |
-| `lib/push.ts`, `app/api/push/`, `app/notifications.tsx` | Notifications on a person's devices (Web Push), from a key the instance makes (below)                                                        |
-| `compose.yml`                                           | Runs the app and a PostgreSQL database for it on your own machine with Docker (below)                                                        |
-
-## Branches and releases
-
-Work lands on `develop`, committed directly or merged from a feature branch; `main` is what is released, protected, and changed only by a
-pull request from `develop` titled with its version, merged with a merge commit, which is tagged `vX.Y.Z` when that version is published. `npm create @sovereignfs app`
-made both branches and left you on `develop`. [CONTRIBUTING.md](CONTRIBUTING.md) has the whole workflow, the shared files `npm create @sovereignfs app sync` keeps, and how `main` is protected on
-GitHub.
-
-## Build and host it
-
-The image's label (which is how an instance reads the manifest without pulling the image) and its port are made from
-`sovereign.manifest.json` by [`@sovereignfs/manifest`](https://www.npmjs.com/package/@sovereignfs/manifest), so build with what it prints:
-
-```bash
-pnpm install
-eval "docker build $(pnpm exec sovereign-manifest docker-args) -t ghcr.io/you/plainwrite:0.1.0 ."
-docker push ghcr.io/you/plainwrite:0.1.0
-```
-
-or push a tag and let `.github/workflows/publish.yml` do it (`package.json`'s `version` must be the tag's):
-
-```bash
-git tag v0.1.0 && git push origin v0.1.0
-```
-
-then, in your instance repository:
-
-```bash
-./sv app add plainwrite --image ghcr.io/you/plainwrite:0.1.0     # the name is the app's address; it may be left out, and is then the manifest's prefix
-./sv push && ./sv deploy
-```
-
-`sv` reads the manifest from the image's label, shows you the scopes it asks for, gives it its address, its port (as `PORT`), its database and
-its secrets, and registers it with core. Change `sovereign.manifest.json` and build again; `pnpm run manifest:check` says whether it is
-valid.
-
-## People's files
-
-The manifest says `"storage": true`, so an instance gives the app a folder of its own for the files people upload, at `/data/s3/plainwrite`,
-and nothing else of its disk ([`app-manifest.md`](https://github.com/sovereignfs/sovereign/blob/main/contracts/app-manifest.md) §2.7).
-`lib/files.ts` makes the store with [`@sovereignfs/storage`](https://www.npmjs.com/package/@sovereignfs/storage): one folder for each
-person, named by the person's id here (`session.user.id`), and a quota for each person (`PLAINWRITE_STORAGE_QUOTA_MB` and `PLAINWRITE_STORAGE_FILE_QUOTA`, which an
-operator can change; 200 GB and 1000 files unless they do).
-
-- `POST /api/files` keeps a file (the body is the file, its name is in `X-File-Name`), `GET /api/files` lists the person's own,
-  `GET /api/files/{id}` serves one to its owner, and `DELETE /api/files/{id}` removes it. Each asks who is calling, and a request that
-  changes something must come from the app's own pages.
-- A file is served whole or by `Range`, so a video can be sought in and a download resumed.
-- Images are shown, and everything else is downloaded: what a file is comes from its bytes, so nothing uploaded runs as script.
-- A refusal is a `StorageError` with a code and words a person can act on (`over_quota`, `too_large`), which the routes pass on.
-- When a person deletes their account, `onAccountDeleted` in `lib/notices.ts` deletes their folder along with their notes.
-
-If your app keeps no files, set `"storage": false` (or remove it), delete `lib/files.ts`, `app/api/files/` and `app/upload.tsx`, and the
-`files()` calls in `lib/notices.ts`, `app/actions.ts` and `app/page.tsx`.
-
-## Notifications
-
-The manifest asks the instance for `PLAINWRITE_VAPID_PRIVATE_KEY` (`generate`), so a hosted app can notify people on a phone or a computer
-where it is not open, with [`@sovereignfs/push`](https://www.npmjs.com/package/@sovereignfs/push). Running it yourself, make a key with
-`npx @sovereignfs/push keys`; without one the app sends no notifications and the home page says nothing of them. Away from an https
-address, set `PLAINWRITE_VAPID_SUBJECT` to a `mailto:` address.
-
-- A person turns them on for a device with the switch on the home page (`app/notifications.tsx`), which sends the device's subscription
-  to `app/api/push/subscription`; "Send me a test notification" shows the whole path.
-- `lib/push.ts` keeps devices and waiting pushes in your database (`0002_push.sql` in `migrations/postgres` and `migrations/sqlite`), a device's keys sealed. To notify someone,
-  call `enqueuePush(pushStore(client), { account, message, now: Date.now() })` with the client of the transaction that makes the change,
-  as `app/push-actions.ts` does: a change rolled back sends nothing. The outbox, started in `instrumentation.ts`, sends what is waiting.
-- Signing out turns the device off first, and a deleted account's devices are forgotten (`lib/notices.ts`).
-
-If your app sends no notifications, remove the key from `generate`, and delete `lib/push.ts`, `app/api/push/`, `app/notifications.tsx`,
-`app/push-actions.ts` and their calls in `app/page.tsx`, `app/sw.js/route.ts`, `app/sign-out.tsx`, `instrumentation.ts` and
-`lib/notices.ts`.
-
-## Run it with Docker
-
-`compose.yml` starts the app and a PostgreSQL database for it, with the files in a volume mounted where an instance mounts the app's folder,
-so the code is the same in both:
-
-```bash
-cp .env.example .env              # and, to sign in through an instance too, a core you can reach and its client there
-docker compose up --build         # http://localhost:3012
-```
-
-The image makes `/data/s3/plainwrite` and gives it to the user the app runs as, which is what lets Docker's volume be written by it.
-
-Two things to know. A person is identified by `session.user.id` and by nothing else, however they signed in. And when you add data about
-people, delete it in `onAccountDeleted` in `lib/notices.ts`, which core calls when someone who came through it deletes their account.
+| Where                                            | What                                                                                                                                         |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DESIGN.md`, `ROADMAP.md`, `docs/`               | What Plainwrite does, the order it is built in, and each task's detail                                                                       |
+| `sovereign.manifest.json`                        | The manifest, the one copy: what the instance needs to know to host it (its address paths, the scopes it asks for, its port and health path) |
+| `app/`                                           | The pages and routes                                                                                                                         |
+| `lib/sign-in.ts`, `lib/session.ts`               | The sign-in ([`@sovereignfs/auth`](https://www.npmjs.com/package/@sovereignfs/auth)): its ways in, from the settings, and the session        |
+| `lib/sovereign.ts`, `lib/stores.ts`              | Core as a way in: the SDK, and where it keeps refresh tokens (the database; encrypted)                                                       |
+| `lib/notices.ts`, `app/api/sovereign/`           | Core's back-channel logout, its notice that a person deleted their account, and its request for a person's export                            |
+| `instrumentation.ts`, `lib/migrate.ts`           | The app applies its own migrations (`migrations/`) when it starts, each once                                                                 |
+| `app/api/health/route.ts`                        | Answers 200 when the database does                                                                                                           |
+| `src/`                                           | Code that is not a route, with tests beside it                                                                                               |
+| `Dockerfile`, `compose.yml`                      | The image, not root, on the manifest's port; and the app with a PostgreSQL database on your own machine                                      |
+| `.github/workflows/ci.yml`, `.githooks/pre-push` | The checks CI and the pre-push hook run                                                                                                      |
+| `.github/workflows/publish.yml`                  | On a `vX.Y.Z` tag of a commit on `main`, builds the image and publishes it to `ghcr.io/<owner>/<repository>`                                 |
+| `AGENTS.md`, `CONTRIBUTING.md`, `RELEASING.md`   | The conventions, and how a version is released                                                                                               |
 
 ## Checks
 
@@ -129,28 +32,42 @@ types, tests and the manifest check. CI also builds the app.
 ## Run it on your machine
 
 ```bash
+pnpm install
 cp .env.example .env     # choose a database (a SQLite file needs no server), and a core you can reach to sign in through one
 pnpm run dev              # http://localhost:3012
 ```
 
-The port is `port` in `sovereign.manifest.json`, the one copy: the image listens on it, and `pnpm run dev`, `pnpm run start` and
-`PLAINWRITE_URL` in `.env.example` were made with it. To change it, change the manifest, the `dev` and `start` scripts and
-`PLAINWRITE_URL` together.
+The port is `port` in `sovereign.manifest.json`; the `dev` and `start` scripts, `.env.example` and `compose.yml` name the same one, and a
+test holds them to it.
 
 ## How people sign in
 
 `PLAINWRITE_AUTH_LOCAL` turns on accounts of the app's own: a password the browser derives before it is sent, so the app never receives
 the one a person types, and their sessions. `PLAINWRITE_CORE_URL` turns on core as a way in, "Continue with Sovereign"; with core the only
 way in, the sign-in page sends a person straight on to it. Without a core address the app's own accounts are on; with one they are off unless
-`PLAINWRITE_AUTH_LOCAL=true`. `PLAINWRITE_AUTH_SIGNUP` says who may make an account: `open`, or `closed` (the first account only). An
-instance hosting the app gives it a core address, so there it signs people in through core. Signing out of an app an instance hosts
-signs out of core too.
+`PLAINWRITE_AUTH_LOCAL=true`. `PLAINWRITE_AUTH_SIGNUP` says who may make an account: `open`, or `closed` (the first account only). Signing out
+of an app an instance hosts signs out of core too. [DESIGN.md](DESIGN.md) §13 says how sign-in will work when it is built.
 
-An app made with `--encryption` signs in through core only, on the same package, which serves the key secret its pages keep the keys
-with; it keeps everything of a person under the `sub` core knows them by (`ENCRYPTION.md`).
+## Build and host it
 
-See [Using the SDK](https://github.com/sovereignfs/sovereign/blob/main/docs/using-the-sdk.md) for what `sv.as(person)` can call, and
-[the app manifest](https://github.com/sovereignfs/sovereign/blob/main/contracts/app-manifest.md) for what the instance gives and expects.
+The image's label (which is how an instance reads the manifest without pulling the image) and its port are made from
+`sovereign.manifest.json` by [`@sovereignfs/manifest`](https://www.npmjs.com/package/@sovereignfs/manifest), so build with what it prints:
+
+```bash
+eval "docker build $(pnpm exec sovereign-manifest docker-args) -t plainwrite ."
+```
+
+An instance hosts a published image with `./sv app add plainwrite --image <image>`; `sv` reads the manifest from the image's label, gives the
+app its address, port, database and secrets, and registers it with core. Publishing a version is [RELEASING.md](RELEASING.md)'s.
+
+## Run it with Docker
+
+`compose.yml` starts the app and a PostgreSQL database for it:
+
+```bash
+cp .env.example .env              # and, to sign in through an instance too, a core you can reach and its client there
+docker compose up --build         # http://localhost:3012
+```
 
 ## Licence
 

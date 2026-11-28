@@ -536,15 +536,14 @@ Back-channel logout and account deleted, as Shopper's §15.2: `@sovereignfs/auth
     "scopes": ["openid", "profile", "email", "offline_access", "directory"]
   },
   "database": { "pooling": "transaction" },
-  "storage": true,
-  "generate": ["PLAINWRITE_AUTH_SECRET", { "name": "PLAINWRITE_VAPID_PRIVATE_KEY", "bytes": 32 }],
+  "generate": ["PLAINWRITE_AUTH_SECRET"],
   "core": ">=0.126.0 <1.0.0"
 }
 ```
 
-This is the template's manifest with Plainwrite's name, description and the `directory` scope. Plainwrite keeps no files of its own (§9), so no `data`
-path is declared; `"storage": true` is the template's and goes with its file routes (§22). The key that encrypts tokens (§11.2) joins `generate`
-when it is made (task 1.3). The `core` range is the template's; task 2.2 checks it against core's changelog.
+This is the template's manifest with Plainwrite's name, description and the `directory` scope. Plainwrite keeps no files of its own (§9) and sends
+no push notifications, so it declares no `data` path and no `storage`. The key that encrypts tokens (§11.2) joins `generate` when it is made
+(task 1.3). The `core` range is the template's; task 2.2 checks it against core's changelog.
 
 ## 14. Interface
 

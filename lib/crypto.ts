@@ -4,7 +4,7 @@ import { required } from './config';
 const keys = new Map<string, Buffer>();
 
 /**
- * The key a secret of the app's is kept under, one for each purpose (a person's refresh token, a device's push keys): derived from
+ * The key a secret of the app's is kept under, one for each purpose (so far a person's refresh token): derived from
  * `PLAINWRITE_AUTH_SECRET`, which the instance made once and keeps.
  */
 function secretKey(purpose: string): Buffer {

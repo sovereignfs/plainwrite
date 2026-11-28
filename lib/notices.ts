@@ -1,8 +1,6 @@
 import { coreNotices, userIdForSub } from '@sovereignfs/auth/core';
 import pkg from '../package.json' with { type: 'json' };
 import { required } from './config';
-import { files } from './files';
-import { pushStore } from './push';
 import { signIn } from './sign-in';
 import { sovereign } from './sovereign';
 import { tokenStore } from './stores';
@@ -24,11 +22,6 @@ export async function notices() {
     onAccountDeleted: async (sub) => {
       const userId = await userIdForSub(database, sub);
       if (!userId) return;
-      await database.run('DELETE FROM notes WHERE owner = ?', [userId]);
-      // And the files they uploaded: their folder, which is gone once this has run, however often it does.
-      await files().removeAll(userId);
-      // And the devices they get notifications on, with what was waiting for them.
-      await pushStore().removeAccount(userId);
       await (await auth.$context).internalAdapter.deleteUser(userId);
     },
   });
@@ -36,28 +29,21 @@ export async function notices() {
 
 /**
  * Core's request for a person's part of their export from the instance (core-app §4.7.2): what this app keeps of them, and nothing of
- * anyone else. The SDK checks core's signed request and writes the format; a person with no account here gets an empty part.
+ * anyone else. The SDK checks core's signed request and writes the format; a person with no account here gets an empty part. So far the
+ * app keeps their account alone.
  */
 export async function exportPart(request: Request) {
-  const { database } = await signIn();
+  const { auth, database } = await signIn();
   return sovereign().auth.handleExportRequest(
     request,
     { prefix: 'plainwrite', version: pkg.version },
     async ({ sub, writer }) => {
       const userId = await userIdForSub(database, sub);
       if (!userId) return;
-      const { rows } = await database.run(
-        'SELECT id, body, created_at FROM notes WHERE owner = ? ORDER BY id',
-        [userId],
-      );
-      await writer.addRecords('apps/plainwrite/records/notes.jsonl', 'notes', rows);
-      const kept = await files().list(userId);
-      // What each file is (its name, type and size), then the files themselves.
-      await writer.addRecords('apps/plainwrite/records/files.jsonl', 'files', kept);
-      for (const record of kept) {
-        const { body } = await files().get(userId, record.id);
-        await writer.addFile(`apps/plainwrite/files/${record.id}`, body, record.size);
-      }
+      const user = await (await auth.$context).internalAdapter.findUserById(userId);
+      if (!user) return;
+      const account = { name: user.name, email: user.email, createdAt: user.createdAt };
+      await writer.addRecords('apps/plainwrite/records/account.jsonl', 'account', [account]);
     },
   );
 }

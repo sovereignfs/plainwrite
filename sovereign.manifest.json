@@ -18,7 +18,6 @@
   "database": {
     "pooling": "transaction"
   },
-  "storage": true,
-  "generate": ["PLAINWRITE_AUTH_SECRET", { "name": "PLAINWRITE_VAPID_PRIVATE_KEY", "bytes": 32 }],
+  "generate": ["PLAINWRITE_AUTH_SECRET"],
   "core": ">=0.126.0 <1.0.0"
 }

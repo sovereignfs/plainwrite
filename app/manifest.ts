@@ -8,6 +8,7 @@ import { manifest } from '@sovereignfs/pwa';
 export default function webManifest() {
   return manifest({
     name: 'Plainwrite',
-    description: 'Notes, as a starting point for an app on a Sovereign instance',
+    description:
+      'Write for your static site in forms and a friendly editor; publish straight to its GitHub repository',
   });
 }

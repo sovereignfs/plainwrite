@@ -1,4 +1,4 @@
--- What the SDK needs the app to keep (docs/using-the-sdk.md §2), and one table of the app's own to show it. The same tables as
+-- What the SDK needs the app to keep (docs/using-the-sdk.md §2). The same tables as
 -- migrations/sqlite, in PostgreSQL's types; statements are separated as the runner reads them.
 CREATE TABLE sv_sessions (
   id         text PRIMARY KEY,
@@ -22,12 +22,3 @@ CREATE TABLE sv_tokens (
   fingerprint text NOT NULL,
   lease_until bigint NOT NULL DEFAULT 0
 );
---> statement-breakpoint
-CREATE TABLE notes (
-  id         bigserial PRIMARY KEY,
-  owner      text NOT NULL,
-  body       text NOT NULL,
-  created_at bigint NOT NULL
-);
---> statement-breakpoint
-CREATE INDEX notes_owner ON notes (owner, id DESC);
