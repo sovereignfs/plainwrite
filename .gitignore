@@ -17,3 +17,5 @@ data/
 .yarn/*
 !.yarn/releases
 .pnp.*
+# The corpus keeps its sources' own folder names (src/testing/corpus/README.md).
+!src/testing/corpus/files/**/data/

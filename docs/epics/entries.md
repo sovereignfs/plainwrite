@@ -2,7 +2,7 @@
 
 ## Status
 
-📋 Planned.
+⏳ In progress.
 
 ## Overview
 
@@ -25,7 +25,7 @@ spike); `summary` and `sort` fields read per blob and cached; a filter by text o
 **Accepts when:** the spike's sites list the same entries, with the same ids, as Astro builds, and a second listing at an unchanged head reads
 nothing again.
 
-#### 📋 6.2 — Reading and writing an entry's file, faithfully
+#### ✅ 6.2 — Reading and writing an entry's file, faithfully
 
 **Goal:** fields and body out of a file, and back in, changing only what was edited. **Design:** §7.2. **Depends on:** 1.2.
 
@@ -34,6 +34,21 @@ dates written in the field's existing form; body kept as bytes unless edited; li
 from public Astro sites and themes (licences checked, kept as fixtures).
 
 **Accepts when:** every entry of the corpus reads and writes back unedited byte for byte, and a one-field edit changes only that field's line(s).
+
+**Done as** (2026-11-29): `src/entries/file.ts` (`readEntry`, `writeEntry`), pure, on the `yaml` library the app already had. The library says where
+each node stands, and its document is never written out again, since that changes indentation, spacing, folding and line breaks: only the text of the
+nodes that changed is replaced (`frontmatter.ts`), and the result is read again and must say exactly what was meant. Frontmatter is found where
+Astro's own reader finds it. An edit gives each changed field's whole new value, `undefined` removing it; a list keeps the lines of the items it keeps
+or moves, and a group is edited key by key. A date is written in the file's form (`dates.ts`), the collection's fields saying which values are dates,
+and stays of the kind Astro reads: a text, a date in words among them, stays a text, and a date a date; a new one is written bare, a date to Astro. An
+edited body takes the file's line breaks, and the file ends as it did. The corpus is 89 entries of 11 public sites and themes, 10 MIT and one
+Apache-2.0, with their licences (`src/testing/corpus/`): each is written back unedited byte for byte, also with CRLF, a byte order mark, with and
+without a final newline and with spaces after the dashes; and, as it is and with CRLF and a byte order mark, with each field edited and removed, one
+added and the body edited. **Refused, never guessed:** a file that is not UTF-8; a field edit where the frontmatter is TOML, faulty YAML, not a
+mapping, over 64 KB or nested too deeply; a change to a value that an alias repeats; a list or group in brackets, with a comment inside, that gains or
+loses items; and any other change whose result would not read back as it was meant. **For the tasks that use it:** the body begins right after the
+closing dashes, the empty line there included, so an editor gives that back (6.5); and a form gives back only what the person changed, or a date
+exactly as read, since another spelling of a date in words is written as ISO (6.4).
 
 #### 📋 6.3 — Field validation
 

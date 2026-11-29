@@ -1,0 +1,2 @@
+# Real entries from public sites, held byte for byte as their sources have them (src/testing/corpus/README.md): no line break is converted.
+src/testing/corpus/files/** -text

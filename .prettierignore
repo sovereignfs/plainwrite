@@ -8,3 +8,5 @@ next-env.d.ts
 migrations/**/meta
 # Written by `npm create @sovereignfs app sync`, in the template's form.
 .github/repository.json
+# Real entries from public sites, held byte for byte as their sources have them (src/testing/corpus/README.md).
+src/testing/corpus/files

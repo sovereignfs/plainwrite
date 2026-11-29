@@ -15,3 +15,5 @@ becomes its GitHub release's notes (RELEASING.md).
 - A content security policy and the other security headers on every response.
 - One container image, with Compose setups for sqld, a database file and PostgreSQL.
 - Releases publish that image for amd64 and arm64, tagged `X.Y.Z`, `X.Y` and `latest`, with a build provenance attestation.
+- An entry's file can be read and written back without loss: what is not edited stays byte for byte, and an edited field changes only its own
+  lines. No screen uses it yet.
