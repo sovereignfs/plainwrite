@@ -3,6 +3,8 @@ node_modules
 coverage
 test-results
 playwright-report
+# Agents' git worktrees: copies of this repository inside it, each checked from its own folder.
+.claude/worktrees
 pnpm-lock.yaml
 next-env.d.ts
 migrations/**/meta
