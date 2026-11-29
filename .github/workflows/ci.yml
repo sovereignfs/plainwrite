@@ -4,14 +4,16 @@ name: CI
 # into `main` that are not drafts (the promotion from `develop`), on each release tag (publish.yml calls this first), and by hand
 # (Actions -> CI -> Run workflow, for any branch). Never on a push to `develop` or a feature branch, nor on a pull request into
 # `develop`: the pre-push hook (.githooks/pre-push) checks those on your machine, so runner time is not spent on every commit. This is
-# the CI strategy of every Sovereign app (docs/building-an-app.md §13 in sovereignfs/sovereign), with one addition while the MVP is built
-# on `main` (docs/workstreams/0001-mvp.md, "How work lands"): each push of `main` is checked.
+# the CI strategy of every Sovereign app (docs/building-an-app.md §13 in sovereignfs/sovereign).
+#
+# A first job works out what the change touches (scripts/ci-changes.sh) and the others run only when it says so: documentation alone runs
+# nothing more. A release and a run by hand run everything. While a pull request is a draft, or carries the `skip-ci` label, no job runs;
+# GitHub counts a skipped check as passed, so the label is for a promotion known to need none.
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
+    # `ready_for_review` is how a draft starts running CI, and `labeled` and `unlabeled` are how `skip-ci` takes effect straight away.
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -28,23 +30,70 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # Pinned, not `latest`: a database that changes under a test run is not something a CI setup should have. sqld must be 0.24.33 or
+  # later: earlier releases ignore the `x-namespace` header, so the app's tables and the sign-in's would share one database.
+  SQLD_IMAGE: ghcr.io/tursodatabase/libsql-server:v0.24.33
+  POSTGRES_IMAGE: postgres:18
+
 jobs:
+  # Works out what this change touches. It carries the draft / skip-ci guard, so on a draft it is skipped and everything that needs it is
+  # skipped with it. A release run (`ref` given) always runs, whatever the merged pull request was labelled.
+  changes:
+    name: what changed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: >-
+      inputs.ref != '' ||
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.draft == false &&
+      !contains(github.event.pull_request.labels.*.name, 'skip-ci'))
+    outputs:
+      code: ${{ steps.classify.outputs.code }}
+      scripts: ${{ steps.classify.outputs.scripts }}
+      image: ${{ steps.classify.outputs.image }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ inputs.ref }}
+
+      - id: classify
+        name: Classify the changed paths
+        env:
+          EVENT: ${{ github.event_name }}
+          RELEASE_REF: ${{ inputs.ref }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          # Only a pull request has something to compare with. A release, a run by hand and a base git does not have run everything.
+          if [ "$EVENT" = pull_request ] && [ -z "$RELEASE_REF" ] && git cat-file -e "$PR_BASE^{commit}" 2>/dev/null; then
+            echo "Changed since ${PR_BASE:0:7}:"
+            git diff --name-only "$PR_BASE" HEAD | sed 's/^/  /'
+            git diff --name-only "$PR_BASE" HEAD | scripts/ci-changes.sh | tee -a "$GITHUB_OUTPUT"
+          else
+            echo "Running everything."
+            printf 'code=true\nscripts=true\nimage=true\n' | tee -a "$GITHUB_OUTPUT"
+          fi
+
   check:
-    name: Check
-    runs-on: ubuntu-latest
+    name: format, lint, type-check, test and build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
-    # A draft pull request runs nothing; marking it ready for review runs it.
-    # A release run (`ref` given) always runs.
-    if: inputs.ref != '' || github.event_name != 'pull_request' || github.event.pull_request.draft == false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           ref: ${{ inputs.ref }}
+      # The pnpm version is the one in package.json's `packageManager`, so the declaration and the thing that runs cannot drift apart.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-      - run: corepack enable
+          cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm run format:check
       - run: pnpm run lint
@@ -65,31 +114,28 @@ jobs:
           fi
 
   # The data layer on each form of database, and a server started on it from the documented variables alone (DESIGN.md §18.1).
-  databases:
-    name: Data (${{ matrix.database }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    if: inputs.ref != '' || github.event_name != 'pull_request' || github.event.pull_request.draft == false
+  tests:
+    name: tests (${{ matrix.database }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     strategy:
       # One database failing says something about it; the others still run, so the failure can be told apart from one that is not about
       # databases.
       fail-fast: false
       matrix:
         database: [sqld, file, postgres]
-    env:
-      # Pinned, not `latest`: a database that changes under a test run is not something a CI setup should have. sqld must be 0.24.33 or
-      # later: earlier releases ignore the `x-namespace` header, so the app's tables and the sign-in's would share one database.
-      SQLD_IMAGE: ghcr.io/tursodatabase/libsql-server:v0.24.33
-      POSTGRES_IMAGE: postgres:18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           ref: ${{ inputs.ref }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-      - run: corepack enable
+          cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
 
       # sqld is run with `docker run`, since a service container cannot be given `--enable-namespaces`.
@@ -150,24 +196,90 @@ jobs:
           PLAINWRITE_AUTH_SECRET: ci-only-secret-ci-only-secret-ci-only-secret
           PLAINWRITE_ENCRYPTION_KEY: Y2ktb25seS1rZXktY2ktb25seS1rZXktY2ktb25seS0=
 
+      # What only a browser can show, on this leg's database, **before the unit tests**, which put rows of their own in the same database:
+      # the smoke spec, in Chromium. The whole of the browser tests, in both browsers, is the `browser` job below.
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Browser tests on this database
+        run: pnpm run e2e --project=chromium e2e/smoke.spec.ts
+      - name: Keep the report of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-${{ matrix.database }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
       # The tests read PLAINWRITE_TEST_* only, because they drop schemas and namespaces (src/db/test-support.ts).
       - run: pnpm run test
 
-  # The built app in real browsers, with the fake GitHub beside it, on a SQLite file.
-  browsers:
-    name: Browser tests
-    runs-on: ubuntu-latest
+  # The image, built as an operator builds it (the port and the label come from the manifest) and brought up from nothing in every setup, on
+  # a runner of each architecture: the app's native modules differ by it.
+  image:
+    name: image (${{ matrix.runner }})
+    needs: changes
+    # Only when the image can be affected (`scripts/ci-changes.sh` says which changes).
+    if: needs.changes.outputs.image == 'true'
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
-    if: inputs.ref != '' || github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           ref: ${{ inputs.ref }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-      - run: corepack enable
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Build the image
+        run: eval "docker build $(pnpm exec sovereign-manifest docker-args) -t plainwrite:ci ."
+      - name: Bring it up in each setup
+        env:
+          PLAINWRITE_IMAGE: plainwrite:ci
+        run: scripts/deploy-check.sh
+
+  scripts:
+    name: shell scripts
+    needs: changes
+    if: needs.changes.outputs.scripts == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+      - name: shellcheck
+        run: shellcheck -x scripts/*.sh
+      - name: The classifier's tests
+        run: scripts/test-ci-changes.sh
+
+  # All of the browser tests, in Chromium and in WebKit, on a SQLite file, with the fake GitHub beside the built app. The legs above run a
+  # few of them on each database form.
+  browser:
+    name: browser tests (Chromium and WebKit)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm run build
       - run: pnpm exec playwright install --with-deps chromium webkit
@@ -181,28 +293,3 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
-
-  # The image, built as an operator builds it (the port and the label come from the manifest) and brought up from nothing in every setup.
-  image:
-    name: Image
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    if: inputs.ref != '' || github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          ref: ${{ inputs.ref }}
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .node-version
-      - run: corepack enable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Build the image
-        run: eval "docker build $(pnpm exec sovereign-manifest docker-args) -t plainwrite:ci ."
-      - name: Check the scripts
-        run: shellcheck -x scripts/*.sh
-      - name: Bring it up in each setup
-        env:
-          PLAINWRITE_IMAGE: plainwrite:ci
-        run: scripts/deploy-check.sh

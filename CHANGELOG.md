@@ -14,3 +14,4 @@ becomes its GitHub release's notes (RELEASING.md).
 - The database on sqld, a SQLite file or PostgreSQL, made and migrated at start-up.
 - A content security policy and the other security headers on every response.
 - One container image, with Compose setups for sqld, a database file and PostgreSQL.
+- Releases publish that image for amd64 and arm64, tagged `X.Y.Z`, `X.Y` and `latest`, with a build provenance attestation.

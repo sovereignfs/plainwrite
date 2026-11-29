@@ -26,14 +26,18 @@ repository with a token, from which nothing is yet read, on the suite's app temp
 | `src/`                                           | Code that is not a route, with tests beside it                                                                                               |
 | `Dockerfile`, `deploy/`                          | The image, not root, on the manifest's port; and the Compose setups that run it, each with its database                                      |
 | `.github/workflows/ci.yml`, `.githooks/pre-push` | The checks CI and the pre-push hook run                                                                                                      |
-| `.github/workflows/publish.yml`                  | On a `vX.Y.Z` tag of a commit on `main`, builds the image and publishes it to `ghcr.io/<owner>/<repository>`                                 |
+| `.github/workflows/publish.yml`                  | For a release, or its `vX.Y.Z` tag pushed by hand: checks, then publishes the image to `ghcr.io/<owner>/plainwrite`                          |
 | `AGENTS.md`, `CONTRIBUTING.md`, `RELEASING.md`   | The conventions, and how a version is released                                                                                               |
 
 ## Checks
 
 `pnpm run verify` runs what the pre-push hook and CI run before a change goes out: formatting (`pnpm format` fixes it), linting,
-types, tests and the manifest check. CI also builds the app, checks the migrations match the schemas, and runs the data layer and a
-fresh start on sqld, a SQLite file and PostgreSQL.
+types, tests and the manifest check. CI runs on a pull request into `main`, before a release and by hand. It also builds the app, checks
+the migrations match the schemas, runs the data layer, a fresh start and the first browser tests on sqld, a SQLite file and PostgreSQL,
+runs every browser test, and brings the image up on amd64 and arm64.
+
+On a pull request, CI runs only what the change needs (`scripts/ci-changes.sh`): nothing past its first job for documentation alone, and
+the image only when the change can affect it. The `skip-ci` label skips every job, and GitHub then counts the required checks as passed.
 
 One test writes to real GitHub and is skipped unless `PLAINWRITE_TEST_GITHUB_TOKEN` and `PLAINWRITE_TEST_GITHUB_REPOSITORY` (`owner/name`)
 name a token and a sandbox repository kept for it; it makes a branch under `plainwrite-test/` and leaves it there. It has not been run yet.

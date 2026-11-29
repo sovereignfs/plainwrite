@@ -58,8 +58,8 @@ writes them. The workbench's manifest was left alone (the owner said not now). V
 
 **Done as** (2026-11-28): Shopper's `prettier.config.ts`, `eslint.config.ts`, `vitest.config.ts`, `types/eslint-plugin-jsx-a11y.d.ts`,
 `.editorconfig`, `.node-version`, `.prettierignore` and their dev dependencies; `typecheck` runs `next typegen` first. `verify`, which the
-pre-push hook runs, and CI's `Check` job run formatting, linting, types, tests and the manifest check; CI also runs on each push of `main` (the
-workstream's "How work lands"). The first test holds the port to 3012 in the manifest, the scripts, `.env.example` and `compose.yml`. The
+pre-push hook runs, and CI's first job of checks (`Check` then) run formatting, linting, types, tests and the manifest check; CI also ran on
+each push of `main` until work moved to `develop` on 2026-11-29. The first test holds the port to 3012 in the manifest, the scripts, `.env.example` and `compose.yml`. The
 licence (`LICENSE`, AGPL-3.0-or-later) and `license`; the changelog's template entry became `[Unreleased]`. Verified: formatting, linting,
 types, the tests and the manifest check each failed on a planted fault and passed without it; the build and the shared-file check pass.
 

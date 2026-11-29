@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Decide which CI jobs a change needs.
+#
+#   git diff --name-only BASE HEAD | scripts/ci-changes.sh
+#
+# Reads changed paths on stdin and prints `name=true|false` lines, ready to be appended to $GITHUB_OUTPUT:
+#
+#   code     the app can be affected: format, lint, type-check, build and test, on every database, and in browsers
+#   scripts  the shell scripts can be affected (shellcheck, and the classifier's own tests)
+#   image    the Docker image, or how it is brought up, can be affected: it is built and started in each documented setup, on both
+#            architectures (the check an ordinary change to a page cannot break)
+#
+# A change to documentation alone sets none, so the jobs do not run for it. The rules err towards running: anything that is not named as a
+# document below counts as code, so a new kind of file that the build or a test reads is covered without being added here.
+#
+# Not here on purpose: the publish workflow only runs on a tag.
+#
+# Written for bash 3.2.
+
+set -euo pipefail
+
+code=false
+scripts=false
+image=false
+
+# Documents nothing builds or tests from. A regex and not a glob, because in a `case` pattern `*` matches `/`. DESIGN.md is not one: a test
+# reads it (src/site/load.test.ts).
+document='^(README|CHANGELOG|CONTRIBUTING|AGENTS|CLAUDE|ROADMAP|SECURITY|RELEASING)\.md$|^LICENSE$|^docs/|^\.github/(PULL_REQUEST_TEMPLATE\.md|dependabot\.yml)$'
+
+# What goes into the image or decides how it starts: the Dockerfile and what it copies, the dependencies and Next's config, the migrations
+# and the code that runs at start-up (settings, keys, both stores, the jobs, and the files Next compiles to call them), the manifest an
+# instance reads, the public files, the setups it is brought up in and the script that brings them up, and the workflow that runs it. A run
+# with nothing to compare (a run by hand) runs it whatever changed (`.github/workflows/ci.yml`).
+image_paths='^(Dockerfile|\.dockerignore|\.node-version|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|next\.config\.ts|sovereign\.manifest\.json|instrumentation(-node)?\.ts|proxy\.ts)$|^(deploy|migrations|public|src/auth|src/config|src/crypto|src/db|src/jobs)/|^src/[^/]+/config\.ts$|^scripts/(deploy-check\.sh|serve-standalone\.mjs|boot-check\.mjs|lib/standalone\.mjs)$|^\.github/workflows/ci\.yml$'
+
+while IFS= read -r path; do
+  [ -n "$path" ] || continue
+  if [[ $path =~ $document ]]; then
+    continue
+  fi
+  if [[ $path =~ $image_paths ]]; then
+    image=true
+  fi
+  case "$path" in
+    # Changing the classifier changes what runs, so run everything.
+    scripts/ci-changes.sh | scripts/test-ci-changes.sh)
+      code=true
+      scripts=true
+      image=true
+      ;;
+    *.sh)
+      code=true
+      scripts=true
+      ;;
+    *) code=true ;;
+  esac
+done
+
+printf 'code=%s\n' "$code"
+printf 'scripts=%s\n' "$scripts"
+printf 'image=%s\n' "$image"
