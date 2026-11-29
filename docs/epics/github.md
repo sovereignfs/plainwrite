@@ -95,7 +95,8 @@ set, and the branch moved without force; with no head it begins a branch of its 
 `moved`, a protected one `protected` with GitHub's sentence, and either leaves the branch as it was. Paths are checked, and nothing is written
 under `.git` or `.github` (`paths.ts`). The committer is the token's account under its GitHub no-reply address. **Waits for the sandbox:** the
 live test (`src/publish/live.test.ts`) is written, is skipped without `PLAINWRITE_TEST_GITHUB_TOKEN` and `_REPOSITORY`, and **has never run**, so
-nothing here has met real GitHub (research 0001 §4). The owner deferred the sandbox on 2026-11-28.
+nothing here has met real GitHub (research 0001 §4). The owner deferred the sandbox on 2026-11-28, and on 2026-11-29 passed leg 4's gate
+with this open: the live test runs before leg 6.
 
 #### 📋 4.5 — Build status
 

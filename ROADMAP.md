@@ -5,10 +5,11 @@ disagrees with this file, this file is stale and should be corrected. The detail
 in [`docs/epics/`](docs/epics/README.md). Phase 1 is run leg by leg by [workstream 0001](docs/workstreams/0001-mvp.md); its legs are this file's
 milestones.
 
-State as of 2026-11-28: **milestones A, B, C and E are done.** An owner connects a repository with a token and sets its site up with a
+State as of 2026-11-29: **milestones A, B, C and E are done.** An owner connects a repository with a token and sets its site up with a
 `plainwrite.json` drafted from its content config, and is warned where the two drift apart; no entry is edited yet. **Milestone D is not done:**
 4.4's commit has met only the fake GitHub, and its run against a sandbox repository, which the milestone names, waits for one; the site tasks
-that build on it (5.4, 5.5) are done on that footing. Leg 4 waits at its review gate. Every question raised so far is settled (`DESIGN.md` §22).
+that build on it (5.4, 5.5) are done on that footing. Leg 4 passed its review gate with that run still open, to be made before leg 6; leg 5
+begins. Every question raised so far is settled (`DESIGN.md` §22).
 The first row not done, with its dependencies met, is what the order recommends.
 
 _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a decision · ➖ Superseded_
