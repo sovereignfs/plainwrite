@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
-import { memberMay, type Role } from '../access/membership';
+import { holdAsOwner } from '../access/hold';
+import type { Role } from '../access/membership';
 import type { Database } from '../db/client';
 import { dbAll, dbGet, dbRun, transaction } from '../db/exec';
 import { appTable } from '../db/tables';
@@ -150,14 +151,12 @@ export async function renameProject(
 ): Promise<Outcome<{ name: string }>> {
   const checked = checkProjectName(name);
   if (!checked.ok) return checked;
-  const table = appTable(database, 'project');
-  const changed = await dbAll(
-    database,
-    sql`UPDATE ${table} SET name = ${checked.value}, updated_at = ${now}
-        WHERE id = ${projectId} AND ${memberMay(database, sql`${projectId}`, personId, 'manage')}
-        RETURNING id`,
-  );
-  return changed.length > 0
-    ? { ok: true, value: { name: checked.value } }
-    : { ok: false, error: NOT_FOUND };
+  return transaction(database, async (tx) => {
+    if (!(await holdAsOwner(tx, personId, projectId, now))) return { ok: false, error: NOT_FOUND };
+    await dbRun(
+      tx,
+      sql`UPDATE ${appTable(tx, 'project')} SET name = ${checked.value} WHERE id = ${projectId}`,
+    );
+    return { ok: true, value: { name: checked.value } };
+  });
 }

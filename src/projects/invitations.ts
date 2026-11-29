@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { sql, type SQL } from 'drizzle-orm';
+import { holdAsOwner } from '../access/hold';
 import { memberMay, type Role } from '../access/membership';
 import type { Database } from '../db/client';
 import { dbAll, dbGet, dbRun, transaction } from '../db/exec';
@@ -72,14 +73,9 @@ export async function createInvitation(
   const token = newToken();
   const expiresAt = now + INVITATION_TTL_MS;
   const table = appTable(database, 'invitation');
-  const manages = memberMay(database, sql`${projectId}`, actingId, 'manage');
   return transaction(database, async (tx) => {
     // Writing to the project's row first makes two invitations made at once take turns, so that the count holds.
-    const held = await dbAll(
-      tx,
-      sql`UPDATE ${appTable(tx, 'project')} SET updated_at = updated_at WHERE id = ${projectId} AND ${manages} RETURNING id`,
-    );
-    if (held.length === 0) return { ok: false, error: NOT_FOUND };
+    if (!(await holdAsOwner(tx, actingId, projectId, now))) return { ok: false, error: NOT_FOUND };
     const member = await dbGet(
       tx,
       sql`SELECT m.person_id FROM ${appTable(tx, 'member')} AS m

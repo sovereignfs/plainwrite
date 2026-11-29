@@ -6,6 +6,11 @@ import { appTable } from '../db/tables';
  * **The permission is in the statement** (DESIGN.md §5.2, §12). A statement that reads or changes something of a project reaches it only
  * through `memberMay`, in the same statement: never checked first and then touched. A person who is not a member, or whose role may not,
  * matches nothing, so a refusal reads as not found.
+ *
+ * **A statement that waited for a row needs more.** PostgreSQL then judges the row it waited for as that row now is, but every other table,
+ * memberships among them, as it stood when the statement began: a right taken away during the wait still passes. So an act that writes a
+ * project's row first holds the acting member's own row next, with the role in that statement's condition, before it changes anything
+ * (`hold.ts`).
  */
 export type Role = 'owner' | 'editor' | 'contributor';
 

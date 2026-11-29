@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
-import { memberMay, ROLES } from '../access/membership';
+import { holdAsOwner } from '../access/hold';
+import { ROLES } from '../access/membership';
 import type { Database } from '../db/client';
 import { dbAll, transaction } from '../db/exec';
 import { appTable } from '../db/tables';
@@ -20,13 +21,8 @@ export async function setSharing(
 ): Promise<Outcome<null>> {
   return transaction(database, async (tx) => {
     const project = appTable(tx, 'project');
-    const manages = memberMay(tx, sql`${projectId}`, personId, 'manage');
     // The row is written first, so that two changes at once take turns and one notice is raised for one change.
-    const held = await dbAll(
-      tx,
-      sql`UPDATE ${project} SET updated_at = ${now} WHERE id = ${projectId} AND ${manages} RETURNING id`,
-    );
-    if (held.length === 0) return { ok: false, error: NOT_FOUND };
+    if (!(await holdAsOwner(tx, personId, projectId, now))) return { ok: false, error: NOT_FOUND };
     const changed = await dbAll(
       tx,
       sql`UPDATE ${project} SET token_shared = ${shared ? 1 : 0}

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
+import { holdAsOwner, holdMember } from '../access/hold';
 import { memberMay } from '../access/membership';
 import type { KeyRing } from '../crypto/keys';
 import type { Database } from '../db/client';
@@ -101,13 +102,7 @@ export async function connectRepository(
   return transaction(database, async (tx) => {
     const project = appTable(tx, 'project');
     // Writing to the project's row first makes this and a member saving a token take turns.
-    const held = await dbAll(
-      tx,
-      sql`UPDATE ${project} SET updated_at = ${now}
-          WHERE id = ${projectId} AND ${memberMay(tx, sql`${projectId}`, personId, 'manage')}
-          RETURNING id`,
-    );
-    if (held.length === 0) return { ok: false, error: NOT_FOUND };
+    if (!(await holdAsOwner(tx, personId, projectId, now))) return { ok: false, error: NOT_FOUND };
     const before = await dbGet<{ owner: string | null; name: string | null }>(
       tx,
       sql`SELECT repo_owner AS owner, repo_name AS name FROM ${project} WHERE id = ${projectId}`,
@@ -157,6 +152,10 @@ export async function saveToken(
         ok: false,
         error: 'The project’s repository changed while the token was being checked. Try again.',
       };
+    }
+    // The statement above may have waited, so the role is asked again of the member's own row (`access/membership.ts`).
+    if (!(await holdMember(tx, projectId, personId, 'publish'))) {
+      return { ok: false, error: NOT_FOUND };
     }
     await write(tx, ring, personId, projectId, token, checked, now);
     return { ok: true, value: null };

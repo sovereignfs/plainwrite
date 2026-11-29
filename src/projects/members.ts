@@ -1,9 +1,10 @@
 import { sql } from 'drizzle-orm';
+import { holdAsOwner } from '../access/hold';
 import { may, memberMay, type Role } from '../access/membership';
 import type { Database } from '../db/client';
 import { dbAll, transaction } from '../db/exec';
 import { appTable } from '../db/tables';
-import { dropToken, holdAsOwner } from './lifecycle';
+import { dropToken } from './lifecycle';
 import { NOT_FOUND, type Outcome } from './projects';
 
 /** A project's members (DESIGN.md §12), for whoever manages it. Who joins, joins by an invitation. */

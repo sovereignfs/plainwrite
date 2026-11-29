@@ -47,6 +47,12 @@ every entry of `routes.ts` that belongs to a project as a stranger and as each r
 as each role allowed; a new entry fails it until it has a call. Nothing yet needs an editor, so that case is held by the test's shape and
 the roles' own test until media and publishing add one. **Left out:** removing a member and handing ownership over (3.4); inviting (3.3).
 
+**Since then:** an act may wait for another to end, and PostgreSQL then judges memberships as they stood before the wait. So whatever an owner
+does to a project, and saving a token, holds the project's row and then the acting member's own before it changes anything
+(`src/access/hold.ts`); deleting an account holds each project it passes on in the same way; and a hand-over reads whether the new owner is a
+member only once their person's row is held. `src/access/waiting.test.ts` runs each beside the change that should stop it, on PostgreSQL
+only.
+
 #### ✅ 3.3 — Invitations
 
 **Goal:** invite by email, or from core's directory when hosted, with a role. **Design:** §12, §13.2. **Depends on:** 3.2.

@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import { holdAsOwner } from '../access/hold';
 import { memberMay } from '../access/membership';
 import type { Database } from '../db/client';
 import { dbAll, dbGet, dbRun, transaction } from '../db/exec';
@@ -11,22 +12,6 @@ import { NOT_FOUND, type Outcome } from './projects';
  * Leaving a project, removing a member, handing it over and deleting it (DESIGN.md §12). Nothing here calls the repository. Each statement
  * is held to the acting person's role, and each act is one transaction that writes the project's row first, so that two take turns.
  */
-
-/** Writes the project's row for someone who manages it; nothing, for anyone else. */
-export async function holdAsOwner(
-  tx: Database,
-  actingId: string,
-  projectId: string,
-  now: number,
-): Promise<boolean> {
-  const held = await dbAll(
-    tx,
-    sql`UPDATE ${appTable(tx, 'project')} SET updated_at = ${now}
-        WHERE id = ${projectId} AND ${memberMay(tx, sql`${projectId}`, actingId, 'manage')}
-        RETURNING id`,
-  );
-  return held.length > 0;
-}
 
 /** Forgets a person's token for a project, inside the act that ends their use for it. */
 export async function dropToken(tx: Database, projectId: string, personId: string): Promise<void> {
@@ -144,17 +129,18 @@ export async function handOver(
 ): Promise<Outcome<null>> {
   return transaction(database, async (tx) => {
     if (!(await holdAsOwner(tx, actingId, projectId, now))) return { ok: false, error: NOT_FOUND };
+    // Their own row first, as when they make a project, so that the count below holds, and so that whether they are a member is read once any
+    // deleting of their account has ended.
+    await dbRun(
+      tx,
+      sql`UPDATE ${appTable(tx, 'person')} SET updated_at = updated_at WHERE id = ${newOwnerId}`,
+    );
     const member = await dbGet(
       tx,
       sql`SELECT person_id FROM ${appTable(tx, 'member')}
           WHERE project_id = ${projectId} AND person_id = ${newOwnerId} AND role <> 'owner'`,
     );
     if (!member) return { ok: false, error: NOT_FOUND };
-    // Their own row first, as when they make a project, so that the count below holds.
-    await dbRun(
-      tx,
-      sql`UPDATE ${appTable(tx, 'person')} SET updated_at = updated_at WHERE id = ${newOwnerId}`,
-    );
     const owned = await dbGet<{ n: number | string }>(
       tx,
       sql`SELECT COUNT(*) AS n FROM ${appTable(tx, 'project')} WHERE owner_id = ${newOwnerId} AND deleted_at IS NULL`,

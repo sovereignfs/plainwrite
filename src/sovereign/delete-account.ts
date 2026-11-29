@@ -1,5 +1,6 @@
 import type { Database as AuthStore } from '@sovereignfs/auth/database';
 import { sql } from 'drizzle-orm';
+import { holdAsOwner } from '../access/hold';
 import type { Database } from '../db/client';
 import { dbAll, dbRun, transaction } from '../db/exec';
 import { appTable } from '../db/tables';
@@ -91,6 +92,8 @@ async function deletePersonOf(database: Database, accountId: string, now: number
       sql`SELECT id FROM ${appTable(tx, 'project')} WHERE owner_id = ${id} AND deleted_at IS NULL`,
     );
     for (const project of owned) {
+      // Held as theirs before anything is decided: it may have been handed over, or deleted, since the list was read.
+      if (!(await holdAsOwner(tx, id, project.id, now))) continue;
       const [next] = await dbAll<{ personId: string }>(
         tx,
         sql`SELECT person_id AS "personId" FROM ${members}
