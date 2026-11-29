@@ -75,7 +75,8 @@
   "sovereign": {
     "tagPrefix": "",
     "requiredChecks": [
-      "Check"
+      "what changed",
+      "format, lint, type-check, test and build"
     ],
     "unmanaged": [
       "Dockerfile",

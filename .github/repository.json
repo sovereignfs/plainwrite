@@ -57,7 +57,10 @@
                 "context": "Promotion / Promotion title"
               },
               {
-                "context": "Check"
+                "context": "what changed"
+              },
+              {
+                "context": "format, lint, type-check, test and build"
               }
             ]
           }
