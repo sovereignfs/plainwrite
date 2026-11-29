@@ -2,12 +2,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { KeyRing } from '../crypto/keys';
 import type { Database } from '../db/client';
 import { makeStore, testTarget } from '../db/test-support';
+import { handOver } from '../projects/lifecycle';
 import { NOT_FOUND } from '../projects/projects';
 import { BLOG_CONFIG } from '../testing/astro/fixtures';
 import type { Changes, FakeRepository } from '../testing/github/repository';
 import type { FakeGitHub } from '../testing/github/server';
 import { connect, saveOwnToken } from '../tokens/service';
-import { depsFor, startGitHub, team, testRing, TOKENS } from '../tokens/test-support';
+import { depsFor, interrupted, startGitHub, team, testRing, TOKENS } from '../tokens/test-support';
 import { applyFix } from './drift';
 import { loadSite } from './load';
 import { commitSite, viewSite } from './service';
@@ -204,13 +205,38 @@ describe(`a project’s site (${leg})`, () => {
       const s = await site({ a: 'a' });
       await saveOwnToken(deps(), s.editor.id, s.projectId, { token: TOKENS.editor });
       const from = github.requests.length;
-      await expect(s.commit(minimal, null, s[who])).resolves.toEqual({
-        ok: false,
-        error: NOT_FOUND,
-      });
+      // Nor is anyone else told what is wrong with a file.
+      for (const given of [minimal, '{"version":1}']) {
+        await expect(s.commit(given, null, s[who])).resolves.toEqual({
+          ok: false,
+          error: NOT_FOUND,
+        });
+      }
       expect(github.requests).toHaveLength(from);
     },
   );
+
+  it('is not written by an owner who hands the project over while the commit is made ready', async () => {
+    const s = await site({ a: 'a' });
+    const head = s.repo.head();
+    let handed = false;
+    // As soon as the commit has first found them the owner.
+    const meanwhile = interrupted(database, 1, async () => {
+      const limits = { projectsPerPerson: 100 };
+      handed = (await handOver(database, s.owner.id, s.projectId, s.editor.id, limits)).ok;
+    });
+    const from = github.requests.length;
+    await expect(
+      commitSite({ ...deps(), database: meanwhile }, s.owner, s.projectId, APP, {
+        text: minimal,
+        base: null,
+      }),
+    ).resolves.toEqual({ ok: false, error: NOT_FOUND });
+    expect(handed).toBe(true);
+    // Nothing is asked of GitHub with their token, which they keep as an editor.
+    expect(github.requests).toHaveLength(from);
+    expect(s.repo.head()).toBe(head);
+  });
 
   it('overwrites nothing that changed since it was read', async () => {
     const s = await site({ a: 'a' });

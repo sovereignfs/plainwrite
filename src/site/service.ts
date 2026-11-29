@@ -102,7 +102,7 @@ export async function commitSite(
   input: { text: string; base: string | null },
 ): Promise<SiteCommit> {
   const project = await getProject(deps.database, person.id, projectId);
-  // The model is the owner's: not even an editor, who may publish entries, writes it.
+  // The model is the owner's: not even an editor, who may publish entries, writes it. Asked again with the token, below.
   if (!project || !may(project.role, 'manage')) return { ok: false, error: NOT_FOUND };
   if (!project.repository) return { ok: false, error: 'The project has no repository yet.' };
   const { branch } = project.repository;
@@ -116,7 +116,7 @@ export async function commitSite(
       deps,
       person.id,
       projectId,
-      'publish',
+      'model',
       async (provider, _project, token): Promise<SiteCommit> => {
         const cache = cachedReads(deps.database, projectId, provider);
         for (let attempt = 1; ; attempt++) {

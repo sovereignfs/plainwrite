@@ -12,7 +12,7 @@ import type { FakeGitHub } from '../testing/github/server';
 import { connect, saveOwnToken } from './service';
 import { setSharing } from './sharing';
 import { ownToken } from './store';
-import { depsFor, startGitHub, team, testRing, TOKENS } from './test-support';
+import { depsFor, interrupted, startGitHub, team, testRing, TOKENS } from './test-support';
 import { withRepository } from './use';
 
 const { leg } = testTarget();
@@ -125,7 +125,7 @@ describe(`reaching a project’s repository (${leg})`, () => {
     },
   );
 
-  it('refuses a contributor and a stranger before any token is looked at, shared or not', async () => {
+  it('refuses whoever may not before any token is looked at, shared or not', async () => {
     const t = await connected();
     await setSharing(database, t.owner.id, t.projectId, true);
     const from = github.requests.length;
@@ -144,6 +144,8 @@ describe(`reaching a project’s repository (${leg})`, () => {
       [t.contributor, 'publish'],
       [t.stranger, 'publish'],
       [t.stranger, 'read'],
+      // The model's commit is the owner's, though an editor may publish with this token.
+      [t.editor, 'model'],
     ] as const) {
       await expect(
         withRepository(watched(), person.id, t.projectId, purpose, () => Promise.resolve(1)),
@@ -152,27 +154,6 @@ describe(`reaching a project’s repository (${leg})`, () => {
     expect(opened).toBe(0);
     expect(github.requests).toHaveLength(from);
   });
-
-  /** The database, with `change` made as soon as its statement number `after` has answered. */
-  function interrupted(after: number, change: () => Promise<unknown>): Database {
-    let answered = 0;
-    const db = new Proxy(database.db as object, {
-      get(target, key) {
-        const value: unknown = Reflect.get(target, key);
-        if (typeof value !== 'function') return value;
-        // The methods `db/exec.ts` runs a statement with, on either dialect.
-        if (key !== 'all' && key !== 'run' && key !== 'execute') {
-          return value.bind(target) as unknown;
-        }
-        return async (...args: unknown[]) => {
-          const rows: unknown = await value.apply(target, args);
-          if (++answered === after) await change();
-          return rows;
-        };
-      },
-    });
-    return { ...database, db } as Database;
-  }
 
   it.each([
     ['read', 1],
@@ -197,7 +178,7 @@ describe(`reaching a project’s repository (${leg})`, () => {
       const t = await connected();
       await saveOwnToken(deps(), t.editor.id, t.projectId, { token: TOKENS.editor });
       let moved = false;
-      const meanwhile = interrupted(after, async () => {
+      const meanwhile = interrupted(database, after, async () => {
         const outcome = await connect(deps(), t.owner.id, t.projectId, {
           repository: 'asha/another',
           branch: '',

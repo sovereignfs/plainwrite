@@ -113,6 +113,29 @@ export async function team(database: Database) {
   return { ...people, projectId };
 }
 
+/** The database, with `change` made as soon as its statement number `after` has answered: something happening in between. */
+export function interrupted(
+  database: Database,
+  after: number,
+  change: () => Promise<unknown>,
+): Database {
+  let answered = 0;
+  const db = new Proxy(database.db as object, {
+    get(target, key) {
+      const value: unknown = Reflect.get(target, key);
+      if (typeof value !== 'function') return value;
+      // The methods `db/exec.ts` runs a statement with, on either dialect.
+      if (key !== 'all' && key !== 'run' && key !== 'execute') return value.bind(target) as unknown;
+      return async (...args: unknown[]) => {
+        const rows: unknown = await value.apply(target, args);
+        if (++answered === after) await change();
+        return rows;
+      };
+    },
+  });
+  return { ...database, db } as Database;
+}
+
 export const rowsOf = (database: Database, table: string, projectId: string) =>
   dbAll<Record<string, unknown>>(
     database,

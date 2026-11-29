@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { may, roleMay } from '../access/membership';
+import { may, type Operation, roleMay } from '../access/membership';
 import type { Database } from '../db/client';
 import { dbAll } from '../db/exec';
 import { appTable } from '../db/tables';
@@ -58,6 +58,16 @@ type Row = ProjectRow & (TokenRow | { [Column in keyof TokenRow]: null });
 
 const holdsToken = (row: Row): row is ProjectRow & TokenRow => row.tokenId !== null;
 
+/** What a repository is reached for: to read it, to publish to it, or to commit the site's model, which only the owner may (§6.3). */
+export type Act = Purpose | 'model';
+
+/** What the person's role must allow for each. */
+const NEEDS: Readonly<Record<Act, Operation>> = {
+  read: 'view',
+  publish: 'publish',
+  model: 'manage',
+};
+
 /** `last_used_at` is written again only when it is this old: a use need not be a write. */
 const TOUCH_AFTER_MS = 60 * 60 * 1000;
 
@@ -65,12 +75,12 @@ export async function withRepository<T>(
   deps: TokenDeps,
   personId: string,
   projectId: string,
-  purpose: Purpose,
+  act: Act,
   work: (provider: Provider, project: Project, token: UsedToken) => Promise<T>,
   now: () => number = Date.now,
 ): Promise<WithRepository<T>> {
   const { database } = deps;
-  const operation = purpose === 'publish' ? 'publish' : 'view';
+  const operation = NEEDS[act];
   // Only the two tokens that may be chosen are read, and only for someone whose role allows the operation.
   const rows = await dbAll<Row>(
     database,
@@ -97,8 +107,9 @@ export async function withRepository<T>(
     };
   const owners = tokens.find((row) => Number(row.isOwners) === 1);
   const own = tokens.find((row) => row.holderId === personId);
+  // The model's commit is a write, made with the token a publish would use.
   const choice = chooseToken(
-    purpose,
+    act === 'read' ? 'read' : 'publish',
     { shared: project.tokenShared, owners: candidate(owners), own: candidate(own) },
     now(),
   );
