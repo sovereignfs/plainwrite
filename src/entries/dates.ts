@@ -62,6 +62,60 @@ function read(text: string): Moment | undefined {
   return { day: `${year}-${two(m)}-${two(d)}`, clock, separator: separator ?? 'T', zone };
 }
 
+const MONTHS = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
+];
+/** `Jul 08 2022` and `July 8, 2022`. */
+const MONTH_FIRST = /^([A-Za-z]{3,9})\.? +(\d{1,2}),? +(\d{4})$/;
+/** `8 July 2022`. */
+const DAY_FIRST = /^(\d{1,2}) +([A-Za-z]{3,9})\.?,? +(\d{4})$/;
+
+/** A month's number from its English name, whole or cut short, from three letters. */
+function monthOf(word: string): number | undefined {
+  const said = word.toLowerCase();
+  const at = MONTHS.findIndex((month) => month.startsWith(said));
+  return at < 0 ? undefined : at + 1;
+}
+
+function inWords(text: string): number | undefined {
+  const first = MONTH_FIRST.exec(text);
+  const second = first ? null : DAY_FIRST.exec(text);
+  if (!first && !second) return undefined;
+  const month = monthOf((first?.[1] ?? second?.[2]) as string);
+  const day = Number(first?.[2] ?? second?.[1]);
+  if (month === undefined) return undefined;
+  const date = utc(Number(first?.[3] ?? second?.[3]), month, day);
+  return date.getUTCDate() === day ? date.getTime() : undefined;
+}
+
+/**
+ * When a date in a file is, in milliseconds since the epoch, to put entries in order by: an ISO date, with or without a time, or a date in
+ * words with an English month, as Astro's blog template writes it. One that says no offset is taken as UTC, whatever the server's own time.
+ * Nothing for another text.
+ */
+export function instantOf(text: string): number | undefined {
+  const moment = read(text.trim());
+  if (!moment) return inWords(text.trim());
+  const { clock, zone } = moment;
+  const [year, month, day] = moment.day.split('-').map(Number) as [number, number, number];
+  const minutes =
+    (clock?.hour ?? 0) * 60 + (clock?.minute ?? 0) - (zone === undefined ? 0 : offsetOf(zone));
+  const seconds = (clock?.second ?? 0) + Number(`0.${clock?.fraction || 0}`);
+  // Added to the day's midnight, so that an offset may take it to the day before or after.
+  return utc(year, month, day).getTime() + minutes * 60_000 + Math.round(seconds * 1000);
+}
+
 const digits = (fraction: string | undefined) => (fraction ?? '').replace(/0+$/, '');
 
 const midnight = (clock: Clock) =>

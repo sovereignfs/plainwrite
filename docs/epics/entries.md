@@ -15,7 +15,7 @@ writing a file is pure and faithful: what was not edited comes back byte for byt
 
 ## Tasks
 
-#### 📋 6.1 — Finding entries
+#### ✅ 6.1 — Finding entries
 
 **Goal:** a collection's entries, with the fields its list shows. **Design:** §7.1. **Depends on:** 4.1, 5.2.
 
@@ -24,6 +24,20 @@ spike); `summary` and `sort` fields read per blob and cached; a filter by text o
 
 **Accepts when:** the spike's sites list the same entries, with the same ids, as Astro builds, and a second listing at an unchanged head reads
 nothing again.
+
+**Done as** (2026-11-29): `src/entries/find.ts` (`findEntries`), and `service.ts` (`viewEntries`), which gives any member a collection's list, read
+with the owner's token; no screen calls it yet. The pattern is matched by tinyglobby 0.2.17, which Astro 7.4 globs with, run over the paths of the
+tree's listing (`match.ts`); only `.md` and `.mdx` are listed. Reading the model (`readSite`) now asks a tree for no folder, so that of a tree too
+large to list at once only the collections' folders are read for a list. Ids are `id.ts`, with `slug()` of github-slugger 2.0.0 (ISC) copied into
+`github-slug.ts`. Each file is read once for the whole of its frontmatter, kept in `repo_cache` as `entry` under its blob SHA, so a changed `summary`
+or `sort` reads nothing; six are asked of GitHub at once, and a listing GitHub stops answering goes on from what it had read. Dates are ordered by
+when they are, ISO or in words, taken as UTC where they say no offset (`dates.ts`); entries without the sort's value come last. **How it was
+checked,** against the fake GitHub: the blog config of `src/testing/astro/`, drafted into a model, lists the paths and ids that the spike recorded
+from Astro's builds; Starlight's lists what its loader's pattern takes, whose ids the spike did not record one by one. What is left out (`!`, dot
+names, `.markdown`) rests on Astro 7.4.13's source, read from the npm cache, and on tinyglobby run over a folder on disk. No new build was made.
+**Where it may differ from Astro,** each listed under its path's id or left out: a `slug` in TOML frontmatter, in frontmatter over 64 KB or in a file
+over 5 MB is not read; Markdoc's `.mdoc` is not listed; Astro follows a symbolic link on its disk, and Plainwrite never does (§7.1). A tree's listing
+over 4 MB is not kept (4.1), so such a repository's tree is read at each listing.
 
 #### ✅ 6.2 — Reading and writing an entry's file, faithfully
 

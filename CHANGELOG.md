@@ -17,3 +17,5 @@ becomes its GitHub release's notes (RELEASING.md).
 - Releases publish that image for amd64 and arm64, tagged `X.Y.Z`, `X.Y` and `latest`, with a build provenance attestation.
 - An entry's file can be read and written back without loss: what is not edited stays byte for byte, and an edited field changes only its own
   lines. No screen uses it yet.
+- A collection's entries are found in the repository, with the ids Astro gives them and the fields the collection's list shows, sorted and
+  filtered by text. A file that has not changed is not read from GitHub again. No screen shows them yet.

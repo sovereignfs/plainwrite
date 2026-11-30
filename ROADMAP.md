@@ -106,7 +106,7 @@ is warned of.
 | 26  | [13.1](docs/epics/upstream.md) | A rich Markdown editor (`sovereign`)             | P1       | —          | 📋     |
 | 27  | [13.2](docs/epics/upstream.md) | A source editor and a compare view (`sovereign`) | P1       | —          | 📋     |
 | 28  | [6.2](docs/epics/entries.md)   | Reading and writing an entry's file, faithfully  | P0       | 1.2        | ✅     |
-| 29  | [6.1](docs/epics/entries.md)   | Finding entries                                  | P0       | 4.1, 5.2   | 📋     |
+| 29  | [6.1](docs/epics/entries.md)   | Finding entries                                  | P0       | 4.1, 5.2   | ✅     |
 | 30  | [6.3](docs/epics/entries.md)   | Field validation                                 | P0       | 5.2        | 📋     |
 | 31  | [6.4](docs/epics/entries.md)   | The field form                                   | P1       | 6.3        | 📋     |
 | 32  | [6.5](docs/epics/entries.md)   | The body editor                                  | P1       | 13.1, 6.2  | 📋     |

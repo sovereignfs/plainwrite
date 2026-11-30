@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parse, type SchemaOptions } from 'yaml';
-import { dateText } from './dates';
+import { dateText, instantOf } from './dates';
 
 /** How Astro reads frontmatter's YAML (`@astrojs/internal-helpers`, `yaml.ts`, 2026-11-27). */
 const ASTRO: SchemaOptions = { schema: 'core', customTags: ['timestamp'], merge: true };
@@ -69,5 +69,47 @@ describe('a date in the form of the file', () => {
     '2024-03-02 junk',
   ])('is not made of %j', (given) => {
     expect(dateText(given, '2022-07-08', false)).toBeUndefined();
+  });
+});
+
+describe('when a date in a file is', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each<[string, string]>([
+    ['2022-07-08', '2022-07-08T00:00:00.000Z'],
+    ['2022-7-8', '2022-07-08T00:00:00.000Z'],
+    ['2022-07-08T15:04', '2022-07-08T15:04:00.000Z'],
+    ['2022-07-08 15:04:05.25', '2022-07-08T15:04:05.250Z'],
+    ['2022-07-08T15:04:05Z', '2022-07-08T15:04:05.000Z'],
+    // An offset may take it to another day, another month, another year.
+    ['2023-01-01T01:00:00+05:30', '2022-12-31T19:30:00.000Z'],
+    ['2022-12-31 23:00 -0200', '2023-01-01T01:00:00.000Z'],
+    ['0099-03-01', '0099-03-01T00:00:00.000Z'],
+    ['Jul 08 2022', '2022-07-08T00:00:00.000Z'],
+    ['July 8, 2022', '2022-07-08T00:00:00.000Z'],
+    ['Sept 1 2022', '2022-09-01T00:00:00.000Z'],
+    ['8 July 2022', '2022-07-08T00:00:00.000Z'],
+    ['11 oct. 2023', '2023-10-11T00:00:00.000Z'],
+    [' 2022-07-08 ', '2022-07-08T00:00:00.000Z'],
+  ])('reads %j, the same wherever the server is', (text, moment) => {
+    for (const zone of ['UTC', 'Pacific/Kiritimati', 'America/Los_Angeles']) {
+      vi.stubEnv('TZ', zone);
+      expect(new Date(instantOf(text) ?? Number.NaN).toISOString(), zone).toBe(moment);
+    }
+  });
+
+  it.each([
+    '',
+    'soon',
+    '2022',
+    '08/07/2022',
+    '2022-02-30',
+    'Feb 30 2022',
+    'Julyy 8 2022',
+    'Smarch 8 2022',
+    '8 July',
+    'Fri Jul 08 2022',
+  ])('reads nothing of %j', (text) => {
+    expect(instantOf(text)).toBeUndefined();
   });
 });

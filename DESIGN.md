@@ -133,7 +133,7 @@ Not used on screens: "repo" (repository), "commit" except in history and errors 
 | `src/tokens/`                           | Storing, checking and choosing GitHub tokens (§11.2–§11.4)                                                  |
 | `src/site/`                             | `plainwrite.json`: its schema, loading, validation (§6) — pure                                              |
 | `src/astro/`                            | Reading `content.config.ts` without running it, and drafting a config from it (§6.4) — pure                 |
-| `src/entries/`                          | Finding entries, reading and writing an entry's file, field validation (§7) — pure                          |
+| `src/entries/`                          | Finding entries (through the provider); reading and writing an entry's file and field validation, pure (§7) |
 | `src/drafts/`                           | Drafts (§8)                                                                                                 |
 | `src/media/`                            | The library: uploading to the media branch, listing, references (§9)                                        |
 | `src/publish/`                          | The change set, the commit, conflicts (§10)                                                                 |
@@ -287,10 +287,19 @@ Astro and not in Plainwrite"), with a _Fix in plainwrite.json_ that drafts the c
 
 ### 7.1 Finding entries
 
-A collection's entries are the files of the branch's tree under its `folder` matching its `pattern`. An entry's **id** is its path relative to the
-folder without its extension, as Astro's `glob()` makes it; a `slug` field, where the site's schema has one, is shown as the entry's address. The
-tree is read once per head (one recursive tree call), and an entry's fields are read when the collection's list needs them (`summary`, `sort`),
-then kept under the blob SHA.
+A collection's entries are the files of the branch's tree under its `folder` matching its `pattern` and ending in `.md` or `.mdx`. The pattern is
+matched as Astro's `glob()` matches it, by the same library (tinyglobby): `!` leaves out a file and everything under a folder it names, and a name
+beginning with a dot is matched only where the pattern says the dot. A content collection of Astro 7.4 reads no other Markdown extension, so a
+`.markdown` file that Starlight's pattern names is no entry; Markdoc's `.mdoc` is not edited.
+
+An entry's **id** is the one Astro's `glob()` gives it: the frontmatter's `slug`, as written, where it has one; otherwise its path relative to the
+folder without its extension, each folder and name slugged as GitHub does it, and without a trailing `/index` (research 0001 §2). Two files may so
+have one id, of which Astro keeps one: both are listed, and said to share it. Plainwrite names an entry by its path.
+
+The tree is read once per head (one recursive tree call). A collection's list reads each of its files once, for the `slug` and for the fields it
+shows (`summary`) and is ordered by (`sort`), and keeps what it read under the blob SHA, so that a file that has not changed is not read again. A
+file whose frontmatter cannot be read (TOML among it), or larger than 5 MB, is listed under its path's id, with why. The list's filter looks
+through what has been read: ids, file names and the fields shown.
 
 GitHub truncates a recursive tree past its limits; a truncated answer is read again folder by folder for the collections' folders only.
 Symbolic links and submodules are neither entries nor media, and are never followed.
@@ -667,7 +676,7 @@ The app's tables, in its own store; better-auth's are in the sign-in's (§18.1).
 | `github_token`                             | `id`, `project_id`, `person_id`, `secret` (encrypted), `kind` (`fine_grained`, `classic`), `login`, `github_id`, `last4`, `expires_at`, `state`, `checked_at`, `last_used_at`, `warned_week_at`, `warned_day_at`, `refused_told_at`, `created_at` |
 | `draft`                                    | `id`, `project_id`, `collection`, `path`, `new_path`, `kind` (`create`, `edit`, `move`, `delete`), `base_sha`, `fields` (JSON), `body`, `format`, `ready`, `version`, `created_by`, `updated_by`, `created_at`, `updated_at`                      |
 | `publish`                                  | `id`, `project_id`, `commit_sha`, `published_by`, `token_id`, `paths` (JSON), `message`, `state`, `error`, `created_at`                                                                                                                           |
-| `repo_cache`                               | `project_id`, `kind` (`tree`, `blob`, `config`, `astro`), `sha` (the key), `value`, `read_at` — pruned by a job                                                                                                                                   |
+| `repo_cache`                               | `project_id`, `kind` (`tree`, `blob`, `config`, `astro`, `entry`), `sha` (the key), `value`, `read_at` — pruned by a job                                                                                                                          |
 | `notice`                                   | `id`, `person_id`, `project_id`, `kind`, `created_at`, `read_at`                                                                                                                                                                                  |
 | `mail_outbox`, `credential`, `rate_bucket` | As Shopper's                                                                                                                                                                                                                                      |
 

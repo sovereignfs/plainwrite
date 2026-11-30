@@ -4,7 +4,7 @@ Write for your static site in forms and a friendly editor, and publish straight 
 headless CMS, for Astro first and Jekyll later, and an app of the [Sovereign](https://github.com/sovereignfs/sovereign) suite.
 
 **It is being built, and does none of that yet.** What runs today is sign-in, and projects with members whose owner connects a GitHub
-repository with a token, from which nothing is yet read, on the suite's app template.
+repository with a token and sets its site up with a `plainwrite.json`, on the suite's app template. No entry is shown or edited yet.
 [DESIGN.md](DESIGN.md) says what Plainwrite will do, and [ROADMAP.md](ROADMAP.md) in what order.
 
 ## What is here
@@ -14,7 +14,7 @@ repository with a token, from which nothing is yet read, on the suite's app temp
 | `DESIGN.md`, `ROADMAP.md`, `docs/`               | What Plainwrite does, the order it is built in, and each task's detail                                                                       |
 | `sovereign.manifest.json`                        | The manifest, the one copy: what the instance needs to know to host it (its address paths, the scopes it asks for, its port and health path) |
 | `app/`                                           | The pages and routes                                                                                                                         |
-| `src/entries/`                                   | An entry's file: its fields and body read, and written back byte for byte except where they were edited, tried on real entries               |
+| `src/entries/`                                   | A collection's entries, found as Astro finds them; an entry's file read, and written back byte for byte but where edited, tried on real ones |
 | `src/auth/`                                      | The sign-in ([`@sovereignfs/auth`](https://www.npmjs.com/package/@sovereignfs/auth)): its ways in, who may sign up, the session, its store   |
 | `src/provider/`, `src/publish/`                  | GitHub behind one interface, reads kept by commit; and writing a set of changes as one commit with its author and committer                  |
 | `src/tokens/`, `src/crypto/`                     | GitHub tokens: checked when saved, sealed under the server's key, never shown back; their owners told before they end                        |
