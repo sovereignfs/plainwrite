@@ -19,3 +19,5 @@ becomes its GitHub release's notes (RELEASING.md).
   lines. No screen uses it yet.
 - A collection's entries are found in the repository, with the ids Astro gives them and the fields the collection's list shows, sorted and
   filtered by text. A file that has not changed is not read from GitHub again. No screen shows them yet.
+- A draft's fields can be checked against its collection's, in the browser and on the server alike: what is missing or of the wrong kind is
+  said in words that name the field. No screen uses it yet.

@@ -64,7 +64,7 @@ loses items; and any other change whose result would not read back as it was mea
 closing dashes, the empty line there included, so an editor gives that back (6.5); and a form gives back only what the person changed, or a date
 exactly as read, since another spelling of a date in words is written as ISO (6.4).
 
-#### 📋 6.3 — Field validation
+#### ✅ 6.3 — Field validation
 
 **Goal:** one pure validator for the form and the publish. **Design:** §6.2. **Depends on:** 5.2.
 
@@ -73,6 +73,16 @@ existing (a site's build does not fail on a missing one, so this is the only che
 §6.2); messages that name the field.
 
 **Accepts when:** a table of cases per type passes, and the same draft gives the same answer in the browser and on the server.
+
+**Done as** (2026-11-29): `src/entries/validate.ts` (`validateFields`), pure, given a collection's fields, a draft's values and the ids of the entries
+a `reference` may name. A value is missing where there is none or it is `null`; an empty text and an empty list are values, as a site's schema has
+them, so the form (6.4) leaves out a field whose control is emptied. A date is ISO or in words with an English month, read as `dates.ts` reads it and
+never by the engine. `step` is the control's, and not checked. A reference is refused where its collection's ids are not given. A field the model does
+not name is not looked at; a hidden one is. A message names the field, with its group and its item's place, and holds nothing of the value. One table
+of cases (`validate.cases.ts`) is run by the unit tests and, from the module's own source, by a browser test in Chromium and WebKit
+(`e2e/validation.spec.ts`). **Where it may differ from a site's build:** it refuses a number written as text, which `z.coerce.number()` takes, and a
+date in another form that JavaScript reads, though a file already holds it; it takes `null` for a field that is not required, which a schema without
+`.nullable()` refuses; and whether an image's file is there is left to the publish.
 
 #### 📋 6.4 — The field form
 

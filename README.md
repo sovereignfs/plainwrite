@@ -14,7 +14,7 @@ repository with a token and sets its site up with a `plainwrite.json`, on the su
 | `DESIGN.md`, `ROADMAP.md`, `docs/`               | What Plainwrite does, the order it is built in, and each task's detail                                                                       |
 | `sovereign.manifest.json`                        | The manifest, the one copy: what the instance needs to know to host it (its address paths, the scopes it asks for, its port and health path) |
 | `app/`                                           | The pages and routes                                                                                                                         |
-| `src/entries/`                                   | A collection's entries, found as Astro finds them; an entry's file read, and written back byte for byte but where edited, tried on real ones |
+| `src/entries/`                                   | Entries found as Astro finds them; a file read and written back byte for byte but where edited; a draft's fields held to its collection's    |
 | `src/auth/`                                      | The sign-in ([`@sovereignfs/auth`](https://www.npmjs.com/package/@sovereignfs/auth)): its ways in, who may sign up, the session, its store   |
 | `src/provider/`, `src/publish/`                  | GitHub behind one interface, reads kept by commit; and writing a set of changes as one commit with its author and committer                  |
 | `src/tokens/`, `src/crypto/`                     | GitHub tokens: checked when saved, sealed under the server's key, never shown back; their owners told before they end                        |
