@@ -1,0 +1,1 @@
+ALTER TABLE `notice` ADD `delivered_at` integer;
