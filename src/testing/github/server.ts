@@ -154,6 +154,11 @@ export class FakeGitHub {
     this.tokens.set(secret, token);
   }
 
+  /** A repository by its full name, as a test that begins from one already made (the seed) asks for it. */
+  repository(fullName: string): FakeRepository | undefined {
+    return this.repositories.get(fullName.toLowerCase());
+  }
+
   createRepository(options: RepositoryOptions): FakeRepository {
     const repo = new FakeRepository(this.repositories.size + 1, options);
     this.repositories.set(repo.fullName.toLowerCase(), repo);
