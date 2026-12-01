@@ -42,6 +42,10 @@ One or two sentences: what exists when this is done, and why it is needed.
 - **Generated:** files a command writes (never written by hand).
 - **Do not touch:** files the agent might be tempted to change, and why not.
 
+Before listing the files, the card's writer searches for tests that cover **every** table, route or other list the card adds to
+(`APP_TABLES`, `PROJECT_TABLES`, `ACCESS`, and the like) and lists them here, with what each needs. A test that enumerates the schema fails
+on a new table it was not told about, and the agent is left to break the fence or stop.
+
 ## Requirements
 
 Numbered and checkable. Exact names, types and signatures where they matter.
