@@ -160,7 +160,7 @@ status read.
 | 51  | [10.1](docs/epics/release.md)  | Development seed and a demo site             | P1       | 7.4, 5.4           | ✅     |
 | 52  | [13.3](docs/epics/upstream.md) | Plainwrite's port in the guide (`sovereign`) | P3       | —                  | ✅     |
 | 53  | [10.2](docs/epics/release.md)  | Documents                                    | P2       | 1.8, 5.2           | ✅     |
-| 54  | [10.3](docs/epics/release.md)  | Security review of phase 1                   | P2       | 7.5, 8.5, 9.2, 2.3 | ⏳     |
+| 54  | [10.3](docs/epics/release.md)  | Security review of phase 1                   | P2       | 7.5, 8.5, 9.2, 2.3 | ✅     |
 | 55  | [10.4](docs/epics/release.md)  | Release 0.1.0                                | P2       | 10.3, 10.2         | 📋     |
 | 56  | [10.5](docs/epics/release.md)  | Hosting on an instance                       | P2       | 10.4               | 📋     |
 

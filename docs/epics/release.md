@@ -2,7 +2,7 @@
 
 ## Status
 
-⏳ In progress: 10.1, 10.2 and the writing of 10.3 are done; 10.3 waits on the owner's acceptance, and 10.4 and 10.5 need a push, a promotion and an instance.
+⏳ In progress: 10.1, 10.2 and 10.3 are done; 10.4 and 10.5 need a push, a promotion and an instance.
 
 ## Overview
 
@@ -44,7 +44,7 @@ this machine, and `--remove` takes only its own away; `seed.test.ts` runs it on 
 `docs/guide.md`, the site owner's guide: making a fine-grained token and what each permission is for, connecting, `plainwrite.json` field by field, writing,
 publishing and conflicts, branch protection, bringing others and what sharing means, and what is kept of a person. Nobody new has followed it yet.
 
-#### ⏳ 10.3 — Security review of phase 1
+#### ✅ 10.3 — Security review of phase 1
 
 **Goal:** a written review before the release. **Design:** §5.3. **Depends on:** 7.5, 8.5, 9.2, 2.3.
 
@@ -54,10 +54,11 @@ through core, deletion.
 
 **Accepts when:** `docs/security/review-phase-1.md` is written, and every finding is fixed or accepted by the owner in it.
 
-**Written, not accepted:** the review is `docs/security/review-phase-1.md`. It found three things and fixed them (a resolution of a conflict bypassed a
-draft's size limits; uploads and publishes were not rate limited; unsaved text stayed in the browser after sign-out), and puts four decisions to the owner
-(the editor's peer packages, project names in core's notices, images in the cache, `http` on localhost) and names two things not tried (a live instance, the
-keyboard and light and dark). **The owner accepts or answers them in the review, and then this is done; the leg's gate waits on it.**
+**Done:** the review is `docs/security/review-phase-1.md`. It found three things and fixed them (a resolution of a conflict bypassed a draft's size limits;
+uploads and publishes were not rate limited; unsaved text stayed in the browser after sign-out), and four decisions were put to the owner, who **accepted
+them on 2026-12-02** (the editor's peer packages, project names in core's notices, images in the cache, `http` on localhost). That passes the gate of leg 9.
+Two checks are not defects and stay open, with what closes each written in the review: the app scopes on a live instance (F8, at 10.5), and a real instance
+and the owner's keyboard and light/dark walk (F9).
 
 #### 📋 10.4 — Release 0.1.0
 

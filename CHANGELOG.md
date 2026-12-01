@@ -39,4 +39,4 @@ The first release, 0.1.0. At its promotion this heading becomes `## [0.1.0] - <t
 ### Security
 
 - A written review of this release, `docs/security/review-phase-1.md`: tokens, the commit, parsing a repository's files, media, access, invitations,
-  sign-in through core and deletion. Its findings are fixed or put to the owner there.
+  sign-in through core and deletion. Its findings are fixed or accepted there, and two checks that need a live instance and a person's walk are named as still open.
