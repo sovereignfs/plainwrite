@@ -84,7 +84,7 @@ of cases (`validate.cases.ts`) is run by the unit tests and, from the module's o
 date in another form that JavaScript reads, though a file already holds it; it takes `null` for a field that is not required, which a schema without
 `.nullable()` refuses; and whether an image's file is there is left to the publish.
 
-#### 📋 6.4 — The field form
+#### ✅ 6.4 — The field form
 
 **Goal:** a form made from a collection's fields. **Design:** §6.2, §14. **Depends on:** 6.3.
 
@@ -93,7 +93,12 @@ the other collection's entries, `image` as 7.3's picker; `hidden` fields kept an
 
 **Accepts when:** every type of §6.2 is edited with a keyboard, at a phone's width, and a field it does not show survives a save.
 
-#### 📋 6.5 — The body editor
+**Done:** `app/projects/field-form.tsx` and the pure `src/entries/form.ts`; an `image` field takes the project's library through
+`src/editor/library-picker.tsx` (`libraryImagePicker`: its path as text and a way to choose from the grid, writing the reference the site's
+`media.reference` asks for), which is 7.3's picker. Every control is a native one or the design system's; a list is reordered with buttons. The
+page that puts the form beside the editor is 8.3.
+
+#### ✅ 6.5 — The body editor
 
 **Goal:** a rich Markdown editor that never changes what it was not asked to. **Design:** §7.3. **Depends on:** 13.1, 6.2.
 
@@ -103,10 +108,21 @@ read only, with the reason); images through 7.3.
 **Accepts when:** the corpus of 6.2 is opened: those the rich editor holds open in it and round-trip, the others open in the Markdown view with a
 reason, and no body loses a byte unedited.
 
-#### 📋 6.6 — MDX in the source editor
+**Done:** `src/editor/body.ts` (`openBody`) asks the design system's own `checkMarkdownRoundTrip` of a body and says which editor it opens in:
+rich where it is held byte for byte, otherwise Markdown with its reasons in words, the first five and a count of the rest. The test
+(`src/editor/body.test.ts`) runs it over every Markdown body of the corpus and requires both outcomes to occur. `BodyEditor` gives the editor
+the body as it is, decides the view once when it is opened, and passes on a text only when the person changed it (the editor's own promise,
+tested in `sovereign`); its images are drawn from the project's media route only for a source that names a library file. The rich editor is
+loaded in the browser alone, and its ProseMirror and `mdast` peers are Plainwrite's dependencies.
+
+#### ✅ 6.6 — MDX in the source editor
 
 **Goal:** `.mdx` entries edited as source beside the field form. **Design:** §7.4. **Depends on:** 13.2, 6.2.
 
 **Technical:** `@sovereignfs/ui`'s source editor (13.2) with MDX highlighting; no parse of the MDX beyond the frontmatter.
 
 **Accepts when:** an MDX entry with components and imports is edited and written back with only the edited lines changed.
+
+**Done:** an `.mdx` body always opens in `SourceEditor` with MDX colours (`openBody(body, 'mdx')` is `source`, whatever the body holds, and the MDX
+is not parsed); the editor writes only the lines that were edited, byte for byte, as its own tests hold. Every MDX body of the corpus is opened
+in `body.test.ts`.
