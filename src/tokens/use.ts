@@ -39,10 +39,13 @@ export interface UsedToken {
   readonly id: string;
   readonly login: string;
   readonly githubId: number;
+  /** Fine-grained tokens may not read check runs, classic ones may (DESIGN.md §10.3). */
+  readonly kind: 'fine_grained' | 'classic';
 }
 
 interface TokenRow {
   tokenId: string;
+  kind: 'fine_grained' | 'classic';
   login: string;
   githubId: number | string;
   holderId: string;
@@ -88,7 +91,7 @@ export async function withRepository<T>(
   // Only the two tokens that may be chosen are read, and only for someone whose role allows the operation.
   const rows = await dbAll<Row>(
     database,
-    sql`SELECT ${PROJECT_COLUMNS}, t.id AS "tokenId", t.login AS login, t.github_id AS "githubId", t.person_id AS "holderId",
+    sql`SELECT ${PROJECT_COLUMNS}, t.id AS "tokenId", t.kind AS kind, t.login AS login, t.github_id AS "githubId", t.person_id AS "holderId",
                t.secret AS secret, t.state AS state, t.expires_at AS "expiresAt", t.last_used_at AS "lastUsedAt",
                CASE WHEN t.person_id = p.owner_id THEN 1 ELSE 0 END AS "isOwners"
         FROM ${appTable(database, 'member')} AS m
@@ -127,6 +130,7 @@ export async function withRepository<T>(
       id: row.tokenId,
       login: row.login,
       githubId: Number(row.githubId),
+      kind: row.kind,
     });
     await noteUse(database, row, provider.expiresAt(), now());
     return { status: 'done', value, tokenId: row.tokenId };

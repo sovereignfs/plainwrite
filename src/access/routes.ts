@@ -143,6 +143,12 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'route',
+    address: '/projects/[projectId]/build/[sha]',
+    who: 'member',
+    note: 'What the host’s build says of a commit or of the head, read with the owner’s token; not found for anyone else.',
+  },
+  {
+    kind: 'route',
     address: '/projects/[projectId]/media/[sha]',
     who: 'member',
     note: 'A library file by its blob, read through the provider, only if the library lists it and its bytes are an image.',

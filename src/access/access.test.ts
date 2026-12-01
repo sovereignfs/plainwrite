@@ -21,6 +21,7 @@ import {
 import ModelPage from '@/app/projects/[projectId]/model/page';
 import SetupPage from '@/app/projects/[projectId]/setup/page';
 import TokenPage from '@/app/projects/[projectId]/token/page';
+import { GET as buildOf } from '@/app/projects/[projectId]/build/[sha]/route';
 import { GET as mediaFile } from '@/app/projects/[projectId]/media/[sha]/route';
 import {
   deleteDraftAction,
@@ -221,6 +222,15 @@ const CALLS: Readonly<Record<string, Call>> = {
   'page /projects/[projectId]/setup': {
     setup: connected,
     call: (target) => page(() => SetupPage(params(target))),
+  },
+  'route /projects/[projectId]/build/[sha]': {
+    setup: (target) => withLibrary(target, undefined),
+    call: async ({ projectId }) => {
+      const response = await buildOf(new Request('http://localhost:3012/'), {
+        params: Promise.resolve({ projectId, sha: 'head' }),
+      } as Parameters<typeof buildOf>[1]);
+      return response.status === 404 ? 'not-found' : 'answered';
+    },
   },
   'route /projects/[projectId]/media/[sha]': {
     setup: (target) => withLibrary(target, undefined),

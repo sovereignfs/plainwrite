@@ -5,10 +5,11 @@ disagrees with this file, this file is stale and should be corrected. The detail
 in [`docs/epics/`](docs/epics/README.md). Phase 1 is run leg by leg by [workstream 0001](docs/workstreams/0001-mvp.md); its legs are this file's
 milestones.
 
-State as of 2026-12-01: **milestones A, B, C, D and E are done.** An owner connects a repository with a token and sets its site up with a
-`plainwrite.json` drafted from its content config, and is warned where the two drift apart; no entry is edited yet. 4.4's live test ran against
-the sandbox repository `sovereignfs/fjord-sample-ssg-astro` on 2026-12-01 and passed, which closes leg 4's open item and clears leg 6's "do not
-proceed if". Leg 5 continues. Every question raised so far is settled (`DESIGN.md` §22).
+State as of 2026-12-02: **milestones A to G are done.** An owner connects a repository with a token and sets its site up with a `plainwrite.json`;
+members edit entries in a field form and a Markdown or MDX editor with images from the project's library, save drafts as they type, and an
+editor publishes them as one commit, settles a change made elsewhere, and reads the host's build. Nothing of it has a screen yet: it is tested
+through routes and actions. Legs 5 and 6 are done; leg 7, the screens, is next and ends at the owner's walk of journeys 1 to 5. Every question
+raised so far is settled (`DESIGN.md` §22).
 The first row not done, with its dependencies met, is what the order recommends.
 
 _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a decision · ➖ Superseded_
@@ -124,7 +125,7 @@ status read.
 | 37  | [7.4](docs/epics/publishing.md) | Publish                          | P0       | 7.2, 7.3, 4.4, 6.3, 2.5 | ✅     |
 | 38  | [7.5](docs/epics/publishing.md) | Conflicts                        | P0       | 7.4, 13.2               | ✅     |
 | 39  | [7.6](docs/epics/publishing.md) | Ready for review                 | P2       | 7.1                     | ✅     |
-| 40  | [4.5](docs/epics/github.md)     | Build status                     | P1       | 4.1                     | 📋     |
+| 40  | [4.5](docs/epics/github.md)     | Build status                     | P1       | 4.1                     | ✅     |
 
 ### Milestone H — The screens
 
