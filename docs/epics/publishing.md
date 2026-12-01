@@ -34,7 +34,7 @@ a save a few seconds after typing stops and on leaving, on the version the text 
 (which is kept until they choose), and unsaved text kept in `localStorage` inside `try` until a save succeeds; `use-autosave.ts` is its hook. A
 draft's `fields` are the entry's whole fields as they will be written, so that publishing can work out what changed against the file.
 
-#### 📋 7.2 — New, renamed and deleted entries
+#### ✅ 7.2 — New, renamed and deleted entries
 
 **Goal:** drafts that make, move and remove files. **Design:** §7.5. **Depends on:** 7.1.
 
@@ -42,6 +42,12 @@ draft's `fields` are the entry's whole fields as they will be written, so that p
 deletion offering to remove from the site's branch the entry's media that no other entry uses.
 
 **Accepts when:** each kind builds the change set expected, and a new entry whose path exists by publish is a conflict.
+
+**Done:** `src/publish/changes.ts` (`buildPlan`) builds the change set of every kind from hand-made files in `changes.test.ts`: an edit writes
+only what was edited into the file's own bytes (the fields' differences are worked out against the file, so a field nothing models and a
+comment survive), a rename removes and adds in one set and writes a relative reference again from the new folder, a deletion removes the file and
+the media the person chose, and a new entry's path comes from `create.filename` (`src/entries/filename.ts`); a path already a file's, or another
+draft's of the same publish, is a conflict. A draft's `new_path` is the rename's target, or a path given to a new entry.
 
 #### ✅ 7.3 — Media
 
@@ -65,7 +71,7 @@ if the branch moves), the listing and the serving of a file, which answers only 
 are. The upload is `uploadMediaAction` and the serving `/projects/[projectId]/media/[sha]`, both in `src/access/routes.ts` and called by
 `access.test.ts` as each role. The media page and its grid are task 8.2.
 
-#### 📋 7.4 — Publish
+#### ✅ 7.4 — Publish
 
 **Goal:** one or more drafts as one commit, or nothing. **Design:** §10.1. **Depends on:** 7.2, 7.3, 4.4, 6.3, 2.5.
 
@@ -77,7 +83,15 @@ delete published drafts; start 4.5's polling. Several drafts publish in one comm
 **Accepts when:** a publish of a post with two images makes one commit on the site's branch holding exactly those three files, a failure injected at
 each step leaves the branch and the drafts as they were, and a contributor cannot publish.
 
-#### 📋 7.5 — Conflicts
+**Done:** `src/publish/service.ts`: `previewPublish` says what would be written, and `publish` reads the head, checks every draft against it,
+builds the plan and writes one commit through `writeCommit` without force, then records the `publish` row (paths and actions, never content;
+table `publish`, migration 0009) and deletes the drafts in one transaction. Problems and conflicts of every draft are said at once and nothing is
+written. A branch that moved is read again once, which is a conflict where the new commits changed a file a draft is against. The author is
+the publisher, or, where one contributor wrote every draft, that contributor, with other writers as `Co-authored-by`; the committer is the
+token's account. `service.test.ts` checks the tree of every commit against its change set and injects a failure at the blob, the tree, the
+commit and the branch's move. The actions are `previewPublishAction` and `publishAction` (editors and owners; a contributor is not found).
+
+#### ✅ 7.5 — Conflicts
 
 **Goal:** a change made elsewhere is shown, and the person chooses. **Design:** §10.2. **Depends on:** 7.4, 13.2.
 
@@ -86,6 +100,13 @@ file kept or discarded; resolving moves the base SHA. The screen uses 13.2's com
 
 **Accepts when:** a hand-made table of cases (one field each side, the same field both sides, body hunks that merge and that clash, a deleted
 file, a new path taken) gives the expected screens and results, and nothing is written until all are resolved.
+
+**Done:** `src/publish/compare.ts` is pure: a field is compared by base, draft and file (only one side changed is taken, both changed is for the
+person), the body by the design system's three-way merge (`@sovereignfs/ui/text`), clean hunks applied; `compare.test.ts` is the table.
+`conflicts.ts` reads a draft's conflict at the head as it is when asked (`changed`, `deleted`, `path-taken`, or none) and settles it: the draft's
+base moves onto the file, with the values chosen, only when every field and every stretch of the body is settled and on the version the person
+saw (journey 4 is `conflicts.test.ts`); a deleted file is kept, which writes it again, or discarded; a taken path is given another. A library file
+whose path holds another is chosen in the publish request (`mediaChoices`). The screen, with `MergeView`, is 8.4.
 
 #### ✅ 7.6 — Ready for review
 

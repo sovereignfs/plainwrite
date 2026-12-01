@@ -180,3 +180,21 @@ export const draft = app.table(
     index('draft_project_idx').on(table.projectId, table.updatedAt),
   ],
 );
+
+/** See `schema/sqlite/app.ts`. */
+export const publish = app.table(
+  'publish',
+  {
+    id: id('id'),
+    projectId: ref('project_id').notNull(),
+    commitSha: text('commit_sha').notNull(),
+    publishedBy: ref('published_by').notNull(),
+    tokenId: ref('token_id'),
+    paths: text('paths').notNull(),
+    message: text('message').notNull(),
+    state: text('state').notNull().default('published'),
+    error: text('error'),
+    createdAt: epochMs('created_at').notNull(),
+  },
+  (table) => [index('publish_project_idx').on(table.projectId, table.createdAt)],
+);

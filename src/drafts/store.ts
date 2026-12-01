@@ -310,6 +310,8 @@ export interface DraftRebase {
   readonly version: number;
   readonly baseSha: string | null;
   readonly kind: DraftKind;
+  /** Where the file goes: for a move, or for a new entry given a path of its own; none otherwise. */
+  readonly newPath: string | null;
   readonly fields: Readonly<Record<string, unknown>>;
   readonly body: string | null;
 }
@@ -329,7 +331,7 @@ export async function rebaseDraft(
   const updated = await dbAll(
     database,
     sql`UPDATE ${appTable(database, 'draft')}
-        SET base_sha = ${rebase.baseSha}, kind = ${rebase.kind}, fields = ${JSON.stringify(rebase.fields)},
+        SET base_sha = ${rebase.baseSha}, kind = ${rebase.kind}, new_path = ${rebase.newPath}, fields = ${JSON.stringify(rebase.fields)},
             body = ${rebase.body}, updated_by = ${personId}, updated_at = ${now}, version = version + 1, ready = 0
         WHERE id = ${draftId} AND project_id = ${projectId} AND version = ${rebase.version}
           AND ${memberMay(database, sql`project_id`, personId, 'publish')}

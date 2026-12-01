@@ -29,7 +29,7 @@ const text = (value: unknown): string | undefined =>
   typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
 
 /** The field a title is read from. */
-function titleOf(collection: Collection, fields: Readonly<Record<string, unknown>>): string {
+export function titleOf(collection: Collection, fields: Readonly<Record<string, unknown>>): string {
   const candidates = [
     'title',
     ...(collection.summary ?? []),
