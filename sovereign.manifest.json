@@ -3,7 +3,7 @@
   "prefix": "plainwrite",
   "name": "Plainwrite",
   "description": "Write for your static site in forms and a friendly editor; publish straight to its GitHub repository",
-  "port": 3012,
+  "port": 3008,
   "health": "/api/health",
   "icon": "/pwa-icon/192",
   "launch": "/",

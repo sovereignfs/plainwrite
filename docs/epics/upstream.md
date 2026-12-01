@@ -2,7 +2,7 @@
 
 ## Status
 
-⏳ In progress: 13.1 and 13.2 are done and used; 13.3 and 13.4 are in `sovereign`.
+⏳ In progress: 13.1 and 13.2 are done and used; 13.3 is done; 13.4 is in `sovereign`.
 
 ## Overview
 
@@ -34,11 +34,15 @@ through it unchanged. **Depends on:** nothing.
 **Done:** `SourceEditor`, `CompareView`, `MergeView` and the pure `@sovereignfs/ui/text` (`diffLines`, `mergeText`, `resolveMerge`) are in
 `@sovereignfs/ui` 0.110.0. The MDX entries use `SourceEditor` (6.6); the conflict screen uses `MergeView` (7.5).
 
-#### 📋 13.3 — Plainwrite's port in the guide
+#### ✅ 13.3 — Plainwrite's port in the guide
 
-**Goal:** port 3012 recorded in `sovereign`'s building-an-app port table. **Depends on:** nothing.
+**Goal:** port 3008 recorded in `sovereign`'s building-an-app port table. **Depends on:** nothing.
 
 **Accepts when:** the table lists Plainwrite.
+
+**Done:** the table of `docs/building-an-app.md` has a Plainwrite column, 3008, and says the next free port is 3009 onward; committed to `sovereign`'s local `develop` on
+2026-12-02, not pushed. Plainwrite's own files say 3008 as well (the manifest, the scripts, `.env.example`, Compose, the README and the test that holds them to it). The
+port was 3012 until then. **Haven Web's design (2026-11-09) also claims 3008, so the two cannot run side by side until the owner moves Haven.**
 
 #### 📋 13.4 — A key ring an instance can generate
 

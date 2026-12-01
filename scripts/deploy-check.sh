@@ -112,7 +112,7 @@ check_compose() {
 check_run() {
   echo "== run"
   docker volume rm plainwrite-check-run >/dev/null 2>&1 || true
-  docker run -d --name plainwrite-check-run -p "127.0.0.1:$port:3012" -v plainwrite-check-run:/data \
+  docker run -d --name plainwrite-check-run -p "127.0.0.1:$port:3008" -v plainwrite-check-run:/data \
     -e PLAINWRITE_DB_DIALECT=sqlite -e PLAINWRITE_SQLITE_URL=file:/data/plainwrite.db \
     -e PLAINWRITE_URL="https://plainwrite.example.com" -e PLAINWRITE_AUTH_LOCAL=true -e PLAINWRITE_AUTH_SECRET="$secret" -e PLAINWRITE_ENCRYPTION_KEY="$key" \
     "$image" >/dev/null

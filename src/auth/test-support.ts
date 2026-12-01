@@ -30,7 +30,7 @@ export interface TestAuth {
   close(): Promise<void>;
 }
 
-const ADDRESS = 'http://localhost:3012';
+const ADDRESS = 'http://localhost:3008';
 
 export async function makeAuth(
   options: {

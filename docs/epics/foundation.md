@@ -29,7 +29,7 @@ and "Rules of an app" from `DESIGN.md` §5.3. Settle with the template's current
 The owner made the GitHub repository on 2026-11-28; the workbench's manifest gains `plainwrite`.
 
 **Accepts when:** the repository holds both the drafts and the template's app, the template's sync check reports no drift, and the manifest says
-port 3012.
+port 3008 (it was 3012 when the app was made; the owner changed it on 2026-12-02).
 
 **Done as** (2026-11-28): the app made by `@sovereignfs/create` 0.28.1 (`app plainwrite --port 3012`) in an empty folder, its files copied in
 beside the drafts on `develop`. Changed from the template: the description in the manifest and `package.json`, the `directory` scope, the
@@ -152,7 +152,7 @@ longer reach into the design system's forms. Verified: 20 tests, on both browser
 
 #### ✅ 1.8 — The image and deployment setups
 
-**Goal:** one image, not root, port 3012, three Compose setups. **Design:** §13.4. **Depends on:** 1.4, 1.6.
+**Goal:** one image, not root, port 3008, three Compose setups. **Design:** §13.4. **Depends on:** 1.4, 1.6.
 
 **Technical:** the template's `Dockerfile` and `deploy/`; `/data` a volume for the SQLite file (Plainwrite keeps no media on disk, `DESIGN.md` §9);
 `/api/health` answers `200` once the database is ready.

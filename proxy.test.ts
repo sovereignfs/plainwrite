@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import nextConfig from './next.config';
 import { config, proxy } from './proxy';
 
-const ask = (path: string) => proxy(new NextRequest(`http://localhost:3012${path}`));
+const ask = (path: string) => proxy(new NextRequest(`http://localhost:3008${path}`));
 const directive = (policy: string, name: string) =>
   policy.split('; ').find((entry) => entry === name || entry.startsWith(`${name} `));
 

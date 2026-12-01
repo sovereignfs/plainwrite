@@ -14,9 +14,9 @@
   },
   "packageManager": "pnpm@11.28.9",
   "scripts": {
-    "dev": "next dev --port 3012",
+    "dev": "next dev --port 3008",
     "build": "next build",
-    "start": "PORT=${PORT:-3012} node .next/standalone/server.js",
+    "start": "PORT=${PORT:-3008} node .next/standalone/server.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",

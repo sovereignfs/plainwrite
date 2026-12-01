@@ -6,10 +6,10 @@ const read = (file: string) => readFileSync(new URL(`../${file}`, import.meta.ur
 const manifest = JSON.parse(read('sovereign.manifest.json')) as { prefix: string; port: number };
 const scripts = (JSON.parse(read('package.json')) as { scripts: Record<string, string> }).scripts;
 
-// DESIGN.md §5.3: the port is 3012 everywhere, and the manifest is the copy an instance reads.
+// DESIGN.md §5.3: the port is 3008 everywhere, and the manifest is the copy an instance reads.
 describe('the port', () => {
-  it('is 3012 in the manifest, under the prefix plainwrite', () => {
-    expect(manifest).toMatchObject({ prefix: 'plainwrite', port: 3012 });
+  it('is 3008 in the manifest, under the prefix plainwrite', () => {
+    expect(manifest).toMatchObject({ prefix: 'plainwrite', port: 3008 });
   });
 
   it('is the one `pnpm dev` and `pnpm start` listen on', () => {

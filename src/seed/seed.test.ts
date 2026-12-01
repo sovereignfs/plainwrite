@@ -53,7 +53,7 @@ describe(`the seed (${leg})`, () => {
     github = await new FakeGitHub().start();
     closers.push(() => github.close());
     const env: Record<string, string> = {
-      PLAINWRITE_URL: 'http://localhost:3012',
+      PLAINWRITE_URL: 'http://localhost:3008',
       PLAINWRITE_AUTH_SECRET: 'test-secret-'.padEnd(40, 'x'),
       PLAINWRITE_AUTH_LOCAL: 'true',
       PLAINWRITE_ENCRYPTION_KEY: 'e2e0'.repeat(16),
