@@ -1,3 +1,4 @@
+import { LARGEST_FIELDS } from '../drafts/service';
 import { discardDraft, draftsByIds, type Draft, rebaseDraft } from '../drafts/store';
 import { readEntry } from '../entries/file';
 import { checkPath, newEntryPath } from '../entries/filename';
@@ -180,6 +181,7 @@ export async function resolveConflict(
   projectId: string,
   draftId: string,
   input: Resolving,
+  limits: { readonly bodyBytes: number } = { bodyBytes: 1024 * 1024 },
 ): Promise<Resolved> {
   const found = await read(deps, personId, projectId, draftId);
   if (found.status !== 'at') return { ok: false, error: NOT_FOUND };
@@ -196,6 +198,13 @@ export async function resolveConflict(
         openFields: settled.openFields,
         openBody: settled.openBody,
       };
+    }
+    // What the person typed or chose is held to a draft's limits, as a save is: a resolution is another way to put text in a draft.
+    if (
+      Buffer.byteLength(settled.values.body) > limits.bodyBytes ||
+      JSON.stringify(settled.values.fields).length > LARGEST_FIELDS
+    ) {
+      return { ok: false, error: 'What is chosen is larger than a draft may be.' };
     }
     const moved = await rebaseDraft(database, personId, projectId, draft.id, {
       version: draft.version,

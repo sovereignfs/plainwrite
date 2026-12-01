@@ -185,6 +185,10 @@ test('journey 2: a person writes a post with a photo and publishes it as one com
   await expect(page.getByRole('textbox', { name: /^Body of Posts/ })).toHaveValue(
     /!\[photo\]\(\.\.\/\.\.\/src\/assets\/photo\.png\)/,
   );
+  // The rich view loads and draws the photo from the project's own route, and the browser refuses nothing under the page's policy.
+  await page.getByRole('radio', { name: 'Rich' }).click();
+  await expect(page.locator('[contenteditable="true"]').first()).toBeVisible();
+  await expect(page.locator('img[src*="/media/"]').first()).toBeVisible();
   await saved(page);
   // Nothing sideways to scroll, at any width.
   expect(

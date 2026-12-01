@@ -164,6 +164,32 @@ describe(`a draft whose file changed elsewhere (${leg}), journey 4`, () => {
     expect(text).not.toContain('Asha’s middle.');
   });
 
+  it('holds what is chosen to a draft’s limits, as a save is, and changes nothing where it is over', async () => {
+    const s = await site();
+    const mine = await s.draft({ summary: 'Mine' }, 'x\n');
+    s.repo.commit({ [PATH]: BASE.replace('Base summary', 'Theirs') });
+    const over = await resolveConflict(
+      deps(),
+      s.owner.id,
+      s.projectId,
+      mine.id,
+      {
+        version: mine.version,
+        choices: { fields: { summary: 'draft' }, body: { text: 'y'.repeat(5000) } },
+      },
+      { bodyBytes: 1000 },
+    );
+    expect(over).toEqual({ ok: false, error: 'What is chosen is larger than a draft may be.' });
+    expect((await getDraft(database, s.owner.id, s.projectId, mine.id))?.baseSha).toBe(
+      mine.baseSha,
+    );
+    const fits = await resolveConflict(deps(), s.owner.id, s.projectId, mine.id, {
+      version: mine.version,
+      choices: { fields: { summary: 'draft' }, body: { text: 'fine\n' } },
+    });
+    expect(fits.ok).toBe(true);
+  });
+
   it('refuses to settle on a draft that changed while the person was choosing', async () => {
     const s = await site();
     const mine = await s.draft({ summary: 'Mine' }, 'x\n');
