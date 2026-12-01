@@ -58,14 +58,18 @@ type Row = ProjectRow & (TokenRow | { [Column in keyof TokenRow]: null });
 
 const holdsToken = (row: Row): row is ProjectRow & TokenRow => row.tokenId !== null;
 
-/** What a repository is reached for: to read it, to publish to it, or to commit the site's model, which only the owner may (§6.3). */
-export type Act = Purpose | 'model';
+/**
+ * What a repository is reached for: to read it, to publish to it, to commit the site's model, which only the owner may (§6.3), or to
+ * upload a file to the media branch, which editors and owners may (§9).
+ */
+export type Act = Purpose | 'model' | 'upload';
 
 /** What the person's role must allow for each. */
 const NEEDS: Readonly<Record<Act, Operation>> = {
   read: 'view',
   publish: 'publish',
   model: 'manage',
+  upload: 'upload',
 };
 
 /** `last_used_at` is written again only when it is this old: a use need not be a write. */
