@@ -1,4 +1,5 @@
 // The fake GitHub (src/testing/github), started beside the app for the browser tests: `node e2e/fake-github-server.ts`.
+import { DEMO_SITE } from '../src/testing/github/demo-site.ts';
 import { SAMPLE_SITE } from '../src/testing/github/sample-site.ts';
 import { FakeGitHub } from '../src/testing/github/server.ts';
 import { GITHUB_TOKENS } from './github-tokens.ts';
@@ -39,36 +40,7 @@ const DRIFTED = JSON.stringify(
   2,
 );
 // A site a person writes in: its model is committed, so that its collection can be opened and edited (e2e/journeys.spec.ts).
-const WRITER_MODEL = JSON.stringify(
-  {
-    version: 1,
-    engine: 'astro',
-    media: { folder: 'src/assets', reference: 'relative' },
-    collections: [
-      {
-        name: 'posts',
-        label: 'Posts',
-        folder: 'content/posts',
-        create: { format: 'md', filename: '{slug}' },
-        fields: [
-          { name: 'title', type: 'text', required: true },
-          { name: 'date', type: 'date' },
-          { name: 'tags', type: 'list', of: 'text' },
-          { name: 'cover', type: 'image' },
-        ],
-        summary: ['title', 'date'],
-        sort: { field: 'date', order: 'desc' },
-      },
-    ],
-  },
-  null,
-  2,
-);
-github.templates.set('writer', {
-  owner: 'asha',
-  collaborators: ['ben'],
-  files: { ...SAMPLE_SITE, 'plainwrite.json': `${WRITER_MODEL}\n` },
-});
+github.templates.set('writer', { owner: 'asha', collaborators: ['ben'], files: DEMO_SITE });
 github.templates.set('site', { owner: 'asha', files: SAMPLE_SITE });
 github.templates.set('drifted', {
   owner: 'asha',

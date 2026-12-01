@@ -6,18 +6,37 @@ becomes its GitHub release's notes (RELEASING.md).
 
 ## [Unreleased]
 
+The first release, 0.1.0. At its promotion this heading becomes `## [0.1.0] - <the day it is released>`.
+
 ### Added
 
-- The app, from the suite's app template.
-- The licence (AGPL-3.0-or-later), formatting, linting and tests.
-- Settings checked at start-up: a wrong or missing one stops the server, naming it.
-- The database on sqld, a SQLite file or PostgreSQL, made and migrated at start-up.
-- A content security policy and the other security headers on every response.
-- One container image, with Compose setups for sqld, a database file and PostgreSQL.
-- Releases publish that image for amd64 and arm64, tagged `X.Y.Z`, `X.Y` and `latest`, with a build provenance attestation.
-- An entry's file can be read and written back without loss: what is not edited stays byte for byte, and an edited field changes only its own
-  lines. No screen uses it yet.
-- A collection's entries are found in the repository, with the ids Astro gives them and the fields the collection's list shows, sorted and
-  filtered by text. A file that has not changed is not read from GitHub again. No screen shows them yet.
-- A draft's fields can be checked against its collection's, in the browser and on the server alike: what is missing or of the wrong kind is
-  said in words that name the field. No screen uses it yet.
+- **Plainwrite**, a git-backed headless CMS for static sites, Astro first. A person connects an Astro site's GitHub repository with a personal access
+  token, and may share that token with the project's members; writes its entries in a field form and a Markdown editor (MDX as source), with images from
+  the project's library; and publishes them as one commit to the site's branch. It runs on its own with accounts of its own, or as an app of a Sovereign
+  instance, signing in through it.
+- **Projects and members**, with three roles (owner, editor, contributor), invitations by a link that works once, and a token for the owner and for each
+  member who brings one. Sharing the owner's token lends GitHub access, never a role. A member's commit identity defaults to an address that reaches nobody.
+- **The site's model**, `plainwrite.json`, drafted from the site's `content.config.ts` without running it, committed by the owner, and checked against
+  Astro's for drift.
+- **Entries** found as Astro finds them, read and written back byte for byte except where edited, with their fields checked as the form and the server
+  both check them.
+- **Drafts**, the project's, saved as the person types, with two people typing at once never losing either's text, and a draft that can be marked ready for
+  an editor to look at.
+- **A library of images**, committed at once to a branch of its own that changes nothing on the site, and brought to the site by the publish that uses them.
+- **Publishing as one commit** of the drafts, the images they use, renames and deletions, or nothing: a failure at any step leaves the branch and the
+  drafts as they were. A file that changed elsewhere since a draft began is shown field by field and as a three-way merge, and nothing is written over it.
+- **The host's build** read for each publish (building, live, failed, or none reported), with the site's link, and a history of publishes.
+- **Screens** in the suite's frame, at a desktop's and a phone's width: home, a project, its collections, drafts, library, history and settings, an entry,
+  the publish dialog and the conflict screen, and the account's. A bell shows what Plainwrite has to tell a person; hosted, core's bell, mail and activity
+  carry it too, and alone, mail does where there is a mail server.
+- **Sign-in through a Sovereign instance**, and its notices: logging out ends the person's sessions here, and an account deleted there is deleted here.
+- **An export** of the person's account, memberships, commit identity and the drafts they last wrote, which core asks for; never a token.
+- **`pnpm seed`**, a realistic Plainwrite on a fake GitHub to develop against, and a site owner's guide.
+- The licence (AGPL-3.0-or-later), formatting, linting and tests; settings checked at start-up, a wrong or missing one stopping the server and naming it;
+  the database on sqld, a SQLite file or PostgreSQL, made and migrated at start-up; a content security policy and the other security headers on every
+  response; one container image with Compose setups for each database, published for amd64 and arm64.
+
+### Security
+
+- A written review of this release, `docs/security/review-phase-1.md`: tokens, the commit, parsing a repository's files, media, access, invitations,
+  sign-in through core and deletion. Its findings are fixed or put to the owner there.
