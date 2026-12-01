@@ -215,3 +215,27 @@ export const draft = sqliteTable(
     index('draft_project_idx').on(table.projectId, table.updatedAt),
   ],
 );
+
+/**
+ * A publish: one commit of drafts to a project's branch (DESIGN.md §10.1), kept as its history (§14). `commit_sha` is the commit on the
+ * branch; `published_by` is who pressed Publish, kept as their id and shown by their name, which stays when they leave; `token_id` is the
+ * token that wrote it (§11.4), none once the token is deleted; `paths` is the JSON list of what it wrote and removed, with no content;
+ * `message` is the commit's. `state` is what the host's build last said of the commit (§10.3): `published` until it is read, then
+ * `building`, `live`, `failed` or `unreported`, with `error` holding the reason in words where it failed.
+ */
+export const publish = sqliteTable(
+  'publish',
+  {
+    id: id('id'),
+    projectId: ref('project_id').notNull(),
+    commitSha: text('commit_sha').notNull(),
+    publishedBy: ref('published_by').notNull(),
+    tokenId: ref('token_id'),
+    paths: text('paths').notNull(),
+    message: text('message').notNull(),
+    state: text('state').notNull().default('published'),
+    error: text('error'),
+    createdAt: epochMs('created_at').notNull(),
+  },
+  (table) => [index('publish_project_idx').on(table.projectId, table.createdAt)],
+);

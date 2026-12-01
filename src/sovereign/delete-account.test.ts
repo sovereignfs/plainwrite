@@ -193,6 +193,12 @@ describe(`deleting an account (${leg})`, () => {
       sql`INSERT INTO ${appTable(t.app, 'draft')} (id, project_id, collection, path, kind, base_sha, fields, version, created_by, updated_by, created_at, updated_at)
           VALUES ('d', ${shared.id}, 'posts', 'posts/one.md', 'edit', 'sha', '{}', 1, ${leaver.personId}, ${leaver.personId}, 1, 1)`,
     );
+    // A publish of theirs: history of the project, which keeps who made it by name and nothing else of them (§16).
+    await dbRun(
+      t.app,
+      sql`INSERT INTO ${appTable(t.app, 'publish')} (id, project_id, commit_sha, published_by, token_id, paths, message, state, created_at)
+          VALUES ('pb', ${shared.id}, ${'c'.repeat(40)}, ${leaver.personId}, NULL, '[]', 'Publish: Post', 'published', 1)`,
+    );
     await dbRun(
       t.app,
       sql`INSERT INTO ${appTable(t.app, 'rate_bucket')} (key, window_start, count) VALUES (${`invite-make:${leaver.personId}`}, 1, 1)`,

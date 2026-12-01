@@ -200,6 +200,7 @@ export const PROJECT_TABLES = [
   'repo_cache',
   'notice',
   'draft',
+  'publish',
 ] as const;
 
 /**

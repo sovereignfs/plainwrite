@@ -299,6 +299,24 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'action',
+    address: 'app/projects/publish-actions.ts#previewPublishAction',
+    who: 'editor',
+    note: 'Says what publishing the drafts would write, reaching the repository with the token a publish would use; writes nothing.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/publish-actions.ts#publishAction',
+    who: 'editor',
+    note: 'Publishes the drafts as one commit on the project’s branch, or says why not; a contributor’s is not found.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/publish-actions.ts#resolveConflictAction',
+    who: 'editor',
+    note: 'Moves a draft onto the file that changed elsewhere, with the values chosen; writes nothing to the repository.',
+  },
+  {
+    kind: 'action',
     address: 'app/projects/site-actions.ts#commitSiteAction',
     who: 'owner',
     note: 'Commits plainwrite.json to the project’s branch, against the file the page showed.',

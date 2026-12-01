@@ -64,6 +64,13 @@
       "when": 1796158213588,
       "tag": "0008_add_drafts",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796203117945,
+      "tag": "0009_add_publishes",
+      "breakpoints": true
     }
   ]
 }

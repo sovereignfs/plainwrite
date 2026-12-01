@@ -32,6 +32,11 @@ import {
   startNewDraftAction,
 } from '@/app/projects/draft-actions';
 import { uploadMediaAction } from '@/app/projects/media-actions';
+import {
+  previewPublishAction,
+  publishAction,
+  resolveConflictAction,
+} from '@/app/projects/publish-actions';
 import { commitSiteAction } from '@/app/projects/site-actions';
 import ProjectPage from '@/app/projects/[projectId]/page';
 import ProjectSettingsPage from '@/app/projects/[projectId]/settings/page';
@@ -255,6 +260,19 @@ const CALLS: Readonly<Record<string, Call>> = {
   'action app/projects/draft-actions.ts#markReadyAction': {
     setup: withDraft,
     call: ({ projectId }) => action(() => markReadyAction(projectId, draftId, true)),
+  },
+  'action app/projects/publish-actions.ts#previewPublishAction': {
+    setup: withDraft,
+    call: ({ projectId }) => action(() => previewPublishAction(projectId, { draftIds: [draftId] })),
+  },
+  'action app/projects/publish-actions.ts#publishAction': {
+    setup: withDraft,
+    call: ({ projectId }) => action(() => publishAction(projectId, { draftIds: [draftId] })),
+  },
+  'action app/projects/publish-actions.ts#resolveConflictAction': {
+    setup: withDraft,
+    call: ({ projectId }) =>
+      action(() => resolveConflictAction(projectId, draftId, { version: 1 })),
   },
   'action app/projects/media-actions.ts#uploadMediaAction': {
     setup: withLibrary,

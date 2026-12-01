@@ -294,6 +294,7 @@ describe(`drafts (${leg})`, () => {
         version: 1,
         baseSha: 'b'.repeat(40),
         kind: 'edit' as const,
+        newPath: null,
         fields: { title: 'Chosen' },
         body: 'Merged.\n',
       };
