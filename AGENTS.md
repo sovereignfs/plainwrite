@@ -109,4 +109,4 @@ From `DESIGN.md` §5.3. The folders named are where the design puts that code; m
   duration.
 - **A job claims its work in the database** and is safe to run twice and from two processes.
 - **The database has three forms and two dialects,** migrations generated, never written by hand; standard SQL with values bound.
-- **The port is 3012 everywhere; settings carry `PLAINWRITE_`;** the design system is `@sovereignfs/ui`, and reusable UI is built there first.
+- **The port is 3008 everywhere; settings carry `PLAINWRITE_`;** the design system is `@sovereignfs/ui`, and reusable UI is built there first.

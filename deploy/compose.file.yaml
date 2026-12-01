@@ -13,7 +13,7 @@ services:
       context: ..
       # The port is written in sovereign.manifest.json, which Compose cannot read; a test holds this to it.
       args:
-        PORT: '3012'
+        PORT: '3008'
     image: ${PLAINWRITE_IMAGE:-plainwrite}
     restart: unless-stopped
     env_file:
@@ -25,7 +25,7 @@ services:
     volumes:
       - plainwrite-data:/data
     ports:
-      - '127.0.0.1:${PLAINWRITE_PORT:-3012}:3012'
+      - '127.0.0.1:${PLAINWRITE_PORT:-3008}:3008'
 
 volumes:
   plainwrite-data:

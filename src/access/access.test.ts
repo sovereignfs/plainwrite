@@ -263,7 +263,7 @@ const CALLS: Readonly<Record<string, Call>> = {
   'route /projects/[projectId]/build/[sha]': {
     setup: (target) => withLibrary(target, undefined),
     call: async ({ projectId }) => {
-      const response = await buildOf(new Request('http://localhost:3012/'), {
+      const response = await buildOf(new Request('http://localhost:3008/'), {
         params: Promise.resolve({ projectId, sha: 'head' }),
       } as Parameters<typeof buildOf>[1]);
       return response.status === 404 ? 'not-found' : 'answered';
@@ -272,7 +272,7 @@ const CALLS: Readonly<Record<string, Call>> = {
   'route /projects/[projectId]/media/[sha]': {
     setup: (target) => withLibrary(target, undefined),
     call: async ({ projectId }) => {
-      const response = await mediaFile(new Request('http://localhost:3012/'), {
+      const response = await mediaFile(new Request('http://localhost:3008/'), {
         params: Promise.resolve({ projectId, sha: blobSha(IMAGE) }),
       } as Parameters<typeof mediaFile>[1]);
       return response.status === 404 ? 'not-found' : 'answered';
@@ -420,7 +420,7 @@ describe(`who may use what of a project (${leg})`, () => {
     acting.database = database;
     github = await startGitHub();
     acting.config = {
-      url: 'http://localhost:3012',
+      url: 'http://localhost:3008',
       mail: undefined,
       github: { apiUrl: github.url },
       keys: testRing(),

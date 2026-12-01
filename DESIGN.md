@@ -172,7 +172,7 @@ To be lifted into `AGENTS.md` ("Rules of an app") when the repository is made (t
   duration.
 - **A job claims its work in the database** and is safe to run twice and from two processes.
 - **The database has three forms and two dialects,** migrations generated, never written by hand; standard SQL with values bound.
-- **The port is 3012 everywhere; settings carry `PLAINWRITE_`;** the design system is `@sovereignfs/ui`, and reusable UI is built there first.
+- **The port is 3008 everywhere; settings carry `PLAINWRITE_`;** the design system is `@sovereignfs/ui`, and reusable UI is built there first.
 
 ## 6. The site's model: `plainwrite.json`
 
@@ -580,7 +580,7 @@ Back-channel logout and account deleted, as Shopper's §15.2: `@sovereignfs/auth
   "name": "Plainwrite",
   "description": "Write for your static site in forms and a friendly editor; publish straight to its GitHub repository",
   "icon": "/pwa-icon/192",
-  "port": 3012,
+  "port": 3008,
   "health": "/api/health",
   "launch": "/",
   "signIn": {
@@ -721,7 +721,7 @@ None at present. Every question raised so far is settled in §22. A new question
 | 2026-11-28 | **Access by a GitHub personal access token.** The owner connects the repository with theirs and **declares the project shared or not:** shared, members publish with it and need no token; not shared, each brings their own | A GitHub App in the MVP (later, §20)                                                                                                                                                               |
 | 2026-11-28 | **Sign-in as the other apps of the suite, Shopper's being the model:** `@sovereignfs/auth`, suite mode or standalone, never both                                                                                             | Sign-in of Plainwrite's own design                                                                                                                                                                 |
 | 2026-11-28 | **No end-to-end encryption in the MVP;** tokens encrypted at rest with the server's key                                                                                                                                      | Encrypting drafts under the suite's keys now (later, §20)                                                                                                                                          |
-| 2026-11-28 | **Port 3012, settings prefixed `PLAINWRITE_`, repository `sovereignfs/plainwrite`**                                                                                                                                          | Another port (3010 is PaperTrail's, 3011 Foundry's)                                                                                                                                                |
+| 2026-11-28 | **Port 3008 (3012 until 2026-12-02, when the owner changed it), settings prefixed `PLAINWRITE_`, repository `sovereignfs/plainwrite`**                                                                                       | Another port (3010 is PaperTrail's, 3011 Foundry's)                                                                                                                                                |
 | 2026-11-28 | **Standalone sign-up is by invitation by default:** the first account, then invitation holders                                                                                                                               | Open sign-up (anyone who reaches the instance)                                                                                                                                                     |
 | 2026-11-28 | **Reads always use the owner's token;** "shared" governs commits only                                                                                                                                                        | Each member reading with their own token (a member without one could not even draft)                                                                                                               |
 | 2026-11-28 | **In a shared project, a member's own token wins** when they have set one; the commit is then fully theirs                                                                                                                   | Always the shared token (a member could not commit as themselves)                                                                                                                                  |

@@ -257,7 +257,7 @@ describe(`with mail (${leg})`, () => {
       redirectTo: '/reset-password',
     });
     const opened = await client.get(await linkTo(address));
-    const page = new URL(opened.headers.get('location') ?? '', 'http://localhost:3012');
+    const page = new URL(opened.headers.get('location') ?? '', 'http://localhost:3008');
     expect(page.pathname).toBe('/reset-password');
     const token = page.searchParams.get('token');
     if (!token) throw new Error('the link led to no token');

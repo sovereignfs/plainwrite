@@ -17,7 +17,7 @@ Alone, with accounts of its own:
 ```bash
 pnpm install
 cp .env.example .env     # see "Every setting" below: at least the address, the two secrets and a database (a SQLite file needs no server)
-pnpm run dev             # http://localhost:3012
+pnpm run dev             # http://localhost:3008
 ```
 
 Or as an app of a Sovereign instance, which gives it its address, its database, its two secrets and its core (`sv app add plainwrite`), and
@@ -146,7 +146,7 @@ app its address, port, database and secrets, and registers it with core. Publish
 
 ```bash
 cd deploy && cp .env.example .env     # set at least PLAINWRITE_URL, PLAINWRITE_AUTH_SECRET and PLAINWRITE_ENCRYPTION_KEY
-docker compose up -d --build          # http://localhost:3012
+docker compose up -d --build          # http://localhost:3008
 ```
 
 `scripts/deploy-check.sh` brings every setup up from nothing and checks each (CI runs it).

@@ -24,7 +24,7 @@ function memoryTokens(tokens: Map<string, string>): TokenStore {
   };
 }
 
-export function coreWorld(appUrl = 'http://localhost:3012'): CoreWorld {
+export function coreWorld(appUrl = 'http://localhost:3008'): CoreWorld {
   const core = createFakeCore();
   const tokens = new Map<string, string>();
   const sovereign = createSovereign({

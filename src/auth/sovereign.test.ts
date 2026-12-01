@@ -67,7 +67,7 @@ describe(`signing in through core (${leg})`, () => {
     const who = person();
     const done = await login(who);
     expect(done.callback.status).toBe(302);
-    expect(new URL(done.location, 'http://localhost:3012').pathname).toBe('/');
+    expect(new URL(done.location, 'http://localhost:3008').pathname).toBe('/');
     expect(done.client.signedIn()).toBe(true);
     // The same person again, from another browser: they are the account they were, not another.
     const again = await login(who, visitor(t));
@@ -99,7 +99,7 @@ describe(`signing in through core (${leg})`, () => {
     const callback = await client.get(`${new URL(back).pathname}${new URL(back).search}`);
     world.core.heal();
     expect(client.signedIn()).toBe(false);
-    const where = new URL(callback.headers.get('location') ?? '/', 'http://localhost:3012');
+    const where = new URL(callback.headers.get('location') ?? '/', 'http://localhost:3008');
     expect(where.pathname).toBe('/sign-in');
     expect(where.searchParams.get('error')).toBe('sovereign');
   });
