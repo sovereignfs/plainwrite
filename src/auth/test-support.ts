@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import type { Sovereign } from '@sovereignfs/sdk';
 import type { Database as AuthStore } from '@sovereignfs/auth/database';
 import { resolveSignIn, type SignInConfig } from '../config/sign-in';
 import type { Database } from '../db/client';
@@ -37,12 +38,21 @@ export async function makeAuth(
     mailer?: Mailer;
     holdsInvitation?: HoldsInvitation;
     onAccountCreated?: (account: Account) => Promise<void>;
+    /** Suite mode, with core where this is: the instance signs people in through it and no other way. */
+    core?: { url: string; clientId: string; clientSecret: string; sovereign: Sovereign };
   } = {},
 ): Promise<TestAuth> {
   const env: Record<string, string> = {
     PLAINWRITE_AUTH_SECRET: 'test-secret-'.padEnd(40, 'x'),
     PLAINWRITE_AUTH_LOCAL: 'true',
     PLAINWRITE_AUTH_SIGNUP: options.signUp ?? 'open',
+    ...(options.core
+      ? {
+          PLAINWRITE_CORE_URL: options.core.url,
+          PLAINWRITE_CORE_CLIENT_ID: options.core.clientId,
+          PLAINWRITE_CORE_CLIENT_SECRET: options.core.clientSecret,
+        }
+      : {}),
   };
   const problems: string[] = [];
   const config = resolveSignIn((name) => env[name], ADDRESS, problems);
@@ -68,6 +78,7 @@ export async function makeAuth(
         await ensurePerson(app, account);
       }),
     background: (task) => void pending.push(task.catch(() => undefined)),
+    sovereign: options.core?.sovereign,
   });
   return {
     auth,
