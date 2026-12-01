@@ -18,7 +18,10 @@ Cards are taken **in order**, one at a time, each on its own branch, and each is
 6. **Stop and ask** when something is unclear, a command fails in a way the card does not explain, or the work would break a rule of
    `AGENTS.md`. Write the question under _Questions_ at the end of the card, in the working tree, and stop. A question is a good outcome; a
    guess is not.
-7. **Commit only on the card's branch,** as the card says. Never push, never merge, never commit to `develop` or `main`. Never edit
+7. **The commit message** is `type(scope): summary` under 72 characters, a body that says why, a `Verified:` line naming what was run, then
+   **a blank line**, then your trailer (`Co-Authored-By: <your name> <address>`). Without the blank line git does not read it as a trailer.
+   Check with `git log -1 --format=%B | git interpret-trailers --parse`: it must print the trailer. No task ID anywhere in the message.
+8. **Commit only on the card's branch,** as the card says. Never push, never merge, never commit to `develop` or `main`. Never edit
    `ROADMAP.md` or an epic: the reviewer marks tasks done.
 
 ## The card template
@@ -53,6 +56,10 @@ Numbered and checkable. Exact names, types and signatures where they matter.
 ## Tests
 
 The tests to add, verbatim, or the exact assertions an existing test must make. Say which must fail before the work and pass after.
+
+A card for code that touches access or concurrency includes tests for how it could go wrong, not only for what it should do: a person
+outside the project asking for something that exists, two people acting at once. A weaker model passed every test of the intended behaviour
+and still leaked a draft; the writer of the card runs such probes against a reference build before the card is handed over.
 
 ## Out of scope
 
