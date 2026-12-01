@@ -99,7 +99,7 @@ under `.git` or `.github` (`paths.ts`). The committer is the token's account und
 author and the token's account as committer, `main` untouched, and a stale head refused as "branch moved" (research 0001 §4). The owner deferred
 the sandbox on 2026-11-28 and passed leg 4's gate on 2026-11-29 with the run open, to be made before leg 6; it is made, and leg 6 may begin.
 
-#### 📋 4.5 — Build status
+#### ✅ 4.5 — Build status
 
 **Goal:** building, live or failed for a commit, and the site's address. **Design:** §10.3. **Depends on:** 4.1.
 
@@ -109,3 +109,10 @@ view, and after a publish every few seconds for a few minutes.
 
 **Accepts when:** the reduction is tested on recorded answers of Cloudflare, Netlify, Vercel and GitHub Pages (from the spike), and a token that
 cannot read checks still shows building and live from statuses and deployments.
+
+**Done:** `src/provider/build-status.ts` is the pure reduction. `src/publish/status.ts` (`readBuild`) reads a commit's, or the head's, statuses,
+check runs and deployments with the owner's token, gives the host's address or `site.url` (only ever http or https), says in words where
+nothing is reported and only a fine-grained token read (that host's build needs a classic token) with the commit linked on GitHub, and keeps
+what it read on the publish of that commit, held to a member of the project; `listPublishes` is the history. The route
+`/projects/[projectId]/build/[sha]` answers it as JSON, never cached, for members; `poll.ts` reads at once and then every few seconds for
+five minutes, stopping at live or failed and while the page is hidden, and `use-build.ts` is its hook.
