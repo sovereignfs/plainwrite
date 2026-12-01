@@ -5,11 +5,10 @@ disagrees with this file, this file is stale and should be corrected. The detail
 in [`docs/epics/`](docs/epics/README.md). Phase 1 is run leg by leg by [workstream 0001](docs/workstreams/0001-mvp.md); its legs are this file's
 milestones.
 
-State as of 2026-11-29: **milestones A, B, C and E are done.** An owner connects a repository with a token and sets its site up with a
-`plainwrite.json` drafted from its content config, and is warned where the two drift apart; no entry is edited yet. **Milestone D is not done:**
-4.4's commit has met only the fake GitHub, and its run against a sandbox repository, which the milestone names, waits for one; the site tasks
-that build on it (5.4, 5.5) are done on that footing. Leg 4 passed its review gate with that run still open, to be made before leg 6; leg 5
-begins. Every question raised so far is settled (`DESIGN.md` §22).
+State as of 2026-12-01: **milestones A, B, C, D and E are done.** An owner connects a repository with a token and sets its site up with a
+`plainwrite.json` drafted from its content config, and is warned where the two drift apart; no entry is edited yet. 4.4's live test ran against
+the sandbox repository `sovereignfs/fjord-sample-ssg-astro` on 2026-12-01 and passed, which closes leg 4's open item and clears leg 6's "do not
+proceed if". Leg 5 continues. Every question raised so far is settled (`DESIGN.md` §22).
 The first row not done, with its dependencies met, is what the order recommends.
 
 _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a decision · ➖ Superseded_
@@ -71,7 +70,7 @@ nothing of it.
 | 14  | [3.3](docs/epics/projects.md) | Invitations                                         | P1       | 3.2        | ✅     |
 | 15  | [2.5](docs/epics/accounts.md) | Commit identity                                     | P1       | 2.1        | ✅     |
 
-### Milestone D — GitHub
+### Milestone D — GitHub ✅
 
 **Done when** an owner connects a repository with a token, shares it or not, and a commit of several files with the right author and committer
 lands on the fake and on a sandbox repository.
@@ -81,7 +80,7 @@ lands on the fake and on a sandbox repository.
 | 16  | [4.1](docs/epics/github.md)   | The provider and its reads                | P0       | 1.9, 5.1   | ✅     |
 | 17  | [4.2](docs/epics/github.md)   | Tokens: storing, checking, expiry         | P0       | 4.1, 3.2   | ✅     |
 | 18  | [4.3](docs/epics/github.md)   | Sharing, and choosing a token             | P0       | 4.2        | ✅     |
-| 19  | [4.4](docs/epics/github.md)   | One commit of many files                  | P0       | 4.1, 4.3   | ⏳     |
+| 19  | [4.4](docs/epics/github.md)   | One commit of many files                  | P0       | 4.1, 4.3   | ✅     |
 | 20  | [3.4](docs/epics/projects.md) | Hand-over, removal and deleting a project | P1       | 3.2, 4.2   | ✅     |
 | 21  | [2.4](docs/epics/accounts.md) | Deleting an account                       | P0       | 3.4, 4.2   | ✅     |
 

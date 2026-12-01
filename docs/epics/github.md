@@ -77,7 +77,7 @@ project then had; one is chosen, opened for the work, its use and reported end k
 sharing off raises `sharing-off` for each member who may publish and has no working token. **Left out:** recording whose token a publish
 used (7.4's `publish` row); delivering the notice (8.1, 9.1).
 
-#### ⏳ 4.4 — One commit of many files
+#### ✅ 4.4 — One commit of many files
 
 **Goal:** write a set of changes as one commit with a chosen author and committer, or nothing. **Design:** §10.1, §11.5. **Depends on:** 4.1, 4.3.
 
@@ -93,10 +93,11 @@ token (`PLAINWRITE_TEST_GITHUB_*`, skipped without it).
 **So far:** `writeCommit` (`src/publish/commit.ts`): blobs, a tree on the head's, a commit that follows it with the author and committer both
 set, and the branch moved without force; with no head it begins a branch of its own, for the media library. A moved branch is the provider's new
 `moved`, a protected one `protected` with GitHub's sentence, and either leaves the branch as it was. Paths are checked, and nothing is written
-under `.git` or `.github` (`paths.ts`). The committer is the token's account under its GitHub no-reply address. **Waits for the sandbox:** the
-live test (`src/publish/live.test.ts`) is written, is skipped without `PLAINWRITE_TEST_GITHUB_TOKEN` and `_REPOSITORY`, and **has never run**, so
-nothing here has met real GitHub (research 0001 §4). The owner deferred the sandbox on 2026-11-28, and on 2026-11-29 passed leg 4's gate
-with this open: the live test runs before leg 6.
+under `.git` or `.github` (`paths.ts`). The committer is the token's account under its GitHub no-reply address. **Done:** the live test
+(`src/publish/live.test.ts`) ran on 2026-12-01 against the sandbox repository `sovereignfs/fjord-sample-ssg-astro` with a fine-grained test token
+(`PLAINWRITE_TEST_GITHUB_*`) and passed: two commits of several files landed on a `plainwrite-test/` branch of its own, each naming the member as
+author and the token's account as committer, `main` untouched, and a stale head refused as "branch moved" (research 0001 §4). The owner deferred
+the sandbox on 2026-11-28 and passed leg 4's gate on 2026-11-29 with the run open, to be made before leg 6; it is made, and leg 6 may begin.
 
 #### 📋 4.5 — Build status
 

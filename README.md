@@ -41,7 +41,8 @@ On a pull request, CI runs only what the change needs (`scripts/ci-changes.sh`):
 the image only when the change can affect it. The `skip-ci` label skips every job, and GitHub then counts the required checks as passed.
 
 One test writes to real GitHub and is skipped unless `PLAINWRITE_TEST_GITHUB_TOKEN` and `PLAINWRITE_TEST_GITHUB_REPOSITORY` (`owner/name`)
-name a token and a sandbox repository kept for it; it makes a branch under `plainwrite-test/` and leaves it there. It has not been run yet.
+name a token and a sandbox repository kept for it; it makes a branch under `plainwrite-test/` and leaves it there. It passed on 2026-12-01
+against `sovereignfs/fjord-sample-ssg-astro`.
 
 The tests use a throwaway SQLite file. To run them against another database, set `PLAINWRITE_TEST_DB_DIALECT` and the address
 (`src/db/test-support.ts`); **they empty it.** GitHub is never called: the tests use a fake one (`src/testing/github/`), and also list a
