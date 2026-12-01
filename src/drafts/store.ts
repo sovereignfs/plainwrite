@@ -169,7 +169,7 @@ export async function saveDraft(
     database,
     sql`UPDATE ${appTable(database, 'draft')}
         SET fields = ${JSON.stringify(save.fields)}, body = ${save.body}, updated_by = ${personId},
-            updated_at = ${now}, version = version + 1
+            updated_at = ${now}, version = version + 1, ready = 0
         WHERE id = ${draftId} AND project_id = ${projectId} AND version = ${save.version}
           AND ${memberMay(database, sql`project_id`, personId, 'draft')}
         RETURNING id`,
@@ -200,4 +200,179 @@ export async function discardDraft(
         RETURNING id`,
   );
   return deleted.length > 0;
+}
+
+/** The project's drafts, for a member who may view them: those marked ready first, then the newest change. */
+export async function listDrafts(
+  database: Database,
+  personId: string,
+  projectId: string,
+): Promise<Draft[]> {
+  const rows = await dbAll<DraftRow>(
+    database,
+    sql`SELECT ${DRAFT_COLUMNS}
+        FROM ${appTable(database, 'draft')}
+        WHERE project_id = ${projectId} AND ${memberMay(database, sql`project_id`, personId, 'view')}
+        ORDER BY ready DESC, updated_at DESC, id`,
+  );
+  return rows.map(draftOf);
+}
+
+/** The drafts of a project that have the ids given, for a member who may view them; the others are not returned. */
+export async function draftsByIds(
+  database: Database,
+  personId: string,
+  projectId: string,
+  ids: readonly string[],
+): Promise<Draft[]> {
+  if (ids.length === 0) return [];
+  const wanted = sql.join(
+    ids.map((id) => sql`${id}`),
+    sql`, `,
+  );
+  const rows = await dbAll<DraftRow>(
+    database,
+    sql`SELECT ${DRAFT_COLUMNS}
+        FROM ${appTable(database, 'draft')}
+        WHERE project_id = ${projectId} AND id IN (${wanted})
+          AND ${memberMay(database, sql`project_id`, personId, 'view')}
+        ORDER BY created_at, id`,
+  );
+  return rows.map(draftOf);
+}
+
+/** How many drafts a project holds, for its limit; nothing of a person's, so no membership to hold it to. */
+export async function countDrafts(database: Database, projectId: string): Promise<number> {
+  const row = await dbGet<{ n: number | string }>(
+    database,
+    sql`SELECT COUNT(*) AS n FROM ${appTable(database, 'draft')} WHERE project_id = ${projectId}`,
+  );
+  return Number(row?.n ?? 0);
+}
+
+/** What a draft is for now: an edit, a move to another path, or a deletion. A new entry's draft stays a new entry's. */
+export interface DraftPlan {
+  readonly version: number;
+  readonly kind: Exclude<DraftKind, 'create'>;
+  readonly newPath: string | null;
+}
+
+/**
+ * Changes what an existing entry's draft is for, on the version it was made on, for a member who may draft (a deletion or a rename is
+ * published by an editor like any other draft, §7.5). A draft of a new entry has no such plan: it is discarded instead.
+ */
+export async function planDraft(
+  database: Database,
+  personId: string,
+  projectId: string,
+  draftId: string,
+  plan: DraftPlan,
+  now: number = Date.now(),
+): Promise<SaveResult> {
+  const updated = await dbAll(
+    database,
+    sql`UPDATE ${appTable(database, 'draft')}
+        SET kind = ${plan.kind}, new_path = ${plan.kind === 'move' ? plan.newPath : null},
+            updated_by = ${personId}, updated_at = ${now}, version = version + 1, ready = 0
+        WHERE id = ${draftId} AND project_id = ${projectId} AND version = ${plan.version}
+          AND kind <> 'create'
+          AND ${memberMay(database, sql`project_id`, personId, 'draft')}
+        RETURNING id`,
+  );
+  const draft = await getDraft(database, personId, projectId, draftId);
+  if (!draft) return { status: 'not-found' };
+  return updated.length > 0 ? { status: 'saved', draft } : { status: 'stale', draft };
+}
+
+/**
+ * Marks a draft ready for review, or not, for a member who may draft (DESIGN.md §8): a flag, set by whoever wrote it and cleared by any
+ * edit. It changes no version, so it never makes a save stale. Whether a row was changed.
+ */
+export async function setReady(
+  database: Database,
+  personId: string,
+  projectId: string,
+  draftId: string,
+  ready: boolean,
+): Promise<boolean> {
+  const changed = await dbAll(
+    database,
+    sql`UPDATE ${appTable(database, 'draft')} SET ready = ${ready ? 1 : 0}
+        WHERE id = ${draftId} AND project_id = ${projectId} AND ready <> ${ready ? 1 : 0}
+          AND ${memberMay(database, sql`project_id`, personId, 'draft')}
+        RETURNING id`,
+  );
+  return changed.length > 0;
+}
+
+/** What resolving a conflict gives a draft: the file it is now against, and the values the person chose. */
+export interface DraftRebase {
+  readonly version: number;
+  readonly baseSha: string | null;
+  readonly kind: DraftKind;
+  readonly fields: Readonly<Record<string, unknown>>;
+  readonly body: string | null;
+}
+
+/**
+ * Moves a draft's base to the file as it now is, with the values chosen on the conflict screen (DESIGN.md §10.2), on the version the screen
+ * showed, for a member who may publish. The mark of ready is cleared: it is an edit.
+ */
+export async function rebaseDraft(
+  database: Database,
+  personId: string,
+  projectId: string,
+  draftId: string,
+  rebase: DraftRebase,
+  now: number = Date.now(),
+): Promise<SaveResult> {
+  const updated = await dbAll(
+    database,
+    sql`UPDATE ${appTable(database, 'draft')}
+        SET base_sha = ${rebase.baseSha}, kind = ${rebase.kind}, fields = ${JSON.stringify(rebase.fields)},
+            body = ${rebase.body}, updated_by = ${personId}, updated_at = ${now}, version = version + 1, ready = 0
+        WHERE id = ${draftId} AND project_id = ${projectId} AND version = ${rebase.version}
+          AND ${memberMay(database, sql`project_id`, personId, 'publish')}
+        RETURNING id`,
+  );
+  const draft = await getDraft(database, personId, projectId, draftId);
+  if (!draft) return { status: 'not-found' };
+  return updated.length > 0 ? { status: 'saved', draft } : { status: 'stale', draft };
+}
+
+/** Deletes drafts that a publish has put on the branch, by id, in the project: those that were published and no others. */
+export async function deletePublished(
+  database: Database,
+  projectId: string,
+  ids: readonly string[],
+): Promise<number> {
+  if (ids.length === 0) return 0;
+  const wanted = sql.join(
+    ids.map((id) => sql`${id}`),
+    sql`, `,
+  );
+  const gone = await dbAll(
+    database,
+    sql`DELETE FROM ${appTable(database, 'draft')}
+        WHERE project_id = ${projectId} AND id IN (${wanted}) RETURNING id`,
+  );
+  return gone.length;
+}
+
+/** The draft of an entry of a collection, by its file's path, for a member who may view it; nothing where it has none. */
+export async function draftOfEntry(
+  database: Database,
+  personId: string,
+  projectId: string,
+  collection: string,
+  path: string,
+): Promise<Draft | undefined> {
+  const row = await dbGet<DraftRow>(
+    database,
+    sql`SELECT ${DRAFT_COLUMNS}
+        FROM ${appTable(database, 'draft')}
+        WHERE project_id = ${projectId} AND collection = ${collection} AND path = ${path}
+          AND ${memberMay(database, sql`project_id`, personId, 'view')}`,
+  );
+  return row && draftOf(row);
 }

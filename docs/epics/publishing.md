@@ -15,7 +15,7 @@ choosing so.
 
 ## Tasks
 
-#### 📋 7.1 — Drafts
+#### ✅ 7.1 — Drafts
 
 **Goal:** an entry's unpublished changes, saved as the person types. **Design:** §8. **Depends on:** 6.2, 3.2.
 
@@ -25,6 +25,14 @@ discard.
 
 **Accepts when:** two members editing one draft at once never lose either's text, a draft records its base SHA, and a discarded draft leaves no row
 or file.
+
+**Done:** `src/drafts/store.ts` holds every statement to the person's membership (start, read, list, save on a version, plan, rebase, ready,
+discard); `service.ts` begins a draft from the file as the branch has it, recording its blob (an entry already drafted is given back, and the
+project's limit never shuts anyone out of it), saves within the limits of body and fields, and plans a rename or a deletion; the seven actions
+of `app/projects/draft-actions.ts` are in `src/access/routes.ts` and called as each role. `autosave.ts` is the browser's half, framework-free:
+a save a few seconds after typing stops and on leaving, on the version the text began from, the newer draft shown beside the person's own text
+(which is kept until they choose), and unsaved text kept in `localStorage` inside `try` until a save succeeds; `use-autosave.ts` is its hook. A
+draft's `fields` are the entry's whole fields as they will be written, so that publishing can work out what changed against the file.
 
 #### 📋 7.2 — New, renamed and deleted entries
 
@@ -79,7 +87,7 @@ file kept or discarded; resolving moves the base SHA. The screen uses 13.2's com
 **Accepts when:** a hand-made table of cases (one field each side, the same field both sides, body hunks that merge and that clash, a deleted
 file, a new path taken) gives the expected screens and results, and nothing is written until all are resolved.
 
-#### 📋 7.6 — Ready for review
+#### ✅ 7.6 — Ready for review
 
 **Goal:** a contributor tells editors a draft is ready. **Design:** §8, §13.2. **Depends on:** 7.1.
 
@@ -87,3 +95,7 @@ file, a new path taken) gives the expected screens and results, and nothing is w
 9.1); the Drafts page shows ready first. Kept to a flag (`DESIGN.md` §8); full review is phase 2.
 
 **Accepts when:** marking a draft ready notifies each editor once, and an edit after it clears the mark.
+
+**Done:** `markReady` (`src/drafts/ready.ts`) sets the flag and raises a `draft-ready` notice for each owner and editor but the one who marked it,
+in one transaction, once for each time it is set; any save, plan or rebase clears it. The list puts the marked drafts first. Where a notice is
+shown is the bell (8.1) and, hosted, core's (9.1).

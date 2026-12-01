@@ -22,6 +22,15 @@ import ModelPage from '@/app/projects/[projectId]/model/page';
 import SetupPage from '@/app/projects/[projectId]/setup/page';
 import TokenPage from '@/app/projects/[projectId]/token/page';
 import { GET as mediaFile } from '@/app/projects/[projectId]/media/[sha]/route';
+import {
+  deleteDraftAction,
+  discardDraftAction,
+  markReadyAction,
+  renameDraftAction,
+  saveDraftAction,
+  startEditDraftAction,
+  startNewDraftAction,
+} from '@/app/projects/draft-actions';
 import { uploadMediaAction } from '@/app/projects/media-actions';
 import { commitSiteAction } from '@/app/projects/site-actions';
 import ProjectPage from '@/app/projects/[projectId]/page';
@@ -31,6 +40,7 @@ import type { Database } from '../db/client';
 import { dbAll, dbRun } from '../db/exec';
 import { appTable } from '../db/tables';
 import { makeStore, testTarget } from '../db/test-support';
+import { startDraft } from '../drafts/store';
 import { blobSha } from '../media/library';
 import { ensurePerson, type Person } from '../people/people';
 import { createInvitation } from '../projects/invitations';
@@ -143,8 +153,33 @@ const LIBRARY_MODEL = JSON.stringify({
   version: 1,
   engine: 'astro',
   media: { folder: 'src/assets' },
-  collections: [],
+  collections: [
+    { name: 'blog', folder: 'src/content/blog', fields: [{ name: 'title', type: 'text' }] },
+  ],
 });
+const POST = '---\ntitle: Post\n---\nBody\n';
+const POST_PATH = 'src/content/blog/post.md';
+
+/** The draft a call is made on: begun by the person acting, where they are a member, and otherwise by the owner. */
+let draftId = '';
+async function withDraft(target: Target, person: Person | undefined) {
+  await withLibrary(target, person);
+  const database = acting.database as Database;
+  const start = {
+    collection: 'blog',
+    path: POST_PATH,
+    kind: 'edit' as const,
+    baseSha: blobSha(Buffer.from(POST)),
+    fields: { title: 'Post' },
+    body: 'Body\n',
+    format: 'md',
+  };
+  const draft =
+    (person && (await startDraft(database, person.id, target.projectId, start))) ||
+    (await startDraft(database, owner.id, target.projectId, start));
+  if (!draft) throw new Error('no draft to call on');
+  draftId = draft.id;
+}
 
 /** The project connected to the library repository, and, for an editor, with a token of their own to publish with. */
 async function withLibrary({ projectId }: Target, person: Person | undefined) {
@@ -190,6 +225,36 @@ const CALLS: Readonly<Record<string, Call>> = {
       } as Parameters<typeof mediaFile>[1]);
       return response.status === 404 ? 'not-found' : 'answered';
     },
+  },
+  'action app/projects/draft-actions.ts#startEditDraftAction': {
+    setup: withLibrary,
+    call: ({ projectId }) => action(() => startEditDraftAction(projectId, 'blog', POST_PATH)),
+  },
+  'action app/projects/draft-actions.ts#startNewDraftAction': {
+    setup: withLibrary,
+    call: ({ projectId }) => action(() => startNewDraftAction(projectId, 'blog')),
+  },
+  'action app/projects/draft-actions.ts#saveDraftAction': {
+    setup: withDraft,
+    call: ({ projectId }) =>
+      action(() => saveDraftAction(projectId, draftId, 1, { title: 'Changed' }, 'Changed\n')),
+  },
+  'action app/projects/draft-actions.ts#discardDraftAction': {
+    setup: withDraft,
+    call: ({ projectId }) => action(() => discardDraftAction(projectId, draftId)),
+  },
+  'action app/projects/draft-actions.ts#renameDraftAction': {
+    setup: withDraft,
+    call: ({ projectId }) =>
+      action(() => renameDraftAction(projectId, draftId, 1, 'src/content/blog/renamed.md')),
+  },
+  'action app/projects/draft-actions.ts#deleteDraftAction': {
+    setup: withDraft,
+    call: ({ projectId }) => action(() => deleteDraftAction(projectId, draftId, 1, true)),
+  },
+  'action app/projects/draft-actions.ts#markReadyAction': {
+    setup: withDraft,
+    call: ({ projectId }) => action(() => markReadyAction(projectId, draftId, true)),
   },
   'action app/projects/media-actions.ts#uploadMediaAction': {
     setup: withLibrary,
@@ -300,7 +365,11 @@ describe(`who may use what of a project (${leg})`, () => {
       owner: 'asha',
       name: 'library',
       collaborators: ['ben'],
-      files: { 'plainwrite.json': LIBRARY_MODEL, 'src/assets/hero.png': IMAGE },
+      files: {
+        'plainwrite.json': LIBRARY_MODEL,
+        'src/assets/hero.png': IMAGE,
+        'src/content/blog/post.md': POST,
+      },
     });
     for (const name of ['owner', 'editor', 'contributor', 'stranger', 'other'] as const) {
       const account = { id: `account-${name}`, name, email: `${name}@example.com` };
@@ -362,6 +431,14 @@ describe(`who may use what of a project (${leg})`, () => {
     tokens: await dbAll(
       database,
       sql`SELECT * FROM ${appTable(database, 'github_token')} WHERE project_id = ${target.projectId} ORDER BY id`,
+    ),
+    drafts: await dbAll(
+      database,
+      sql`SELECT * FROM ${appTable(database, 'draft')} WHERE project_id = ${target.projectId} ORDER BY id`,
+    ),
+    notices: await dbAll(
+      database,
+      sql`SELECT person_id, kind FROM ${appTable(database, 'notice')} WHERE project_id = ${target.projectId} ORDER BY id`,
     ),
   });
 

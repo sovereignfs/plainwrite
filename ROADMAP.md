@@ -118,12 +118,12 @@ status read.
 
 | #   | ID                              | Task                             | Priority | Depends on              | Status |
 | --- | ------------------------------- | -------------------------------- | -------- | ----------------------- | ------ |
-| 34  | [7.1](docs/epics/publishing.md) | Drafts                           | P0       | 6.2, 3.2                | 📋     |
+| 34  | [7.1](docs/epics/publishing.md) | Drafts                           | P0       | 6.2, 3.2                | ✅     |
 | 35  | [7.2](docs/epics/publishing.md) | New, renamed and deleted entries | P0       | 7.1                     | 📋     |
 | 36  | [7.3](docs/epics/publishing.md) | Media                            | P0       | 4.4                     | ✅     |
 | 37  | [7.4](docs/epics/publishing.md) | Publish                          | P0       | 7.2, 7.3, 4.4, 6.3, 2.5 | 📋     |
 | 38  | [7.5](docs/epics/publishing.md) | Conflicts                        | P0       | 7.4, 13.2               | 📋     |
-| 39  | [7.6](docs/epics/publishing.md) | Ready for review                 | P2       | 7.1                     | 📋     |
+| 39  | [7.6](docs/epics/publishing.md) | Ready for review                 | P2       | 7.1                     | ✅     |
 | 40  | [4.5](docs/epics/github.md)     | Build status                     | P1       | 4.1                     | 📋     |
 
 ### Milestone H — The screens
