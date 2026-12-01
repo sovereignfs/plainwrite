@@ -3,6 +3,7 @@ import { roleMay } from '../access/membership';
 import type { Database } from '../db/client';
 import { dbAll } from '../db/exec';
 import { appTable } from '../db/tables';
+import { raiseNotice } from '../notices/raise';
 import { type BuildState, type BuildStatus, buildStatus } from '../provider/build-status';
 import { cachedReads } from '../provider/cache';
 import { ProviderError } from '../provider/errors';
@@ -112,7 +113,11 @@ export async function readBuild(
   }
 }
 
-/** Keeps what the build last said on the publish of that commit, held to a member who may view the project. */
+/**
+ * Keeps what the build last said on the publish of that commit, held to a member who may view the project, and **tells the one who published
+ * it, once, when it first turns out failed**: the statement that sets the state is the one that finds it was not failed before, so that two
+ * readers at once raise one notice.
+ */
 async function keepState(
   database: Database,
   personId: string,
@@ -120,14 +125,18 @@ async function keepState(
   sha: string,
   state: BuildState,
 ): Promise<void> {
-  await dbAll(
+  const changed = await dbAll<{ publishedBy: string }>(
     database,
     sql`UPDATE ${appTable(database, 'publish')} SET state = ${KEPT[state]}, error = ${state === 'failed' ? 'The host reported a failed build.' : null}
-        WHERE project_id = ${projectId} AND commit_sha = ${sha}
+        WHERE project_id = ${projectId} AND commit_sha = ${sha} AND state <> ${KEPT[state]}
           AND EXISTS (SELECT 1 FROM ${appTable(database, 'member')} AS m
                       WHERE m.project_id = ${projectId} AND m.person_id = ${personId} AND ${roleMay(sql`m.role`, 'view')})
-        RETURNING id`,
+        RETURNING published_by AS "publishedBy"`,
   );
+  if (state !== 'failed') return;
+  for (const row of changed) {
+    await raiseNotice(database, { personId: row.publishedBy, projectId, kind: 'build-failed' });
+  }
 }
 
 /** One of the project's publishes, for its history (DESIGN.md §14): who, what, the commit and what its build said. */

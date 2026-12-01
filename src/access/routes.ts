@@ -239,6 +239,18 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'action',
+    address: 'app/notices-actions.ts#dismissNoticeAction',
+    who: 'signed-in',
+    note: 'Takes away one of the acting person’s own notices, and nobody else’s.',
+  },
+  {
+    kind: 'action',
+    address: 'app/notices-actions.ts#markNoticesReadAction',
+    who: 'signed-in',
+    note: 'Marks the acting person’s own unread notices read.',
+  },
+  {
+    kind: 'action',
     address: 'app/projects/actions.ts#changeRoleAction',
     who: 'owner',
     note: 'Makes a member an editor or a contributor; never changes the owner.',

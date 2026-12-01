@@ -150,6 +150,8 @@ export const notice = app.table(
     kind: text('kind').notNull(),
     createdAt: epochMs('created_at').notNull(),
     readAt: epochMs('read_at'),
+    /** When it was handed to core's bell and mail, or to mail, by the job that does (`notices/deliver.ts`); none until then. */
+    deliveredAt: epochMs('delivered_at'),
   },
   (table) => [index('notice_person_idx').on(table.personId, table.createdAt)],
 );

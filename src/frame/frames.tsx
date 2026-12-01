@@ -2,10 +2,13 @@ import type { ReactNode } from 'react';
 import { requirePerson, userOfSession } from '@/src/auth/session';
 import { getDatabase } from '@/src/db/boot';
 import { listDrafts } from '@/src/drafts/store';
+import { listNotices } from '@/src/notices/store';
+import { wordsFor } from '@/src/notices/words';
 import { listProjects, type Project } from '@/src/projects/projects';
 import { viewSite } from '@/src/site/service';
 import { tokenDeps } from '@/src/tokens/server';
 import { homeBlocks, projectBlocks } from './blocks';
+import { Bell, type BellItem } from './Bell';
 import { Frame } from './Frame';
 
 /**
@@ -13,6 +16,28 @@ import { Frame } from './Frame';
  * drafts, media, history and settings. A frame only draws what the person may see: the pages in it decide for themselves, and a project's
  * layout finds the project through the person's membership, so a stranger is shown nothing of it.
  */
+/** A moment, said the same way to everyone whatever the server's own place. */
+const moment = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'UTC',
+});
+
+/** The person's own notices for the bell, in words. */
+async function bellOf(personId: string): Promise<BellItem[]> {
+  const notices = await listNotices(await getDatabase(), personId);
+  return notices.map((notice) => {
+    const words = wordsFor(notice);
+    return {
+      id: notice.id,
+      title: words.title,
+      when: moment.format(notice.createdAt),
+      href: words.path,
+      read: notice.read,
+    };
+  });
+}
+
 export async function HomeFrame({ from, children }: { from: string; children: ReactNode }) {
   const { session, person } = await requirePerson(from);
   const user = await userOfSession(session);
@@ -23,6 +48,7 @@ export async function HomeFrame({ from, children }: { from: string; children: Re
       blocks={homeBlocks(projects)}
       name={user.name ?? user.email ?? ''}
       email={user.email ?? ''}
+      notifications={<Bell items={await bellOf(person.id)} />}
     >
       {children}
     </Frame>
@@ -68,6 +94,7 @@ export async function ProjectFrame({
       })}
       name={user.name ?? user.email ?? ''}
       email={user.email ?? ''}
+      notifications={<Bell items={await bellOf(person.id)} />}
     >
       {children}
     </Frame>

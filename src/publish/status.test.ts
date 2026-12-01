@@ -7,7 +7,7 @@ import type { FakeRepository } from '../testing/github/repository';
 import { HOST_REPORTS } from '../testing/github/host-reports';
 import type { FakeGitHub } from '../testing/github/server';
 import { connect, saveOwnToken } from '../tokens/service';
-import { depsFor, startGitHub, team, testRing, TOKENS } from '../tokens/test-support';
+import { depsFor, rowsOf, startGitHub, team, testRing, TOKENS } from '../tokens/test-support';
 import { pollBuild } from './poll';
 import { publish } from './service';
 import { listPublishes, readBuild } from './status';
@@ -219,6 +219,22 @@ describe(`the host’s build of a commit (${leg})`, () => {
         state: 'live',
         error: null,
       });
+    });
+
+    it('tells the one who published, once, when the build first turns out failed, and not again or for a build that went well', async () => {
+      const s = await site();
+      const commit = await published(s, 'Fails');
+      const told = async () =>
+        (await rowsOf(database, 'notice', s.projectId))
+          .filter((row) => row.kind === 'build-failed')
+          .map((row) => row.person_id);
+      s.repo.statuses.set(commit, [{ state: 'success', context: 'deploy' }]);
+      await readBuild(deps(), s.editor.id, s.projectId, commit);
+      expect(await told()).toEqual([]);
+      s.repo.statuses.set(commit, [{ state: 'failure', context: 'deploy' }]);
+      await readBuild(deps(), s.editor.id, s.projectId, commit);
+      await readBuild(deps(), s.owner.id, s.projectId, commit);
+      expect(await told()).toEqual([s.owner.id]);
     });
 
     it('does not let a stranger’s read change a project’s history', async () => {

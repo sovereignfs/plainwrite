@@ -166,8 +166,8 @@ export const githubToken = sqliteTable(
 );
 
 /**
- * Something a person is told (§13.2), by its kind: the bell shows them, and mail carries them, when those are built. Never a token, and no
- * words of the repository's.
+ * Something a person is told (§13.2), by its kind: Plainwrite's bell shows them, and core's bell and mail, or Plainwrite's own mail, carry
+ * them (`notices/deliver.ts`). Never a token, and no words of the repository's.
  */
 export const notice = sqliteTable(
   'notice',
@@ -178,6 +178,8 @@ export const notice = sqliteTable(
     kind: text('kind').notNull(),
     createdAt: epochMs('created_at').notNull(),
     readAt: epochMs('read_at'),
+    /** When it was handed to core's bell and mail, or to mail, by the job that does (`notices/deliver.ts`); none until then. */
+    deliveredAt: epochMs('delivered_at'),
   },
   (table) => [index('notice_person_idx').on(table.personId, table.createdAt)],
 );

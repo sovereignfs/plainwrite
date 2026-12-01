@@ -18,7 +18,9 @@ export type NoticeKind =
   /** The project that is now theirs has no token of theirs to read it with. */
   | 'owner-token-needed'
   /** A contributor marked a draft ready for an editor to look at. */
-  | 'draft-ready';
+  | 'draft-ready'
+  /** The host's build of a commit the person published failed. */
+  | 'build-failed';
 
 export async function raiseNotice(
   database: Database,

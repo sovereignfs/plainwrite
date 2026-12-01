@@ -148,7 +148,7 @@ status read.
 | --- | ----------------------------- | ------------------------------- | -------- | ------------- | ------ |
 | 47  | [2.2](docs/epics/accounts.md) | Sign-in through core            | P0       | 2.1           | ✅     |
 | 48  | [2.3](docs/epics/accounts.md) | Core's notices                  | P0       | 2.2, 2.4      | ✅     |
-| 49  | [9.1](docs/epics/suite.md)    | Core's bell, email and activity | P2       | 2.2, 7.6, 4.2 | 📋     |
+| 49  | [9.1](docs/epics/suite.md)    | Core's bell, email and activity | P2       | 2.2, 7.6, 4.2 | ✅     |
 | 50  | [9.2](docs/epics/suite.md)    | Export of an account            | P2       | 7.1, 2.5      | ✅     |
 
 ### Milestone J — Release 0.1.0
