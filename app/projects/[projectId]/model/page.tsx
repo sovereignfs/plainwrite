@@ -1,3 +1,4 @@
+import { ProjectFrame } from '@/src/frame/frames';
 import { notFound, redirect } from 'next/navigation';
 import { may } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
@@ -33,41 +34,43 @@ export default async function ModelPage({
     view.status === 'ready' ? view.drift?.find((drift) => drift.id === fix) : undefined;
   const fixed = wanted && view.status === 'ready' ? applyFix(view.text, wanted) : undefined;
   return (
-    <main className="page">
-      <PageHeader
-        title="Site model"
-        action={
-          <ButtonLink href={home} variant="secondary">
-            Back
-          </ButtonLink>
-        }
-      />
-      {view.status === 'ready' || view.status === 'invalid' ? (
-        <>
-          {view.status === 'invalid' ? <Problems problems={view.problems} /> : null}
-          {wanted && fixed ? (
-            <Alert variant="info">
-              {wanted.message} The change below ends that, once committed.
-            </Alert>
-          ) : fix !== undefined ? (
-            <Alert variant="info">That difference is not there any more.</Alert>
-          ) : null}
-          <ModelEditor
-            // A new file on GitHub, or another change asked for, is a new thing to edit.
-            key={`${view.sha} ${wanted?.id ?? ''}`}
-            projectId={project.id}
-            base={view.sha}
-            initial={fixed ?? view.text}
-            commitLabel="Commit the change"
-          />
-        </>
-      ) : (
-        <Alert variant="error">
-          {view.status === 'unreachable'
-            ? view.message
-            : 'Connect the repository and save your token in the settings first.'}
-        </Alert>
-      )}
-    </main>
+    <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
+      <main className="page">
+        <PageHeader
+          title="Site model"
+          action={
+            <ButtonLink href={home} variant="secondary">
+              Back
+            </ButtonLink>
+          }
+        />
+        {view.status === 'ready' || view.status === 'invalid' ? (
+          <>
+            {view.status === 'invalid' ? <Problems problems={view.problems} /> : null}
+            {wanted && fixed ? (
+              <Alert variant="info">
+                {wanted.message} The change below ends that, once committed.
+              </Alert>
+            ) : fix !== undefined ? (
+              <Alert variant="info">That difference is not there any more.</Alert>
+            ) : null}
+            <ModelEditor
+              // A new file on GitHub, or another change asked for, is a new thing to edit.
+              key={`${view.sha} ${wanted?.id ?? ''}`}
+              projectId={project.id}
+              base={view.sha}
+              initial={fixed ?? view.text}
+              commitLabel="Commit the change"
+            />
+          </>
+        ) : (
+          <Alert variant="error">
+            {view.status === 'unreachable'
+              ? view.message
+              : 'Connect the repository and save your token in the settings first.'}
+          </Alert>
+        )}
+      </main>
+    </ProjectFrame>
   );
 }

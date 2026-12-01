@@ -321,3 +321,175 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+/* The frame's wordmark, and pages that need more room than a page of text: an entry has two columns. */
+.wordmark {
+  font-weight: var(--sv-font-weight-semibold);
+  color: inherit;
+  text-decoration: none;
+}
+
+.page-wide {
+  max-width: 72rem;
+}
+
+/* A project's lists: collections, entries, drafts and the history. */
+.collections-list,
+.entries,
+.drafts,
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-2);
+}
+
+.entries li,
+.drafts li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sv-space-2) var(--sv-space-3);
+  padding: var(--sv-space-2) var(--sv-space-3);
+  border: 1px solid var(--sv-color-border);
+  border-radius: var(--sv-radius-md);
+}
+
+.entry-title,
+.draft-title {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.entry-path,
+.draft-facts,
+.history-facts,
+.entry-note {
+  color: var(--sv-color-text-muted);
+  font-size: var(--sv-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.entry-mark {
+  font-size: var(--sv-font-size-sm);
+  color: var(--sv-color-text-primary);
+}
+
+.history li {
+  padding: var(--sv-space-3);
+  border: 1px solid var(--sv-color-border);
+  border-radius: var(--sv-radius-md);
+}
+
+.history-message {
+  font-weight: var(--sv-font-weight-medium);
+}
+
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sv-space-2);
+}
+
+.build {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sv-space-2);
+}
+
+/* An entry: the body and the fields side by side on a desktop (the fields in a right column), one over the other on a phone. */
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-4);
+  min-width: 0;
+}
+
+.entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sv-space-2);
+}
+
+.entry-head p {
+  margin: 0;
+}
+
+.entry-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-5);
+}
+
+@media (min-width: 64rem) {
+  .entry-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    align-items: start;
+  }
+
+  .entry-fields {
+    order: 2;
+  }
+}
+
+.entry-body,
+.entry-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-3);
+  min-width: 0;
+}
+
+.entry-body h2,
+.entry-fields h2 {
+  margin: 0;
+  font-size: var(--sv-font-size-md);
+}
+
+.entry-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sv-space-2);
+}
+
+.entry-rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--sv-space-2);
+}
+
+.plan {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sv-space-1);
+  overflow-wrap: anywhere;
+}
+
+.publish {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-3);
+}
+
+.conflict,
+.conflict-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-3);
+}
+
+.conflict-fields {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}

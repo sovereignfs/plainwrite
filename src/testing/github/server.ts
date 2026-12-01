@@ -221,6 +221,23 @@ export class FakeGitHub {
         return;
       }
 
+      // Someone pushing to a repository from elsewhere, for a test of the running server: `POST /__fake/commit` with `{ repository, changes }`,
+      // each change a path and its new text, or null to delete it. Not part of GitHub.
+      if (method === 'POST' && url.pathname === '/__fake/commit') {
+        const { repository, changes, branch } = JSON.parse(text) as {
+          repository: string;
+          changes: Record<string, string | null>;
+          branch?: string;
+        };
+        const repo = this.repositories.get(repository.toLowerCase());
+        if (!repo) {
+          send(404, { message: 'no such repository' });
+          return;
+        }
+        send(201, { commit: repo.commit(changes, branch === undefined ? {} : { branch }) });
+        return;
+      }
+
       const planted = this.failures.findIndex(
         (f) => (!f.method || f.method === method) && (!f.path || f.path.test(url.pathname)),
       );

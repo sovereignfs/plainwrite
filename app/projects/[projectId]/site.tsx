@@ -73,7 +73,11 @@ export function SiteSection({
             {view.site.collections.map((collection) => (
               <li key={collection.name}>
                 <Item
-                  title={collection.label ?? collection.name}
+                  title={
+                    <a href={to(`collections/${encodeURIComponent(collection.name)}`)}>
+                      {collection.label ?? collection.name}
+                    </a>
+                  }
                   description={`${collection.folder}, ${collection.fields.length} ${collection.fields.length === 1 ? 'field' : 'fields'}`}
                 />
               </li>

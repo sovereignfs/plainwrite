@@ -18,6 +18,12 @@ import {
   saveTokenAction,
   setSharingAction,
 } from '@/app/projects/token-actions';
+import CollectionPage from '@/app/projects/[projectId]/collections/[collection]/page';
+import DraftPage from '@/app/projects/[projectId]/drafts/[draftId]/page';
+import ConflictPage from '@/app/projects/[projectId]/drafts/[draftId]/conflict/page';
+import DraftsPage from '@/app/projects/[projectId]/drafts/page';
+import HistoryPage from '@/app/projects/[projectId]/history/page';
+import MediaPage from '@/app/projects/[projectId]/media/page';
 import ModelPage from '@/app/projects/[projectId]/model/page';
 import SetupPage from '@/app/projects/[projectId]/setup/page';
 import TokenPage from '@/app/projects/[projectId]/token/page';
@@ -213,6 +219,37 @@ const CALLS: Readonly<Record<string, Call>> = {
   'page /projects/[projectId]': { call: (target) => page(() => ProjectPage(params(target))) },
   'page /projects/[projectId]/settings': {
     call: (target) => page(() => ProjectSettingsPage(params(target))),
+  },
+  'page /projects/[projectId]/collections/[collection]': {
+    setup: withLibrary,
+    call: ({ projectId }) =>
+      page(() =>
+        CollectionPage({
+          params: Promise.resolve({ projectId, collection: 'blog' }),
+          searchParams: Promise.resolve({}),
+        }),
+      ),
+  },
+  'page /projects/[projectId]/drafts': {
+    setup: withLibrary,
+    call: (target) => page(() => DraftsPage(params(target))),
+  },
+  'page /projects/[projectId]/drafts/[draftId]': {
+    setup: withDraft,
+    call: ({ projectId }) =>
+      page(() => DraftPage({ params: Promise.resolve({ projectId, draftId }) })),
+  },
+  'page /projects/[projectId]/drafts/[draftId]/conflict': {
+    setup: withDraft,
+    call: ({ projectId }) =>
+      page(() => ConflictPage({ params: Promise.resolve({ projectId, draftId }) })),
+  },
+  'page /projects/[projectId]/history': {
+    call: (target) => page(() => HistoryPage(params(target))),
+  },
+  'page /projects/[projectId]/media': {
+    setup: withLibrary,
+    call: (target) => page(() => MediaPage(params(target))),
   },
   'page /projects/[projectId]/model': {
     setup: connected,

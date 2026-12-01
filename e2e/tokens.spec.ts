@@ -56,11 +56,11 @@ test('an owner connects a repository, an editor adds a token, and neither token 
   await page.goto('/sign-up');
   await fillSignUp(page, { name: 'Asha', email: newEmail('asha'), password: PASSWORD });
   await page.getByRole('button', { name: 'Create account' }).click();
-  await page.getByRole('link', { name: 'New project' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
   await fill(page.getByLabel('Name'), 'Field notes');
   await page.getByRole('button', { name: 'Make project' }).click();
   await expect(page.getByText('Not connected to a repository yet.')).toBeVisible();
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
 
   const repository = page.getByLabel('Repository');
   const token = page.getByLabel('GitHub token');
@@ -98,7 +98,7 @@ test('an owner connects a repository, an editor adds a token, and neither token 
   await ben.getByRole('button', { name: 'Create account' }).click();
   await ben.getByRole('button', { name: 'Accept the invitation' }).click();
   await expect(ben.getByText('Connected to asha/field-notes, branch main.')).toBeVisible();
-  await ben.getByRole('link', { name: 'Your GitHub token' }).click();
+  await ben.getByRole('main').getByRole('link', { name: 'Your GitHub token' }).click();
   await expect(ben.getByText('The owner’s token is not shared')).toBeVisible();
 
   // The owner lends theirs.

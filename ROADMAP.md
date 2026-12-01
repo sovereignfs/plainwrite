@@ -7,8 +7,8 @@ milestones.
 
 State as of 2026-12-02: **milestones A to G are done.** An owner connects a repository with a token and sets its site up with a `plainwrite.json`;
 members edit entries in a field form and a Markdown or MDX editor with images from the project's library, save drafts as they type, and an
-editor publishes them as one commit, settles a change made elsewhere, and reads the host's build. Nothing of it has a screen yet: it is tested
-through routes and actions. Legs 5 and 6 are done; leg 7, the screens, is next and ends at the owner's walk of journeys 1 to 5. Every question
+editor publishes them as one commit, settles a change made elsewhere, and reads the host's build. It has its screens: journeys 1 to 5 are browser tests that pass in
+Chromium and WebKit at a desktop's and a phone's width, and the leg ends at the owner's walk of them (its gate). Every question
 raised so far is settled (`DESIGN.md` §22).
 The first row not done, with its dependencies met, is what the order recommends.
 
@@ -133,12 +133,12 @@ status read.
 
 | #   | ID                           | Task                           | Priority | Depends on                   | Status |
 | --- | ---------------------------- | ------------------------------ | -------- | ---------------------------- | ------ |
-| 41  | [8.1](docs/epics/screens.md) | The frame and home             | P1       | 3.1, 2.1                     | 📋     |
-| 42  | [8.2](docs/epics/screens.md) | A project and a collection     | P1       | 8.1, 6.1, 4.5, 7.3           | 📋     |
-| 43  | [8.3](docs/epics/screens.md) | An entry                       | P1       | 8.2, 6.4, 6.5, 6.6, 7.1, 7.3 | 📋     |
-| 44  | [8.4](docs/epics/screens.md) | Publish, conflicts and history | P1       | 8.3, 7.4, 7.5                | 📋     |
-| 45  | [8.5](docs/epics/screens.md) | Project settings               | P1       | 8.2, 4.3, 3.3, 3.4, 5.4      | 📋     |
-| 46  | [8.6](docs/epics/screens.md) | Account settings               | P1       | 8.1, 2.5, 4.2                | 📋     |
+| 41  | [8.1](docs/epics/screens.md) | The frame and home             | P1       | 3.1, 2.1                     | ✅     |
+| 42  | [8.2](docs/epics/screens.md) | A project and a collection     | P1       | 8.1, 6.1, 4.5, 7.3           | ✅     |
+| 43  | [8.3](docs/epics/screens.md) | An entry                       | P1       | 8.2, 6.4, 6.5, 6.6, 7.1, 7.3 | ✅     |
+| 44  | [8.4](docs/epics/screens.md) | Publish, conflicts and history | P1       | 8.3, 7.4, 7.5                | ✅     |
+| 45  | [8.5](docs/epics/screens.md) | Project settings               | P1       | 8.2, 4.3, 3.3, 3.4, 5.4      | ✅     |
+| 46  | [8.6](docs/epics/screens.md) | Account settings               | P1       | 8.1, 2.5, 4.2                | ✅     |
 
 ### Milestone I — The suite, and the person's data
 

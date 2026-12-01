@@ -101,7 +101,7 @@ export async function discardDraftAction(
   if (!isText(projectId) || !isText(draftId)) return { ok: false, error: NOT_FOUND };
   const gone = await discardDraft(await getDatabase(), person.id, projectId, draftId);
   if (!gone) return { ok: false, error: NOT_FOUND };
-  refresh();
+  // Not refreshed: the page of a draft that is gone would be read again and not be there; the one who discarded it is sent on.
   return { ok: true };
 }
 

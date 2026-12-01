@@ -65,6 +65,42 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'page',
+    address: '/projects/[projectId]/collections/[collection]',
+    who: 'member',
+    note: 'A collection’s entries as its model lists them, read with the owner’s token; a draft is started from here.',
+  },
+  {
+    kind: 'page',
+    address: '/projects/[projectId]/drafts',
+    who: 'member',
+    note: 'The project’s drafts, ready ones first; editors and owners publish several at once.',
+  },
+  {
+    kind: 'page',
+    address: '/projects/[projectId]/drafts/[draftId]',
+    who: 'member',
+    note: 'An entry: the project’s draft of it, in the form and the editor.',
+  },
+  {
+    kind: 'page',
+    address: '/projects/[projectId]/drafts/[draftId]/conflict',
+    who: 'editor',
+    note: 'The conflict screen: a draft whose file changed elsewhere, for those who publish to settle.',
+  },
+  {
+    kind: 'page',
+    address: '/projects/[projectId]/history',
+    who: 'member',
+    note: 'The project’s publishes from Plainwrite, newest first.',
+  },
+  {
+    kind: 'page',
+    address: '/projects/[projectId]/media',
+    who: 'member',
+    note: 'The project’s library of images: every member browses, editors and owners add.',
+  },
+  {
+    kind: 'page',
     address: '/projects/[projectId]/model',
     who: 'owner',
     note: 'The site’s model, changed by commits of plainwrite.json.',
