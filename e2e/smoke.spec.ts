@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { fillSignUp, newEmail, PASSWORD, recordViolations, test } from './helpers.ts';
+import { fillSignUp, newEmail, PASSWORD, recordViolations, test, fromMenu } from './helpers.ts';
 import { PORTS } from './ports.ts';
 
 /** The first browser tests: a person signs up and finds their empty home, and the browser holds the page to its policy. */
@@ -25,7 +25,7 @@ test('a person signs up and sees their empty home, then signs out', async ({ pag
   await page.getByRole('button', { name: 'Create account' }).click();
 
   await expect(page).toHaveURL('/');
-  await expect(page.getByRole('heading', { name: 'Plainwrite' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible();
   await expect(page.getByText('Signed in as Asha.')).toBeVisible();
   await expect(page.getByText('No projects yet')).toBeVisible();
   // Nothing sideways to scroll, at any width.
@@ -35,7 +35,7 @@ test('a person signs up and sees their empty home, then signs out', async ({ pag
     ),
   ).toBe(true);
 
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await fromMenu(page, 'Sign out');
   await expect(page).toHaveURL(/\/sign-in/);
 
   expect(await violations()).toEqual([]);

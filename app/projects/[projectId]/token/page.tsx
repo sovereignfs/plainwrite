@@ -1,3 +1,4 @@
+import { ProjectFrame } from '@/src/frame/frames';
 import { notFound } from 'next/navigation';
 import { may } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
@@ -19,37 +20,39 @@ export default async function TokenPage({ params }: { params: Promise<{ projectI
   if (!project || !may(project.role, 'publish')) notFound();
   const token = await ownToken(database, person.id, project.id);
   return (
-    <main className="page">
-      <PageHeader
-        title="Your GitHub token"
-        action={
-          <ButtonLink href={`/projects/${project.id}`} variant="secondary">
-            Back
-          </ButtonLink>
-        }
-      />
-      {project.repository ? (
-        <>
-          <p>
-            For {project.repository.owner}/{project.repository.name}, which {project.name} is
-            connected to. What you publish with it is committed by your GitHub account.
-          </p>
-          {project.role === 'owner' ? null : (
+    <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
+      <main className="page">
+        <PageHeader
+          title="Your GitHub token"
+          action={
+            <ButtonLink href={`/projects/${project.id}`} variant="secondary">
+              Back
+            </ButtonLink>
+          }
+        />
+        {project.repository ? (
+          <>
             <p>
-              {project.tokenShared
-                ? 'The owner shares their token: you can publish without one of your own.'
-                : 'The owner’s token is not shared: you need one of your own to publish.'}
+              For {project.repository.owner}/{project.repository.name}, which {project.name} is
+              connected to. What you publish with it is committed by your GitHub account.
             </p>
-          )}
-          {token ? <TokenSummaryView token={token} now={Date.now()} /> : null}
-          <h2>{token ? 'Replace it' : 'Add one'}</h2>
-          <TokenHelp />
-          <SaveTokenForm projectId={project.id} />
-          {token ? <RemoveToken projectId={project.id} /> : null}
-        </>
-      ) : (
-        <p>The project has no repository yet. Its owner connects one first.</p>
-      )}
-    </main>
+            {project.role === 'owner' ? null : (
+              <p>
+                {project.tokenShared
+                  ? 'The owner shares their token: you can publish without one of your own.'
+                  : 'The owner’s token is not shared: you need one of your own to publish.'}
+              </p>
+            )}
+            {token ? <TokenSummaryView token={token} now={Date.now()} /> : null}
+            <h2>{token ? 'Replace it' : 'Add one'}</h2>
+            <TokenHelp />
+            <SaveTokenForm projectId={project.id} />
+            {token ? <RemoveToken projectId={project.id} /> : null}
+          </>
+        ) : (
+          <p>The project has no repository yet. Its owner connects one first.</p>
+        )}
+      </main>
+    </ProjectFrame>
   );
 }

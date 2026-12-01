@@ -19,10 +19,10 @@ async function connected(page: Page, repository: string) {
   await page.goto('/sign-up');
   await fillSignUp(page, { name: 'Asha', email: newEmail('asha'), password: PASSWORD });
   await page.getByRole('button', { name: 'Create account' }).click();
-  await page.getByRole('link', { name: 'New project' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
   await fill(page.getByLabel('Name'), 'Field notes');
   await page.getByRole('button', { name: 'Make project' }).click();
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
   await fill(page.getByLabel('Repository'), repository);
   await fill(page.getByLabel('GitHub token'), GITHUB_TOKENS.owner);
   await page.getByRole('button', { name: 'Connect' }).click();
@@ -64,8 +64,8 @@ test('an owner sets up a site from its content config, and members see its colle
   ).toBe(true);
   await page.getByRole('button', { name: 'Commit plainwrite.json' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Collections' })).toBeVisible();
-  await expect(page.getByText('Journal')).toBeVisible();
+  await expect(page.getByRole('main').getByRole('heading', { name: 'Collections' })).toBeVisible();
+  await expect(page.getByRole('main').getByText('Journal')).toBeVisible();
   await expect(page.getByText('content/posts, 4 fields')).toBeVisible();
 
   await page.getByRole('link', { name: 'Site model' }).click();
@@ -90,7 +90,7 @@ test('an owner is warned where Astro requires what the model leaves out, and com
   await expect(page.getByText('The change below ends that, once committed.')).toBeVisible();
   await expect(async () => {
     await page.getByRole('button', { name: 'Commit the change' }).click();
-    await expect(page.getByRole('heading', { name: 'Collections' })).toBeVisible({
+    await expect(page.getByRole('main').getByRole('heading', { name: 'Collections' })).toBeVisible({
       timeout: 5_000,
     });
   }).toPass({ timeout: 20_000 });

@@ -87,7 +87,6 @@ export async function publishAction(
     asked,
   );
   if (result.status === 'not-found') return { ok: false, error: NOT_FOUND };
-  if (result.status === 'published') refresh();
   return { ok: true, result };
 }
 

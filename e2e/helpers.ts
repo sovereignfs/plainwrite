@@ -60,3 +60,12 @@ export async function fillSignUp(
     for (const [field, value] of fields) await expect(field).toHaveValue(value, { timeout: 1_000 });
   }).toPass({ timeout: 15_000 });
 }
+
+/** Chooses an entry of the avatar's menu, at the right of the frame's header: Account, Security or Sign out. */
+export async function fromMenu(
+  page: Page,
+  item: 'Account' | 'Security' | 'Sign out',
+): Promise<void> {
+  await page.getByRole('button', { name: 'Account', exact: true }).click();
+  await page.getByRole('menuitem', { name: item }).click();
+}

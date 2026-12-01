@@ -46,11 +46,11 @@ async function mailedLink(request: APIRequestContext, address: string, count: nu
 }
 
 async function newProject(page: Page, name: string) {
-  await page.getByRole('link', { name: 'New project' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
   await fill(page.getByLabel('Name'), name);
   await page.getByRole('button', { name: 'Make project' }).click();
   await expect(page.getByRole('heading', { name })).toBeVisible();
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
 }
 
 async function someoneElse(browser: Browser, baseURL: string | undefined) {
@@ -112,7 +112,9 @@ test('an owner invites someone, who makes an account and joins by the link', asy
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Saved.')).toBeVisible();
   await ben.page.goto('/');
-  await expect(ben.page.getByRole('link', { name: /Secret site/ })).toContainText('Editor');
+  await expect(ben.page.getByRole('main').getByRole('link', { name: /Secret site/ })).toContainText(
+    'Editor',
+  );
   await ben.context.close();
 
   // A link taken back does not work.
@@ -167,7 +169,7 @@ test('a project has its owner, an editor and a contributor, and nobody else reac
   }
 
   await page.reload();
-  const members = page.getByRole('listitem');
+  const members = page.getByRole('main').getByRole('listitem');
   await expect(members).toHaveCount(3);
   await expect(page.getByRole('combobox', { name: 'Role of Ben' })).toHaveValue('editor');
   await expect(page.getByRole('combobox', { name: 'Role of Chen' })).toHaveValue('contributor');
