@@ -153,3 +153,82 @@ body {
 .field-name small {
   color: var(--sv-color-text-muted);
 }
+
+/* The field form: a collection's fields one under another, a group and a list as a box of their own, wrapping where there is no room. */
+.field-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-4);
+  align-self: stretch;
+  min-width: 0;
+}
+
+.field-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.field-object {
+  padding: var(--sv-space-3);
+  border: 1px solid var(--sv-color-border);
+  border-radius: var(--sv-radius-md);
+  gap: var(--sv-space-4);
+}
+
+.field-legend {
+  padding: 0;
+  font-size: var(--sv-font-size-sm);
+  font-weight: var(--sv-font-weight-medium);
+  color: var(--sv-color-text-primary);
+}
+
+.field-object > .field-legend {
+  padding: 0 var(--sv-space-1);
+}
+
+.field-hint,
+.field-error {
+  margin: 0;
+  font-size: var(--sv-font-size-xs);
+}
+
+.field-hint {
+  color: var(--sv-color-text-muted);
+}
+
+.field-error {
+  color: var(--sv-color-error-text);
+}
+
+.field-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-2);
+}
+
+.field-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sv-space-2);
+}
+
+.field-item > :first-child {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.field-reference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sv-space-2);
+}
