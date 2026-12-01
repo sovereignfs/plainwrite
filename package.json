@@ -39,7 +39,7 @@
     "@sovereignfs/config": "^0.1.0",
     "@sovereignfs/pwa": "^0.3.0",
     "@sovereignfs/sdk": "^2.11.1",
-    "@sovereignfs/ui": "^0.107.0",
+    "@sovereignfs/ui": "^0.110.0",
     "better-auth": "1.7.27",
     "drizzle-orm": "^0.45.4",
     "next": "^16.4.6",
