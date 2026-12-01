@@ -187,6 +187,12 @@ describe(`deleting an account (${leg})`, () => {
       t.app,
       sql`INSERT INTO ${appTable(t.app, 'notice')} (id, person_id, project_id, kind, created_at) VALUES ('n', ${leaver.personId}, ${theirs.id}, 'sharing-off', 1)`,
     );
+    // A draft of theirs, in the project that passes on: a draft is the project's (§8), so it stays there, not with them.
+    await dbRun(
+      t.app,
+      sql`INSERT INTO ${appTable(t.app, 'draft')} (id, project_id, collection, path, kind, base_sha, fields, version, created_by, updated_by, created_at, updated_at)
+          VALUES ('d', ${shared.id}, 'posts', 'posts/one.md', 'edit', 'sha', '{}', 1, ${leaver.personId}, ${leaver.personId}, 1, 1)`,
+    );
     await dbRun(
       t.app,
       sql`INSERT INTO ${appTable(t.app, 'rate_bucket')} (key, window_start, count) VALUES (${`invite-make:${leaver.personId}`}, 1, 1)`,
@@ -230,6 +236,10 @@ describe(`deleting an account (${leg})`, () => {
     await expect(getProject(t.app, editor.personId, shared.id)).resolves.toMatchObject({
       role: 'owner',
     });
+    // Their draft in the kept project stays: it is the project's, not theirs (§8). The alone project's would go with it.
+    expect(after['app draft']).toContainEqual(
+      expect.objectContaining({ id: 'd', project_id: shared.id }),
+    );
     await expect(getProject(t.app, writer.personId, shared.id)).resolves.toMatchObject({
       role: 'contributor',
     });

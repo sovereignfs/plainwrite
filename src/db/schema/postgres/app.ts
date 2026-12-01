@@ -153,3 +153,30 @@ export const notice = app.table(
   },
   (table) => [index('notice_person_idx').on(table.personId, table.createdAt)],
 );
+
+/** See `schema/sqlite/app.ts`. */
+export const draft = app.table(
+  'draft',
+  {
+    id: id('id'),
+    projectId: ref('project_id').notNull(),
+    collection: text('collection').notNull(),
+    path: text('path'),
+    newPath: text('new_path'),
+    kind: text('kind').notNull(),
+    baseSha: text('base_sha'),
+    fields: text('fields').notNull(),
+    body: text('body'),
+    format: text('format'),
+    ready: counter('ready').notNull().default(0),
+    version: counter('version').notNull(),
+    createdBy: ref('created_by').notNull(),
+    updatedBy: ref('updated_by').notNull(),
+    createdAt: epochMs('created_at').notNull(),
+    updatedAt: epochMs('updated_at').notNull(),
+  },
+  (table) => [
+    uniqueIndex('draft_entry_idx').on(table.projectId, table.collection, table.path),
+    index('draft_project_idx').on(table.projectId, table.updatedAt),
+  ],
+);

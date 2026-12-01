@@ -199,6 +199,7 @@ export const PROJECT_TABLES = [
   'github_token',
   'repo_cache',
   'notice',
+  'draft',
 ] as const;
 
 /**

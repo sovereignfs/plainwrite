@@ -181,3 +181,37 @@ export const notice = sqliteTable(
   },
   (table) => [index('notice_person_idx').on(table.personId, table.createdAt)],
 );
+
+/**
+ * An entry's unpublished change, kept here until it is published (DESIGN.md §8): one draft per entry per project, which every member who
+ * may edit sees and continues. `path` is none for a new entry, whose file name comes only with publishing. `base_sha` is the blob the
+ * entry's file had when the draft began, none for a new entry; the publish that would replace a changed file stops on the conflict
+ * screen (§10.2). `version` counts saves, so a save made on top of a newer one is refused (§8). `ready` is the contributor's flag for
+ * review (§13.2), not a workflow.
+ */
+export const draft = sqliteTable(
+  'draft',
+  {
+    id: id('id'),
+    projectId: ref('project_id').notNull(),
+    collection: text('collection').notNull(),
+    path: text('path'),
+    newPath: text('new_path'),
+    kind: text('kind').notNull(),
+    baseSha: text('base_sha'),
+    fields: text('fields').notNull(),
+    body: text('body'),
+    format: text('format'),
+    ready: counter('ready').notNull().default(0),
+    version: counter('version').notNull(),
+    createdBy: ref('created_by').notNull(),
+    updatedBy: ref('updated_by').notNull(),
+    createdAt: epochMs('created_at').notNull(),
+    updatedAt: epochMs('updated_at').notNull(),
+  },
+  (table) => [
+    // One draft per entry. A new entry has no path, and NULLs never collide, so many new entries may each have one.
+    uniqueIndex('draft_entry_idx').on(table.projectId, table.collection, table.path),
+    index('draft_project_idx').on(table.projectId, table.updatedAt),
+  ],
+);
