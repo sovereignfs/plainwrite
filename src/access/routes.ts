@@ -143,6 +143,12 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'route',
+    address: '/projects/[projectId]/media/[sha]',
+    who: 'member',
+    note: 'A library file by its blob, read through the provider, only if the library lists it and its bytes are an image.',
+  },
+  {
+    kind: 'route',
     address: '/manifest.webmanifest',
     who: 'public',
     note: 'What a browser reads to install the app: its name and icons.',
@@ -242,6 +248,12 @@ export const ACCESS: readonly Access[] = [
     address: 'app/projects/lifecycle-actions.ts#removeMemberAction',
     who: 'owner',
     note: 'Removes a member who is not the owner, with their token for the project.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/media-actions.ts#uploadMediaAction',
+    who: 'editor',
+    note: 'Adds an image to the project’s library: one commit of one file on the media branch.',
   },
   {
     kind: 'action',

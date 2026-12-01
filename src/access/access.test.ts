@@ -21,6 +21,8 @@ import {
 import ModelPage from '@/app/projects/[projectId]/model/page';
 import SetupPage from '@/app/projects/[projectId]/setup/page';
 import TokenPage from '@/app/projects/[projectId]/token/page';
+import { GET as mediaFile } from '@/app/projects/[projectId]/media/[sha]/route';
+import { uploadMediaAction } from '@/app/projects/media-actions';
 import { commitSiteAction } from '@/app/projects/site-actions';
 import ProjectPage from '@/app/projects/[projectId]/page';
 import ProjectSettingsPage from '@/app/projects/[projectId]/settings/page';
@@ -29,6 +31,7 @@ import type { Database } from '../db/client';
 import { dbAll, dbRun } from '../db/exec';
 import { appTable } from '../db/tables';
 import { makeStore, testTarget } from '../db/test-support';
+import { blobSha } from '../media/library';
 import { ensurePerson, type Person } from '../people/people';
 import { createInvitation } from '../projects/invitations';
 import type { FakeGitHub } from '../testing/github/server';
@@ -131,6 +134,31 @@ let owner: Person;
 const deps = () =>
   depsFor(acting.database as Database, github, (acting.config as { keys: KeyRing }).keys);
 
+/** A library of images: a repository with a model that names a media folder, and one image already on the site. */
+const IMAGE = Buffer.concat([
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+  Buffer.from('hero'),
+]);
+const LIBRARY_MODEL = JSON.stringify({
+  version: 1,
+  engine: 'astro',
+  media: { folder: 'src/assets' },
+  collections: [],
+});
+
+/** The project connected to the library repository, and, for an editor, with a token of their own to publish with. */
+async function withLibrary({ projectId }: Target, person: Person | undefined) {
+  const outcome = await connect(deps(), owner.id, projectId, {
+    repository: 'asha/library',
+    branch: '',
+    token: TOKENS.owner,
+  });
+  if (!outcome.ok) throw new Error(outcome.error);
+  if (person && person.id !== owner.id) {
+    await saveOwnToken(deps(), person.id, projectId, { token: TOKENS.editor });
+  }
+}
+
 async function connected({ projectId }: Target) {
   const outcome = await connect(deps(), owner.id, projectId, {
     repository: 'asha/site',
@@ -153,6 +181,24 @@ const CALLS: Readonly<Record<string, Call>> = {
   'page /projects/[projectId]/setup': {
     setup: connected,
     call: (target) => page(() => SetupPage(params(target))),
+  },
+  'route /projects/[projectId]/media/[sha]': {
+    setup: (target) => withLibrary(target, undefined),
+    call: async ({ projectId }) => {
+      const response = await mediaFile(new Request('http://localhost:3012/'), {
+        params: Promise.resolve({ projectId, sha: blobSha(IMAGE) }),
+      } as Parameters<typeof mediaFile>[1]);
+      return response.status === 404 ? 'not-found' : 'answered';
+    },
+  },
+  'action app/projects/media-actions.ts#uploadMediaAction': {
+    setup: withLibrary,
+    call: ({ projectId }) =>
+      action(() => {
+        const data = new FormData();
+        data.set('file', new File([IMAGE], 'new.png', { type: 'image/png' }));
+        return uploadMediaAction(projectId, null, data);
+      }),
   },
   'action app/projects/site-actions.ts#commitSiteAction': {
     setup: connected,
@@ -248,8 +294,14 @@ describe(`who may use what of a project (${leg})`, () => {
       mail: undefined,
       github: { apiUrl: github.url },
       keys: testRing(),
-      limits: { projectsPerPerson: 1000 },
+      limits: { projectsPerPerson: 1000, mediaFileMegabytes: 10 },
     };
+    github.createRepository({
+      owner: 'asha',
+      name: 'library',
+      collaborators: ['ben'],
+      files: { 'plainwrite.json': LIBRARY_MODEL, 'src/assets/hero.png': IMAGE },
+    });
     for (const name of ['owner', 'editor', 'contributor', 'stranger', 'other'] as const) {
       const account = { id: `account-${name}`, name, email: `${name}@example.com` };
       people[name] = await ensurePerson(database, account);

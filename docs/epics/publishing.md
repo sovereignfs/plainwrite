@@ -2,7 +2,7 @@
 
 ## Status
 
-📋 Planned.
+⏳ In progress.
 
 ## Overview
 
@@ -35,7 +35,7 @@ deletion offering to remove from the site's branch the entry's media that no oth
 
 **Accepts when:** each kind builds the change set expected, and a new entry whose path exists by publish is a conflict.
 
-#### 📋 7.3 — Media
+#### ✅ 7.3 — Media
 
 **Goal:** the project's library: upload, list, show and insert media. **Design:** §9. **Depends on:** 4.4.
 
@@ -48,6 +48,14 @@ is written again from the entry's final path at publish, `DESIGN.md` §9).
 **Accepts when:** an upload makes one commit on the media branch and none on the site's, every member sees the file at once, a contributor cannot
 upload, its reference is what Astro needs to build it (checked against the spike's site), a file that is not an image is refused, and a private
 repository's image shows with no request to GitHub from the browser.
+
+**Done:** `src/media/` holds the pure parts (`kinds.ts`: an image's kind by its bytes, SVG refused since it can carry script; `names.ts`:
+safe names, numbering, the path under `media.folder`; `reference.ts`: the reference written for `relative` or `public`, and the file a
+reference points at; `library.ts`: the two branches' listing, each file saying `on-site`, `not-on-site` or `differs`) and `service.ts` the
+upload (one commit of one file on `plainwrite/media`, `[skip ci]`, the member as author and the token's account as committer, read again once
+if the branch moves), the listing and the serving of a file, which answers only a blob the library lists and only as the image its bytes
+are. The upload is `uploadMediaAction` and the serving `/projects/[projectId]/media/[sha]`, both in `src/access/routes.ts` and called by
+`access.test.ts` as each role. The media page and its grid are task 8.2.
 
 #### 📋 7.4 — Publish
 
