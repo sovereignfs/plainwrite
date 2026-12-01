@@ -227,6 +227,48 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'action',
+    address: 'app/projects/draft-actions.ts#deleteDraftAction',
+    who: 'member',
+    note: 'Plans the deletion of an entry’s file as a draft, or takes the plan back; the person’s draft rights are held in the statement.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/draft-actions.ts#discardDraftAction',
+    who: 'member',
+    note: 'Discards a draft the person began, or any draft for an editor; the rest read as not found.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/draft-actions.ts#markReadyAction',
+    who: 'member',
+    note: 'Marks a draft ready for review, telling the project’s editors once, or takes the mark away.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/draft-actions.ts#renameDraftAction',
+    who: 'member',
+    note: 'Plans a rename of an entry’s file as a draft, to a path of its collection.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/draft-actions.ts#saveDraftAction',
+    who: 'member',
+    note: 'Saves what the person typed into a draft, on the version they began from.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/draft-actions.ts#startEditDraftAction',
+    who: 'member',
+    note: 'Starts a draft of an existing entry from its file, or gives back the one it has.',
+  },
+  {
+    kind: 'action',
+    address: 'app/projects/draft-actions.ts#startNewDraftAction',
+    who: 'member',
+    note: 'Starts a draft of a new entry of a collection.',
+  },
+  {
+    kind: 'action',
     address: 'app/projects/lifecycle-actions.ts#deleteProjectAction',
     who: 'owner',
     note: 'Deletes the project once its name is typed; the repository is not touched.',
