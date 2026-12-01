@@ -75,6 +75,9 @@ importers:
       '@sovereignfs/create':
         specifier: 0.28.1
         version: 0.28.1
+      '@sovereignfs/export':
+        specifier: ^0.4.0
+        version: 0.4.0
       '@sovereignfs/manifest':
         specifier: ^0.4.0
         version: 0.4.0

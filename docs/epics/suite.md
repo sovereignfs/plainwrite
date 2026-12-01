@@ -24,7 +24,7 @@ changes nothing but itself; the phase 1 notices of §13.2 (invitation, ready, fa
 **Accepts when:** each notice reaches the fake core hosted and Plainwrite's bell and mail alone, and core refusing a call leaves the notice in
 Plainwrite's bell.
 
-#### 📋 9.2 — Export of an account
+#### ✅ 9.2 — Export of an account
 
 **Goal:** a person's data in one file. **Design:** §16. **Depends on:** 7.1, 2.5.
 
@@ -32,3 +32,12 @@ Plainwrite's bell.
 the repositories; a claimed job; core's export endpoint once the manifest asks for it.
 
 **Accepts when:** an export holds what §16 lists, no token in any form, and a person with no drafts gets a file with their account alone.
+
+**Done as:** `writeExportPart` (`src/sovereign/export.ts`) adds what the app keeps of the person to the export core asked for: one `account`
+record (name, address, when it was made, and the commit identity beside it), one `membership` record per project (the project, its repository
+once connected, the role, and when they joined), and one `draft` record for each draft the person last wrote, content included since a draft is
+not in the repository yet; a kind with none gets no file at all. Every statement names the person, so nothing of anyone else can appear, and
+tokens — the GitHub token and its seal, the sign-in's, an invitation's hash — are nowhere near it. `exportPart` (`src/sovereign/notices.ts`)
+answers core's signed request with it, at the address the manifest declares (`/api/sovereign/export`). A test writes a real export and reads
+it back with `@sovereignfs/export`, and fails if any token's bytes turn up in it. **Left out:** the claimed job of §16's self-service export
+run standalone; core's endpoint answers this one, and the job waits for its screen.

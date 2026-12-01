@@ -4,6 +4,7 @@ import { getConfig } from '@/src/config/current';
 import { signIn } from '../auth/server';
 import { getDatabase } from '../db/boot';
 import { deleteAccount } from './delete-account';
+import { writeExportPart } from './export';
 import { sovereign, tokenStore } from '../auth/sovereign';
 
 /**
@@ -33,8 +34,8 @@ export async function notices() {
 
 /**
  * Core's request for a person's part of their export from the instance (core-app §4.7.2): what this app keeps of them, and nothing of
- * anyone else. The SDK checks core's signed request and writes the format; a person with no account here gets an empty part. So far the
- * app keeps their account alone.
+ * anyone else. The SDK checks core's signed request and writes the format; a person with no account here gets an empty part. What the
+ * app keeps of them is `src/sovereign/export.ts` (DESIGN.md §16).
  */
 export async function exportPart(request: Request) {
   const { auth, database } = await signIn();
@@ -46,8 +47,12 @@ export async function exportPart(request: Request) {
       if (!userId) return;
       const user = await (await auth.$context).internalAdapter.findUserById(userId);
       if (!user) return;
-      const account = { name: user.name, email: user.email, createdAt: user.createdAt };
-      await writer.addRecords('apps/plainwrite/records/account.jsonl', 'account', [account]);
+      await writeExportPart({
+        app: await getDatabase(),
+        accountId: userId,
+        account: { name: user.name, email: user.email, createdAt: user.createdAt },
+        writer,
+      });
     },
   );
 }
