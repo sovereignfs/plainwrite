@@ -79,7 +79,7 @@ export class Autosave {
     this.saved = { fields: options.draft.fields, body: options.draft.body };
     this.current = this.saved;
     this.version = options.draft.version;
-    this.key = `plainwrite:draft:${options.draft.id}`;
+    this.key = `${KEPT_PREFIX}${options.draft.id}`;
     this.delay = options.delayMs ?? 3000;
     this.recovered = this.recover();
   }
@@ -218,5 +218,28 @@ export class Autosave {
   dispose(): void {
     if (this.timer !== undefined) (this.options.timers?.clear ?? clearTimeout)(this.timer as never);
     this.timer = undefined;
+  }
+}
+
+/** What kept text is called, so that it can all be found again. */
+export const KEPT_PREFIX = 'plainwrite:draft:';
+
+/**
+ * Forgets every text this browser kept for a draft. Done when a person signs out: unsaved text is their content, and the next person to use the
+ * browser must not find it (or be offered it back). Never throws: storage may be missing or blocked.
+ */
+export function forgetKept(
+  storage: (Keeping & { readonly length: number; key(index: number): string | null }) | undefined,
+): void {
+  try {
+    if (!storage) return;
+    const names: string[] = [];
+    for (let at = 0; at < storage.length; at++) {
+      const name = storage.key(at);
+      if (name?.startsWith(KEPT_PREFIX)) names.push(name);
+    }
+    for (const name of names) storage.removeItem(name);
+  } catch {
+    // Nothing to forget where nothing can be read.
   }
 }

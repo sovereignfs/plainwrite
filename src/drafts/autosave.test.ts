@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Autosave, type Content, type Keeping, type SaveAnswer, type State } from './autosave';
+import {
+  Autosave,
+  type Content,
+  forgetKept,
+  type Keeping,
+  type SaveAnswer,
+  type State,
+} from './autosave';
 
 const DRAFT = { id: 'd1', version: 1, fields: { title: 'Hello' }, body: 'Text\n' };
 const SAVED: Content = { fields: DRAFT.fields, body: DRAFT.body };
@@ -195,5 +202,41 @@ describe('when the save does not happen', () => {
     expect(last()).toMatchObject({ status: 'error', current: typed('Offline') });
     await vi.advanceTimersByTimeAsync(3000);
     expect(last()).toMatchObject({ status: 'saved', version: 2 });
+  });
+});
+
+describe('signing out', () => {
+  it('forgets every text kept for a draft, and nothing else of the browser’s', () => {
+    const held = new Map([
+      ['plainwrite:draft:a', '{}'],
+      ['plainwrite:draft:b', '{}'],
+      ['something-else', 'kept'],
+    ]);
+    const storage = {
+      get length() {
+        return held.size;
+      },
+      key: (at: number) => [...held.keys()][at] ?? null,
+      getItem: (name: string) => held.get(name) ?? null,
+      setItem: (name: string, value: string) => void held.set(name, value),
+      removeItem: (name: string) => void held.delete(name),
+    };
+    forgetKept(storage);
+    expect([...held.keys()]).toEqual(['something-else']);
+  });
+
+  it('does not throw where storage is missing or blocked', () => {
+    forgetKept(undefined);
+    expect(() =>
+      forgetKept({
+        get length(): number {
+          throw new Error('blocked');
+        },
+        key: () => null,
+        getItem: () => null,
+        setItem: () => undefined,
+        removeItem: () => undefined,
+      }),
+    ).not.toThrow();
   });
 });

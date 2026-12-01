@@ -10,6 +10,7 @@ import {
   UserMenu,
 } from '@sovereignfs/ui';
 import { signOut } from '@/app/actions';
+import { forgetKept } from '@/src/drafts/autosave';
 import { withActive } from './blocks';
 
 /**
@@ -18,6 +19,15 @@ import { withActive } from './blocks';
  * person's menu; nothing here changes an address, and the screen alone decides what is drawn. In suite mode the launcher and the bell are given
  * as well (`launcher`, `notifications`).
  */
+/** The browser's storage, or nothing where it is blocked: some browsers throw on the first touch of it. */
+function browserStorage(): Storage | undefined {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
 const link = (_item: unknown, props: AppSidebarLinkProps): ReactNode => <Link {...props} />;
 
 export function Frame({
@@ -65,7 +75,11 @@ export function Frame({
             {
               label: 'Sign out',
               icon: 'log-out',
-              onSelect: () => void signOut(),
+              // What this browser kept of unsaved text is the person's: it goes with them.
+              onSelect: () => {
+                forgetKept(browserStorage());
+                void signOut();
+              },
               destructive: true,
             },
           ]}

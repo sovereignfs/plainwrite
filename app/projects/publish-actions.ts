@@ -3,6 +3,9 @@
 import { refresh } from 'next/cache';
 import { actingPerson } from '@/src/auth/session';
 import { getConfig } from '@/src/config/current';
+import { getDatabase } from '@/src/db/boot';
+import { allow } from '@/src/limits/acts';
+import { RateLimiter } from '@/src/limits/rate';
 import { NOT_FOUND } from '@/src/projects/projects';
 import { resolveConflict, type Resolved, type Resolving } from '@/src/publish/conflicts';
 import {
@@ -78,6 +81,8 @@ export async function publishAction(
   if (!person) return SIGN_IN;
   const asked = requestOf(projectId, request);
   if (!asked) return { ok: false, error: NOT_FOUND };
+  const turn = await allow(new RateLimiter(await getDatabase()), 'publish', person.id);
+  if (!turn.ok) return { ok: false, error: turn.error };
   const result = await publish(
     await tokenDeps(),
     limits(),
@@ -111,12 +116,14 @@ export async function resolveConflictAction(
   if (deleted !== undefined && deleted !== 'keep' && deleted !== 'discard') {
     return { ok: false, error: NOT_FOUND };
   }
-  const result = await resolveConflict(await tokenDeps(), person.id, projectId, draftId, {
-    version,
-    choices,
-    deleted,
-    path: typeof path === 'string' ? path : undefined,
-  });
+  const result = await resolveConflict(
+    await tokenDeps(),
+    person.id,
+    projectId,
+    draftId,
+    { version, choices, deleted, path: typeof path === 'string' ? path : undefined },
+    { bodyBytes: getConfig().limits.draftBodyKilobytes * 1024 },
+  );
   if (!result.ok && result.error === NOT_FOUND) return { ok: false, error: NOT_FOUND };
   if (result.ok) refresh();
   return { ok: true, result };

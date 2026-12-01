@@ -4,6 +4,9 @@ import { refresh } from 'next/cache';
 import type { ActionResult } from '@sovereignfs/ui';
 import { actingPerson } from '@/src/auth/session';
 import { getConfig } from '@/src/config/current';
+import { getDatabase } from '@/src/db/boot';
+import { allow } from '@/src/limits/acts';
+import { RateLimiter } from '@/src/limits/rate';
 import { uploadMedia } from '@/src/media/service';
 import { NOT_FOUND } from '@/src/projects/projects';
 import { tokenDeps } from '@/src/tokens/server';
@@ -22,6 +25,9 @@ export async function uploadMediaAction(
   const person = await actingPerson();
   if (!person) return { ok: false, error: 'Sign in again to do that.' };
   if (typeof projectId !== 'string') return { ok: false, error: NOT_FOUND };
+  const turn = await allow(new RateLimiter(await getDatabase()), 'upload', person.id);
+  // The limit is of what costs the project's token: a person who may not upload is not counted, and is told what everyone else is.
+  if (!turn.ok) return { ok: false, error: turn.error };
   const file = form.get('file');
   if (!(file instanceof File)) return { ok: false, error: 'Choose a file to add.' };
   const { limits, url } = getConfig();
