@@ -14,7 +14,8 @@ import { type Account, ensurePerson } from '../people/people';
 import { invitationAdmits, invitationIsWaiting } from '../projects/invitations';
 import { invitationIn } from '../projects/invite-path';
 import { heldInRequest, type HoldsInvitation, registrationFor } from './policy';
-import { sovereign } from './sovereign';
+import { sovereign as serverSovereign } from './sovereign';
+import type { Sovereign } from '@sovereignfs/sdk';
 
 /**
  * Sign-in (DESIGN.md §13.1) on `@sovereignfs/auth`: better-auth on the package's preset, in the sign-in's store. The package holds every
@@ -37,6 +38,8 @@ export interface AuthDependencies {
   readonly onAccountCreated: (account: Account) => Promise<void>;
   /** Runs a send without the request waiting for it; a test passes one it can wait on. */
   readonly background?: ((task: Promise<unknown>) => void) | undefined;
+  /** The SDK's client for core, in suite mode: the server's own unless a test gives one that talks to a fake core. */
+  readonly sovereign?: Sovereign | undefined;
 }
 
 export function createAuth({
@@ -46,6 +49,7 @@ export function createAuth({
   holdsInvitation,
   onAccountCreated,
   background,
+  sovereign = undefined,
 }: AuthDependencies) {
   const { ways } = config;
   // Mail is for accounts with a password: an address is verified, and a password reset, only where there is one.
@@ -89,7 +93,9 @@ export function createAuth({
         },
       },
       plugins: [
-        ...(ways.core ? [sovereignSignIn({ sovereign: sovereign(), database })] : []),
+        ...(ways.core
+          ? [sovereignSignIn({ sovereign: sovereign ?? serverSovereign(), database })]
+          : []),
         // The session's key secret (auth.md §8.1): made only when a page asks for it.
         keySecrets({ database, core: Boolean(ways.core) }),
         // Last: it turns the cookies a server action sets into the response's.
