@@ -3,8 +3,10 @@ import type { Database as AuthStore } from '@sovereignfs/auth/database';
 import { signInDerivation } from '@sovereignfs/auth/client';
 import { AppVault } from '@sovereignfs/sdk/vault';
 import { createAuth } from '../auth/server';
+import { processEnv, type Env } from '../config/env';
 import type { Config } from '../config';
 import type { Database } from '../db/client';
+import type { DatabaseConfig } from '../db/config';
 import { dbAll } from '../db/exec';
 import { appTable } from '../db/tables';
 import { beginEdit, beginNew, planDeletion, saveEdits } from '../drafts/service';
@@ -103,6 +105,33 @@ export interface Report {
   readonly made: boolean;
 }
 
+/**
+ * Where the seed may be run (its reason, or nothing where it may). Its accounts have a password that is written in this file, so it is refused on a
+ * production server and on a database that is not on this machine. Checked here rather than only in `pnpm seed`, so that nothing that reaches the seed
+ * can step past it.
+ */
+export function seedRefusal(config: Config, env: Env = processEnv()): string | undefined {
+  if (env.NODE_ENV === 'production') {
+    return 'NODE_ENV is production, and the seed makes accounts with a password that is written in its source.';
+  }
+  if (!isLocalDatabase(config.database.database)) {
+    return 'the database is not on this machine, and the seed makes accounts with a password that is written in its source.';
+  }
+  return undefined;
+}
+
+const isLocalHost = (host: string): boolean =>
+  ['localhost', '127.0.0.1', '[::1]', '::1'].includes(host) || host.endsWith('.localhost');
+
+const isLocalDatabase = (config: DatabaseConfig): boolean => {
+  if (config.dialect === 'postgres') return isLocalHost(new URL(config.url).hostname);
+  // A database file is on this machine by definition; sqld is a service, so its address is asked.
+  if (config.form === 'file') return true;
+  return (
+    isLocalHost(new URL(config.url).hostname) && isLocalHost(new URL(config.adminUrl).hostname)
+  );
+};
+
 const LIMITS = { projectsPerPerson: 20, projectMembers: 50 };
 const DRAFTS = { bodyBytes: 1_000_000, projectDrafts: 1000 };
 const PUBLISH = { publishFiles: 100 };
@@ -187,6 +216,8 @@ async function join(
 
 /** Runs the seed; idempotent. */
 export async function runSeed(context: SeedContext): Promise<Report> {
+  const refusal = seedRefusal(context.config);
+  if (refusal !== undefined) throw new Error(`Refused: ${refusal}`);
   plantGitHub(context.github);
   const people = {} as Record<Key, Person>;
   for (const who of SEED_PEOPLE) people[who.key] = await accountOf(context, who);
@@ -361,6 +392,8 @@ export async function counts(app: Database): Promise<Record<string, number>> {
 
 /** Takes the seed's accounts away as a person deleting theirs would, and with them the projects nobody else is in. */
 export async function removeSeed(context: SeedContext): Promise<number> {
+  const refusal = seedRefusal(context.config);
+  if (refusal !== undefined) throw new Error(`Refused: ${refusal}`);
   const { deleteAccount } = await import('../sovereign/delete-account');
   let removed = 0;
   for (const who of SEED_PEOPLE) {

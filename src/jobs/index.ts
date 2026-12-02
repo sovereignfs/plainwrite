@@ -16,10 +16,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 async function subOfAccount(accountId: string): Promise<string | undefined> {
   const { rows } = await (
     await getAuthStore()
-  ).run('SELECT account_id FROM accounts WHERE user_id = ? AND provider_id = ?', [
-    accountId,
-    CORE_PROVIDER,
-  ]);
+  ).run(
+    'SELECT account_id FROM accounts WHERE user_id = ? AND provider_id = ? ORDER BY created_at LIMIT 1',
+    [accountId, CORE_PROVIDER],
+  );
   return rows[0] ? String(rows[0].account_id) : undefined;
 }
 

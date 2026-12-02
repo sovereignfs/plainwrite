@@ -36,6 +36,8 @@ export interface DraftView {
 
 export interface EntryEditorProps {
   readonly projectId: string;
+  /** The acting person's id: unsaved text kept in this browser is offered back to them alone. */
+  readonly keptBy: string;
   readonly draft: DraftView;
   readonly collection: {
     readonly name: string;
@@ -89,6 +91,7 @@ export function EntryEditor(props: EntryEditorProps) {
 
 function Editor({
   projectId,
+  keptBy,
   draft,
   collection,
   basisPath,
@@ -117,6 +120,7 @@ function Editor({
     { id: draft.id, version: draft.version, fields: draft.fields, body: draft.body },
     async (version, content) =>
       saveDraftAction(projectId, draft.id, version, { ...content.fields }, content.body),
+    keptBy,
   );
 
   const change = (controls: Controls, text: string) => {

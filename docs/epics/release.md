@@ -60,6 +60,11 @@ them on 2026-12-02** (the editor's peer packages, project names in core's notice
 Two checks are not defects and stay open, with what closes each written in the review: the app scopes on a live instance (F8, at 10.5), and a real instance
 and the owner's keyboard and light/dark walk (F9).
 
+The phase 1 code was read again the same day, which found six more (F10 to F15): a preview of a publish that cost the project's token uncounted, a batch of
+notices that could be left claimed and unsent, kept text that outlived a session that ended without signing out, a rate-bucket sweep that never ran, and
+three small trusts. All are fixed. **F10 stays open and is the owner's**: a publish may be told to remove any library image the site has, not only what its
+drafts use, which is either narrowed in `publish/changes.ts` or written into the design as an editor's.
+
 #### 📋 10.4 — Release 0.1.0
 
 **Goal:** the image published. **Depends on:** 10.3, 10.2.

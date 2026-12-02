@@ -25,6 +25,7 @@ function memory(): Keeping & { held: Map<string, string> } {
 function setup(
   answer: (version: number, content: Content) => SaveAnswer | Promise<SaveAnswer>,
   storage: Keeping | undefined = memory(),
+  keptBy: string | undefined = undefined,
 ) {
   const states: State[] = [];
   const save = vi.fn((version: number, content: Content) =>
@@ -34,6 +35,7 @@ function setup(
     draft: DRAFT,
     save,
     storage,
+    ...(keptBy === undefined ? {} : { keptBy }),
     onChange: (s) => states.push(s),
     delayMs: 3000,
   });
@@ -202,6 +204,29 @@ describe('when the save does not happen', () => {
     expect(last()).toMatchObject({ status: 'error', current: typed('Offline') });
     await vi.advanceTimersByTimeAsync(3000);
     expect(last()).toMatchObject({ status: 'saved', version: 2 });
+  });
+});
+
+describe('whose kept text it is', () => {
+  it('records who the text was kept for, and offers it back to them alone', () => {
+    const storage = memory();
+    const { auto } = setup((v, c) => ok(v + 1, c), storage, 'person-a');
+    auto.edit(typed('Mine'));
+    expect(storage.held.get('plainwrite:draft:d1')).toContain('person-a');
+    // The same browser, now signed in as someone else: the text is not offered, though it stays on disk until it is written over.
+    const other = setup((v, c) => ok(v + 1, c), storage, 'person-b').auto;
+    expect(other.recovered).toBeUndefined();
+    // And it is offered back to the one it was kept for.
+    expect(setup((v, c) => ok(v + 1, c), storage, 'person-a').auto.recovered).toEqual(
+      typed('Mine'),
+    );
+  });
+
+  it('offers back nothing kept before a person was named', () => {
+    const storage = memory();
+    storage.setItem('plainwrite:draft:d1', JSON.stringify({ version: 1, content: typed('Old') }));
+    const { auto } = setup((v, c) => ok(v + 1, c), storage, 'person-a');
+    expect(auto.recovered).toBeUndefined();
   });
 });
 

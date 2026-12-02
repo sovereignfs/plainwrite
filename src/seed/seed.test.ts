@@ -22,6 +22,7 @@ import {
   PROJECTS,
   removeSeed,
   runSeed,
+  seedRefusal,
   type SeedContext,
   SEED_PASSWORD,
   SEED_PEOPLE,
@@ -160,6 +161,35 @@ describe(`the seed (${leg})`, () => {
     const again = await runSeed(context);
     expect(again.made).toBe(false);
     expect(await counts(app)).toEqual(before);
+  });
+
+  it('refuses a production server and a database that is not on this machine, from wherever it is called', async () => {
+    expect(seedRefusal(config)).toBeUndefined();
+    // A database elsewhere is refused by its own address, whatever NODE_ENV says, and the seed refuses to run on it at all.
+    const away: Config = {
+      ...config,
+      database: {
+        ...config.database,
+        database: {
+          dialect: 'postgres',
+          url: 'postgres://db.example.org:5432/plainwrite',
+          poolMax: 2,
+        },
+      },
+    };
+    expect(seedRefusal(away)).toContain('not on this machine');
+    expect(seedRefusal(config, { NODE_ENV: 'production' })).toContain('production');
+    await expect(runSeed({ ...context, config: away })).rejects.toThrow('not on this machine');
+    const env = process.env as Record<string, string | undefined>;
+    const was = env.NODE_ENV;
+    env.NODE_ENV = 'production';
+    try {
+      expect(seedRefusal(config)).toContain('production');
+      await expect(removeSeed(context)).rejects.toThrow('production');
+    } finally {
+      if (was === undefined) delete env.NODE_ENV;
+      else env.NODE_ENV = was;
+    }
   });
 
   it('takes away only its own accounts, and what only they had', async () => {

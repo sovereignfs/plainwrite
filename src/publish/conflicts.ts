@@ -171,9 +171,15 @@ export type Resolved =
 
 const STALE = 'The draft changed while you were choosing. Open the conflict again.';
 
+/** What a draft may be, as the instance that asked says it is (`PLAINWRITE_LIMIT_DRAFT_BODY_KB`). */
+export interface DraftSize {
+  readonly bodyBytes: number;
+}
+
 /**
  * Settles a draft's conflict as the person chose, by moving the draft onto the file as it is now. Nothing is changed until every choice is
- * made; a draft that is not in conflict is left alone.
+ * made; a draft that is not in conflict is left alone. `limits` is the instance's own, as a save is given: settling is another way to put
+ * text into a draft, and is held to the same size.
  */
 export async function resolveConflict(
   deps: TokenDeps,
@@ -181,7 +187,7 @@ export async function resolveConflict(
   projectId: string,
   draftId: string,
   input: Resolving,
-  limits: { readonly bodyBytes: number } = { bodyBytes: 1024 * 1024 },
+  limits: DraftSize,
 ): Promise<Resolved> {
   const found = await read(deps, personId, projectId, draftId);
   if (found.status !== 'at') return { ok: false, error: NOT_FOUND };

@@ -25,6 +25,8 @@ The first release, 0.1.0. At its promotion this heading becomes `## [0.1.0] - <t
 - **A library of images**, committed at once to a branch of its own that changes nothing on the site, and brought to the site by the publish that uses them.
 - **Publishing as one commit** of the drafts, the images they use, renames and deletions, or nothing: a failure at any step leaves the branch and the
   drafts as they were. A file that changed elsewhere since a draft began is shown field by field and as a three-way merge, and nothing is written over it.
+  A publish or a preview names a hundred drafts at most, and uploads, previews and publishes are counted per person, so that one editor cannot spend the
+  project's GitHub token for everyone.
 - **The host's build** read for each publish (building, live, failed, or none reported), with the site's link, and a history of publishes.
 - **Screens** in the suite's frame, at a desktop's and a phone's width: home, a project, its collections, drafts, library, history and settings, an entry,
   the publish dialog and the conflict screen, and the account's. A bell shows what Plainwrite has to tell a person; hosted, core's bell, mail and activity
@@ -39,4 +41,7 @@ The first release, 0.1.0. At its promotion this heading becomes `## [0.1.0] - <t
 ### Security
 
 - A written review of this release, `docs/security/review-phase-1.md`: tokens, the commit, parsing a repository's files, media, access, invitations,
-  sign-in through core and deletion. Its findings are fixed or accepted there, and two checks that need a live instance and a person's walk are named as still open.
+  sign-in through core and deletion. Its findings are fixed or accepted there, and two checks that need a live instance and a person's walk are named as still
+  open. The phase 1 code was read again the same day and followed with six more: a preview that cost the project's GitHub token uncounted, a batch of notices
+  that could be claimed and left unsent, kept text that outlived a session ended without signing out, a sweep of spent rate buckets that never ran, and three
+  small trusts. One is left to the owner: whether a publish may take away a library image its drafts never used.

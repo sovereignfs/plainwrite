@@ -135,7 +135,13 @@ async function keepState(
   );
   if (state !== 'failed') return;
   for (const row of changed) {
-    await raiseNotice(database, { personId: row.publishedBy, projectId, kind: 'build-failed' });
+    // A notice is worth failing nothing: the read that found the failure is what the person came for. A build that turns out failed twice (over a
+    // branch that moves, or a host that reports again) tells them twice, which is better than saying nothing the second time.
+    await raiseNotice(database, {
+      personId: row.publishedBy,
+      projectId,
+      kind: 'build-failed',
+    }).catch(() => undefined);
   }
 }
 

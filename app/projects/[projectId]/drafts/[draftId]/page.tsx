@@ -94,6 +94,7 @@ export default async function DraftPage({
         <PageHeader title={collection.label ?? collection.name} />
         <EntryEditor
           projectId={project.id}
+          keptBy={person.id}
           draft={{
             id: draft.id,
             version: draft.version,

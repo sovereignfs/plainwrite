@@ -20,6 +20,8 @@ function browserStorage(): Keeping | undefined {
 export function useAutosave(
   draft: { readonly id: string; readonly version: number } & Content,
   save: (version: number, content: Content) => Promise<SaveAnswer>,
+  /** The acting person's id, so that kept text is only offered back to them (`autosave.ts`). */
+  keptBy: string,
 ) {
   const [state, setState] = useState<State>({
     status: 'saved',
@@ -31,6 +33,8 @@ export function useAutosave(
   saver.current = save;
   // Only the draft's identity starts a new controller: the page re-renders with newer copies of the draft as each save is made.
   const first = useRef(draft);
+  // Whose text this is does not change while the page is open, so it is held as the draft is.
+  const kept = useRef(keptBy);
   const [recovered, setRecovered] = useState<Content | undefined>();
 
   useEffect(() => {
@@ -38,6 +42,7 @@ export function useAutosave(
       draft: first.current,
       save: (version, content) => saver.current(version, content),
       storage: browserStorage(),
+      keptBy: kept.current,
       onChange: setState,
     });
     auto.current = controller;

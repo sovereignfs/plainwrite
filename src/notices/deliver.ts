@@ -56,8 +56,17 @@ export async function deliverNotices(
           AND delivered_at IS NULL
         RETURNING id, person_id AS "personId", project_id AS "projectId", kind`,
   );
-  for (const each of claimed) await hand(database, channels, each);
-  return claimed.length;
+  let handed = 0;
+  for (const each of claimed) {
+    // One notice that cannot be handed on (the database, a person's row) must not cost the others theirs, which are already claimed.
+    try {
+      await hand(database, channels, each);
+      handed += 1;
+    } catch {
+      // It stays in the person's bell, which is where a notice always is; what it cannot reach is nothing else's failure.
+    }
+  }
+  return handed;
 }
 
 async function hand(database: Database, channels: Channels, each: Claimed): Promise<void> {

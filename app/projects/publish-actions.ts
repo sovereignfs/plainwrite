@@ -4,7 +4,7 @@ import { refresh } from 'next/cache';
 import { actingPerson } from '@/src/auth/session';
 import { getConfig } from '@/src/config/current';
 import { getDatabase } from '@/src/db/boot';
-import { allow } from '@/src/limits/acts';
+import { allow, MAX_DRAFTS_IN_A_PUBLISH } from '@/src/limits/acts';
 import { RateLimiter } from '@/src/limits/rate';
 import { NOT_FOUND } from '@/src/projects/projects';
 import { resolveConflict, type Resolved, type Resolving } from '@/src/publish/conflicts';
@@ -59,6 +59,11 @@ function requestOf(projectId: unknown, request: unknown): PublishRequest | undef
 
 const limits = () => ({ publishFiles: getConfig().limits.publishFiles });
 
+const TOO_MANY = {
+  ok: false,
+  error: `Publish ${MAX_DRAFTS_IN_A_PUBLISH} drafts at most. Ask for fewer at a time.`,
+} as const;
+
 /** What publishing these drafts would write, for the dialog; nothing is written. */
 export async function previewPublishAction(
   projectId: string,
@@ -68,6 +73,10 @@ export async function previewPublishAction(
   if (!person) return SIGN_IN;
   const asked = requestOf(projectId, request);
   if (!asked) return { ok: false, error: NOT_FOUND };
+  // A preview reads what a publish would read, with the project's token, so it is counted as one is, and no more asked for than a publish may write.
+  const turn = await allow(new RateLimiter(await getDatabase()), 'preview', person.id);
+  if (!turn.ok) return { ok: false, error: turn.error };
+  if (asked.draftIds.length > MAX_DRAFTS_IN_A_PUBLISH) return TOO_MANY;
   const result = await previewPublish(await tokenDeps(), limits(), person, projectId, asked);
   return result.status === 'not-found' ? { ok: false, error: NOT_FOUND } : { ok: true, result };
 }
@@ -83,6 +92,7 @@ export async function publishAction(
   if (!asked) return { ok: false, error: NOT_FOUND };
   const turn = await allow(new RateLimiter(await getDatabase()), 'publish', person.id);
   if (!turn.ok) return { ok: false, error: turn.error };
+  if (asked.draftIds.length > MAX_DRAFTS_IN_A_PUBLISH) return TOO_MANY;
   const result = await publish(
     await tokenDeps(),
     limits(),

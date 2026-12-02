@@ -4,7 +4,9 @@ import type { Limiter, Rule } from '../limits/rate';
  * **What stands in front of core's notices** (DESIGN.md §13.3, auth.md §8): the package's `coreNotices` verifies each notice (signature,
  * issuer, audience, event, expiry), remembers its `jti` so that a replay, even to another process, ends nothing, ends the sessions through
  * better-auth's adapter and drops the refresh token. Plainwrite adds two guards: a notice is a small form, so **a body over 16 KB is refused
- * unread**, and the routes take **no more than 300 notices a minute**, counted in the database so that it holds across processes.
+ * unread**, and the routes take **no more than 300 notices a minute**, counted in the database so that it holds across processes. The 300 is the whole
+ * app's, not one person's or one core's: a flood spends it, and a real notice arriving in that minute is answered 429 and sent again by core. The
+ * signed check is what refuses a notice that is not core's; this only says a stranger cannot make the app read bodies all minute.
  */
 export const MAX_BODY_BYTES = 16 * 1024;
 export const NOTICE_RATE: Rule = { limit: 300, windowMs: 60 * 1000 };
