@@ -39,7 +39,7 @@ with the account and, failing that, on its next signed-in page (`src/people/`). 
 and go through confirming an address and resetting a password. **Left out:** invitations (3.3); `core_sub` and keeping a name in step with core
 (2.2); the commit identity (2.5); deleting an account (2.4); passkeys and an authenticator app.
 
-#### 📋 2.2 — Sign-in through core
+#### ✅ 2.2 — Sign-in through core
 
 **Goal:** suite mode: everyone signs in through a Sovereign instance. **Design:** §13.1, §13.4. **Depends on:** 2.1.
 
@@ -50,7 +50,15 @@ token in the SDK's `tokenStore`, sealed with the key ring; `core` added to the m
 **Accepts when:** a person signs in through the fake core with no second prompt when already signed in there, an instance with both set runs in
 suite mode, and a failure at core shows its reason without a redirect.
 
-#### 📋 2.3 — Core's notices
+**Done:** most of it was built with 2.1 and is now held by tests. `src/testing/core/world.ts` is the SDK's fake core (`@sovereignfs/sdk/testing`) with a
+client for Plainwrite on it, and `makeAuth` takes it, so that `src/auth/sovereign.test.ts` signs a person in over real requests (their `sub`,
+email and name are the account; the refresh token is kept in the SDK's store; a forged callback signs no one in; a failure at core's token endpoint
+comes back to `/sign-in?error=sovereign` and no further). `sign-in-page.test.tsx` holds the page: with core the only way in it goes straight to core,
+keeping where the person was going (an invitation's address too, and never an address of another site), shows each reason without sending the person
+round again, and the config test holds that both set starts in suite mode and names what does nothing. The manifest's `core` floor, 0.126.0, is
+the release that added the export request (core's changelog), and core is at 0.147.0.
+
+#### ✅ 2.3 — Core's notices
 
 **Goal:** back-channel logout and account deleted. **Design:** §13.3. **Depends on:** 2.2, 2.4.
 
@@ -58,6 +66,13 @@ suite mode, and a failure at core shows its reason without a redirect.
 set.
 
 **Accepts when:** each notice, sent twice, has its effect once, and a forged one is refused.
+
+**Done:** `buildNotices` (`src/sovereign/notices.ts`) is the package's `coreNotices` behind `guards.ts`: a body over 16 KB is refused unread (413) and
+no more than 300 notices a minute are taken, counted in the database (429 with when to try again). `notices.test.ts` runs it end to end against
+the fake core: a logout ends every session of the person it names, or only the core session it names, and nobody else's, and drops their refresh
+token; an account-deleted notice leaves nothing personal, a project of theirs with another member passes on and one alone is deleted, and core's
+retry is answered 200; a replay is refused, even by a process that has just started; a notice wrong in any way (signature, audience, expiry,
+type) ends and deletes nothing. The routes answer 404 where core is not set.
 
 #### ✅ 2.4 — Deleting an account
 

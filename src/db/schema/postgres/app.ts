@@ -150,6 +150,53 @@ export const notice = app.table(
     kind: text('kind').notNull(),
     createdAt: epochMs('created_at').notNull(),
     readAt: epochMs('read_at'),
+    /** When it was handed to core's bell and mail, or to mail, by the job that does (`notices/deliver.ts`); none until then. */
+    deliveredAt: epochMs('delivered_at'),
   },
   (table) => [index('notice_person_idx').on(table.personId, table.createdAt)],
+);
+
+/** See `schema/sqlite/app.ts`. */
+export const draft = app.table(
+  'draft',
+  {
+    id: id('id'),
+    projectId: ref('project_id').notNull(),
+    collection: text('collection').notNull(),
+    path: text('path'),
+    newPath: text('new_path'),
+    kind: text('kind').notNull(),
+    baseSha: text('base_sha'),
+    fields: text('fields').notNull(),
+    body: text('body'),
+    format: text('format'),
+    ready: counter('ready').notNull().default(0),
+    version: counter('version').notNull(),
+    createdBy: ref('created_by').notNull(),
+    updatedBy: ref('updated_by').notNull(),
+    createdAt: epochMs('created_at').notNull(),
+    updatedAt: epochMs('updated_at').notNull(),
+  },
+  (table) => [
+    uniqueIndex('draft_entry_idx').on(table.projectId, table.collection, table.path),
+    index('draft_project_idx').on(table.projectId, table.updatedAt),
+  ],
+);
+
+/** See `schema/sqlite/app.ts`. */
+export const publish = app.table(
+  'publish',
+  {
+    id: id('id'),
+    projectId: ref('project_id').notNull(),
+    commitSha: text('commit_sha').notNull(),
+    publishedBy: ref('published_by').notNull(),
+    tokenId: ref('token_id'),
+    paths: text('paths').notNull(),
+    message: text('message').notNull(),
+    state: text('state').notNull().default('published'),
+    error: text('error'),
+    createdAt: epochMs('created_at').notNull(),
+  },
+  (table) => [index('publish_project_idx').on(table.projectId, table.createdAt)],
 );

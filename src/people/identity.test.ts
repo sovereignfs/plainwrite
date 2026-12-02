@@ -21,8 +21,8 @@ describe('the identity a commit carries', () => {
   });
 
   it('takes the instance’s host without its port', () => {
-    expect(noReplyAddress('4b3c', 'http://localhost:3012')).toBe('4b3c@users.noreply.localhost');
-    expect(noReplyAddress('4b3c', 'http://[::1]:3012')).toBe('4b3c@users.noreply.localhost');
+    expect(noReplyAddress('4b3c', 'http://localhost:3008')).toBe('4b3c@users.noreply.localhost');
+    expect(noReplyAddress('4b3c', 'http://[::1]:3008')).toBe('4b3c@users.noreply.localhost');
   });
 
   it('is what the member set, each of the two on its own', () => {

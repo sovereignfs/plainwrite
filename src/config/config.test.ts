@@ -97,8 +97,8 @@ describe('loading the settings', () => {
   });
 
   it('refuses http except on localhost, and a path in the address', () => {
-    expect(ok({ ...alone, PLAINWRITE_URL: 'http://localhost:3012' }).url).toBe(
-      'http://localhost:3012',
+    expect(ok({ ...alone, PLAINWRITE_URL: 'http://localhost:3008' }).url).toBe(
+      'http://localhost:3008',
     );
     expect(problems({ ...alone, PLAINWRITE_URL: 'http://plainwrite.example.com' })).toContain(
       'must be https',

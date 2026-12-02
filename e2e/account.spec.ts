@@ -1,5 +1,5 @@
 import { expect, type Locator } from '@playwright/test';
-import { fillSignUp, newEmail, PASSWORD, recordViolations, test } from './helpers.ts';
+import { fillSignUp, newEmail, PASSWORD, recordViolations, test, fromMenu } from './helpers.ts';
 
 /** A person's commit identity: the default, their own, and back. */
 
@@ -16,7 +16,7 @@ test('a person sees the identity their commits carry, and sets their own', async
   await page.goto('/sign-up');
   await fillSignUp(page, { name: 'Asha', email, password: PASSWORD });
   await page.getByRole('button', { name: 'Create account' }).click();
-  await page.getByRole('link', { name: 'Account' }).click();
+  await fromMenu(page, 'Account');
 
   const identity = page.locator('.identity');
   await expect(identity).toHaveText(/^Asha <[0-9a-f-]{36}@users\.noreply\.localhost>$/);
@@ -50,7 +50,7 @@ test('a person deletes their account, after their password', async ({ page }) =>
   await page.goto('/sign-up');
   await fillSignUp(page, { name: 'Lee', email, password: PASSWORD });
   await page.getByRole('button', { name: 'Create account' }).click();
-  await page.getByRole('link', { name: 'Account' }).click();
+  await fromMenu(page, 'Account');
 
   const password = page.getByLabel('Your password');
   const remove = page.getByRole('button', { name: 'Delete my account' });

@@ -57,6 +57,27 @@
       "when": 1795873606774,
       "tag": "0007_add_project_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796158213588,
+      "tag": "0008_add_drafts",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796203117945,
+      "tag": "0009_add_publishes",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796205507051,
+      "tag": "0010_add_notice_delivery",
+      "breakpoints": true
     }
   ]
 }

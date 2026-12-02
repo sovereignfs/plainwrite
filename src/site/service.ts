@@ -31,6 +31,12 @@ export type SiteView =
   | { readonly status: 'unreachable'; readonly message: string }
   | (SiteState & { readonly draft?: Draft; readonly drift?: readonly Drift[] });
 
+/** What GitHub did not do while a site was read, in words. */
+export const unreachableWords = (error: ProviderError): string =>
+  error.kind === 'not-found'
+    ? 'The repository or its branch is not there any more.'
+    : error.message;
+
 /**
  * The site as it is; where `drafting` and it has no model yet, a draft of one; and for its owner, where its model and its content config
  * differ (§6.5). Reads with the owner's token.
@@ -69,13 +75,7 @@ export async function viewSite(
     return used.status === 'no-repository' ? used : { status: 'not-found' };
   } catch (error) {
     if (!(error instanceof ProviderError)) throw error;
-    return {
-      status: 'unreachable',
-      message:
-        error.kind === 'not-found'
-          ? 'The repository or its branch is not there any more.'
-          : error.message,
-    };
+    return { status: 'unreachable', message: unreachableWords(error) };
   }
 }
 

@@ -35,9 +35,13 @@ const SWEEP_EVERY = 200;
 /** A row whose window began this long ago is of no use to any rule. */
 export const KEEP_MS = 24 * 60 * 60 * 1000;
 
-export class RateLimiter implements Limiter {
-  private takes = 0;
+/**
+ * Counts takes across the whole process, not one limiter: a server asks for a limiter per request (`new RateLimiter(await getDatabase())`), and a count
+ * kept on the instance would be a hundred short of ever sweeping.
+ */
+let takes = 0;
 
+export class RateLimiter implements Limiter {
   constructor(
     private readonly database: Database,
     private readonly now: () => number = Date.now,
@@ -53,7 +57,7 @@ export class RateLimiter implements Limiter {
             window_start = CASE WHEN ${now} - b.window_start >= ${rule.windowMs} THEN ${now} ELSE b.window_start END
           RETURNING "count", window_start AS "windowStart"`,
     );
-    if (++this.takes % SWEEP_EVERY === 0) await this.sweep();
+    if (++takes % SWEEP_EVERY === 0) await this.sweep();
     const row = rows[0];
     if (!row) throw new Error('a rate limit could not be counted');
     if (Number(row.count) <= rule.limit) return { ok: true };

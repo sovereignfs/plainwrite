@@ -34,7 +34,7 @@ test('a person makes a project, renames it and finds it listed', async ({ page, 
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   await signUp(page, 'Asha');
 
-  await page.getByRole('link', { name: 'New project' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
   // A name of spaces passes the browser's own check, and the server says what is wrong, keeping what was typed.
   await fill(page.getByLabel('Name'), '   ');
   await page.getByRole('button', { name: 'Make project' }).click();
@@ -47,7 +47,7 @@ test('a person makes a project, renames it and finds it listed', async ({ page, 
   const address = new URL(page.url()).pathname;
   expect(address).toMatch(/^\/projects\/[0-9a-f-]{36}$/);
 
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
   await fill(
     page.getByLabel('Project name'),
     'Field notes, a long name that has to wrap on a phone',
@@ -60,7 +60,9 @@ test('a person makes a project, renames it and finds it listed', async ({ page, 
   expect(await noSidewaysScroll(page)).toBe(true);
 
   await page.goto('/');
-  await expect(page.getByRole('link', { name: /Field notes, a long name/ })).toBeVisible();
+  await expect(
+    page.getByRole('main').getByRole('link', { name: /Field notes, a long name/ }),
+  ).toBeVisible();
   expect(await noSidewaysScroll(page)).toBe(true);
   expect(await violations()).toEqual([]);
   expect(errors).toEqual([]);

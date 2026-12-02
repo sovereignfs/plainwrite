@@ -63,7 +63,8 @@ export const loadFor = (text: string, branch: string): Loaded => forBranch(loadS
 
 export async function readSite({ provider, cache, branch }: Repository): Promise<SiteState> {
   const head = await provider.head(branch);
-  const listing = await cache.tree(head, ['src']);
+  // No folder: the model is at the root, whose files every listing has, and what reads on asks for the folders it needs.
+  const listing = await cache.tree(head, []);
   const file = listing.files.find((each) => each.path === SITE_FILE);
   if (!file) return { status: 'unset', head };
   const text = decode(await cache.blob(file.sha));

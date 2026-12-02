@@ -2,7 +2,7 @@
 
 ## Status
 
-📋 Planned.
+✅ Built; the owner's walk of journeys 1 to 5 is the leg's gate (`docs/workstreams/0001-mvp.md`).
 
 ## Overview
 
@@ -15,7 +15,7 @@ routes and plain pages.
 
 ## Tasks
 
-#### 📋 8.1 — The frame and home
+#### ✅ 8.1 — The frame and home
 
 **Goal:** `AppFrame` around every signed-in page, and the person's projects. **Design:** §14. **Depends on:** 3.1, 2.1.
 
@@ -24,7 +24,13 @@ project tiles with build state (once 4.5) and drafts' count; page titles.
 
 **Accepts when:** home works at both widths, in light and dark, with a keyboard, and shows an empty state with _New project_.
 
-#### 📋 8.2 — A project and a collection
+**Done:** `src/frame/` makes `AppFrame` the frame of every signed-in page: the wordmark, the person's menu (Account, Security, Sign out), and the sidebar's
+places as data (`blocks.ts`, tested: home lists the projects, a project its collections, drafts with how many are ready, media, history, and for the owner
+settings, for an editor their own token). Each page draws itself in its frame (`HomeFrame`, `ProjectFrame`), so that a role changed by a hand-over is
+never shown a stale sidebar. Home lists each project with its drafts and the build its newest publish last said (`summaries`: Plainwrite's own records,
+so home asks GitHub nothing). The launcher and the bell are given only in suite mode (2.2, 9.1).
+
+#### ✅ 8.2 — A project and a collection
 
 **Goal:** the project's sidebar, its head's build state, and a collection's list. **Design:** §14. **Depends on:** 8.1, 6.1, 4.5, 7.3.
 
@@ -33,7 +39,11 @@ the library page (7.3), where every member browses and editors and owners upload
 
 **Accepts when:** journey 2's first steps work in a browser on the fake GitHub.
 
-#### 📋 8.3 — An entry
+**Done:** a project's page (head build state and the site's link, collections, drafts), a collection's list (its `summary`, a mark and _Continue_ on an entry
+with a draft, a filter, _New_), the Drafts page, the library page (every member browses, editors and owners add; the note on hosts that build every
+branch) and the History page. Journey 2 is `e2e/journeys.spec.ts`.
+
+#### ✅ 8.3 — An entry
 
 **Goal:** the field form and the body editor together. **Design:** §14. **Depends on:** 8.2, 6.4, 6.5, 6.6, 7.1, 7.3.
 
@@ -42,7 +52,12 @@ save state shown.
 
 **Accepts when:** journey 2 is written end to end on a phone width up to _Publish_.
 
-#### 📋 8.4 — Publish, conflicts and history
+**Done:** `app/projects/[projectId]/drafts/[draftId]/` is the entry: the field form and the body editor side by side from 64rem and one over the other
+below, saved as the person types (the state is said: saved, saving, unsaved, someone else saved), _Publish_ or _Mark ready_ by role, _Discard draft_, a
+rename, a deletion, the file's path and the blob it began from. A draft in conflict says so with the way to settle it; the text kept in the browser is
+offered back. Written end to end on a phone's width in the journeys.
+
+#### ✅ 8.4 — Publish, conflicts and history
 
 **Goal:** the publish dialog, its progress, the conflict screen and the project's history. **Design:** §10, §14. **Depends on:** 8.3, 7.4, 7.5.
 
@@ -51,7 +66,12 @@ build state.
 
 **Accepts when:** journeys 2 and 4 work in a browser, and a failed build shows in history.
 
-#### 📋 8.5 — Project settings
+**Done:** the publish dialog (what will be committed, the message, progress, then the build with its link, and every problem or conflict said with a way to
+mend it), the conflict screen (fields with the three values and a choice, the body in the design system's `MergeView`, a deleted file kept or discarded, a
+taken path given another), and the history with each publish's build. Journeys 2 and 4 pass in four browsers; a failed build in history is
+`status.test.ts`.
+
+#### ✅ 8.5 — Project settings
 
 **Goal:** the owner's settings. **Design:** §11.3, §12, §14. **Depends on:** 8.2, 4.3, 3.3, 3.4, 5.4.
 
@@ -60,10 +80,19 @@ means in words; the site's model as a form, each change committed; members, role
 
 **Accepts when:** journeys 1, 3 and 5 work in a browser, and a contributor reaches none of these.
 
-#### 📋 8.6 — Account settings
+**Done:** the owner's pages (name, repository and token, sharing, the site's model, members, invitations, hand-over, deletion) are drawn in the project's
+frame, and a contributor reaches none of them (`access.test.ts`, and `e2e/journeys.spec.ts` asks for the settings as one). Journeys 1, 3 and 5 are browser
+tests.
+
+#### ✅ 8.6 — Account settings
 
 **Goal:** a person's own settings. **Design:** §14, §16. **Depends on:** 8.1, 2.5, 4.2.
 
 **Technical:** name and email (read only in suite mode), commit identity, own tokens per project, sessions, export (9.2), deletion (2.4).
 
 **Accepts when:** a member adds their own token to a project that is not shared and can then publish, and every item is reachable with a keyboard.
+
+**Done:** the account page is in the frame, with the commit identity, the person's own token for each project they may publish to (which they have, never
+what it is), sessions and password (Security), what the export holds, and deletion. Journey 5 is a member adding their own token and publishing. In suite mode the name and address are core's.
+**Not tested:** that every item is reachable with a keyboard and in light and dark is by construction (native controls and the design system's, colour only
+by its tokens), and is for the owner's walk.

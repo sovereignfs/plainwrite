@@ -1,4 +1,5 @@
 // The fake GitHub (src/testing/github), started beside the app for the browser tests: `node e2e/fake-github-server.ts`.
+import { DEMO_SITE } from '../src/testing/github/demo-site.ts';
 import { SAMPLE_SITE } from '../src/testing/github/sample-site.ts';
 import { FakeGitHub } from '../src/testing/github/server.ts';
 import { GITHUB_TOKENS } from './github-tokens.ts';
@@ -38,6 +39,8 @@ const DRIFTED = JSON.stringify(
   null,
   2,
 );
+// A site a person writes in: its model is committed, so that its collection can be opened and edited (e2e/journeys.spec.ts).
+github.templates.set('writer', { owner: 'asha', collaborators: ['ben'], files: DEMO_SITE });
 github.templates.set('site', { owner: 'asha', files: SAMPLE_SITE });
 github.templates.set('drifted', {
   owner: 'asha',

@@ -1,5 +1,6 @@
 import { listSessions } from '@sovereignfs/auth/server';
 import { requireSignedIn } from '@/src/auth/session';
+import { HomeFrame } from '@/src/frame/frames';
 import { signIn, signInSettings, waysIn } from '@/src/auth/server';
 import { ButtonLink, PageHeader } from '../ui';
 import { LinkSovereign, Password, Sessions } from './panels';
@@ -26,23 +27,25 @@ export default async function SecurityPage({
   const outcome = OUTCOMES.find((each) => each === link);
   const sessions = await listSessions(database, session.user.id, session.session.id);
   return (
-    <main className="page">
-      <PageHeader
-        title="Security"
-        action={
-          <ButtonLink href="/" variant="secondary">
-            Back
-          </ButtonLink>
-        }
-      />
-      {hasPassword ? (
-        <Password address={session.user.email} policy={signInSettings().passwordPolicy} />
-      ) : null}
-      {/* An account of the app's own may also sign in through core, once linked by the person (auth.md §8.2). */}
-      {waysIn().core && hasPassword ? (
-        <LinkSovereign address={session.user.email} linked={linked} outcome={outcome} />
-      ) : null}
-      <Sessions sessions={sessions} />
-    </main>
+    <HomeFrame from="/security">
+      <main className="page">
+        <PageHeader
+          title="Security"
+          action={
+            <ButtonLink href="/" variant="secondary">
+              Back
+            </ButtonLink>
+          }
+        />
+        {hasPassword ? (
+          <Password address={session.user.email} policy={signInSettings().passwordPolicy} />
+        ) : null}
+        {/* An account of the app's own may also sign in through core, once linked by the person (auth.md §8.2). */}
+        {waysIn().core && hasPassword ? (
+          <LinkSovereign address={session.user.email} linked={linked} outcome={outcome} />
+        ) : null}
+        <Sessions sessions={sessions} />
+      </main>
+    </HomeFrame>
   );
 }

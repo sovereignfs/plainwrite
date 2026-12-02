@@ -4,14 +4,46 @@ What changed in each version of Plainwrite, newest first, in the form of [Keep a
 versions follow [semver](https://semver.org/). A version's section is written in the change that sets the version, dated that day, and
 becomes its GitHub release's notes (RELEASING.md).
 
-## [Unreleased]
+## [0.1.0] - 2026-12-02
+
+The first release of Plainwrite, so everything below is new and there is nothing to upgrade from. It is one container image, run alone or as an app of a
+Sovereign instance, on sqld, a SQLite file or PostgreSQL; it needs its address, two secrets and a database, and to publish anything a GitHub token of its
+own. Nothing is written to a site's repository that a person did not press Publish for.
 
 ### Added
 
-- The app, from the suite's app template.
-- The licence (AGPL-3.0-or-later), formatting, linting and tests.
-- Settings checked at start-up: a wrong or missing one stops the server, naming it.
-- The database on sqld, a SQLite file or PostgreSQL, made and migrated at start-up.
-- A content security policy and the other security headers on every response.
-- One container image, with Compose setups for sqld, a database file and PostgreSQL.
-- Releases publish that image for amd64 and arm64, tagged `X.Y.Z`, `X.Y` and `latest`, with a build provenance attestation.
+- **Plainwrite**, a git-backed headless CMS for static sites, Astro first. A person connects an Astro site's GitHub repository with a personal access
+  token, and may share that token with the project's members; writes its entries in a field form and a Markdown editor (MDX as source), with images from
+  the project's library; and publishes them as one commit to the site's branch. It runs on its own with accounts of its own, or as an app of a Sovereign
+  instance, signing in through it.
+- **Projects and members**, with three roles (owner, editor, contributor), invitations by a link that works once, and a token for the owner and for each
+  member who brings one. Sharing the owner's token lends GitHub access, never a role. A member's commit identity defaults to an address that reaches nobody.
+- **The site's model**, `plainwrite.json`, drafted from the site's `content.config.ts` without running it, committed by the owner, and checked against
+  Astro's for drift.
+- **Entries** found as Astro finds them, read and written back byte for byte except where edited, with their fields checked as the form and the server
+  both check them.
+- **Drafts**, the project's, saved as the person types, with two people typing at once never losing either's text, and a draft that can be marked ready for
+  an editor to look at.
+- **A library of images**, committed at once to a branch of its own that changes nothing on the site, and brought to the site by the publish that uses them.
+- **Publishing as one commit** of the drafts, the images they use, renames and deletions, or nothing: a failure at any step leaves the branch and the
+  drafts as they were. A file that changed elsewhere since a draft began is shown field by field and as a three-way merge, and nothing is written over it.
+  A publish or a preview names a hundred drafts at most, and uploads, previews and publishes are counted per person, so that one editor cannot spend the
+  project's GitHub token for everyone.
+- **The host's build** read for each publish (building, live, failed, or none reported), with the site's link, and a history of publishes.
+- **Screens** in the suite's frame, at a desktop's and a phone's width: home, a project, its collections, drafts, library, history and settings, an entry,
+  the publish dialog and the conflict screen, and the account's. A bell shows what Plainwrite has to tell a person; hosted, core's bell, mail and activity
+  carry it too, and alone, mail does where there is a mail server.
+- **Sign-in through a Sovereign instance**, and its notices: logging out ends the person's sessions here, and an account deleted there is deleted here.
+- **An export** of the person's account, memberships, commit identity and the drafts they last wrote, which core asks for; never a token.
+- **`pnpm seed`**, a realistic Plainwrite on a fake GitHub to develop against, and a site owner's guide.
+- The licence (AGPL-3.0-or-later), formatting, linting and tests; settings checked at start-up, a wrong or missing one stopping the server and naming it;
+  the database on sqld, a SQLite file or PostgreSQL, made and migrated at start-up; a content security policy and the other security headers on every
+  response; one container image with Compose setups for each database, published for amd64 and arm64.
+
+### Security
+
+- A written review of this release, `docs/security/review-phase-1.md`: tokens, the commit, parsing a repository's files, media, access, invitations,
+  sign-in through core and deletion. Its findings are fixed or accepted there, and two checks that need a live instance and a person's walk are named as still
+  open. The phase 1 code was read again the same day and followed with six more: a preview that cost the project's GitHub token uncounted, a batch of notices
+  that could be claimed and left unsent, kept text that outlived a session ended without signing out, a sweep of spent rate buckets that never ran, and three
+  small trusts. One is left to the owner: whether a publish may take away a library image its drafts never used.

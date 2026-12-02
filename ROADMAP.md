@@ -5,10 +5,11 @@ disagrees with this file, this file is stale and should be corrected. The detail
 in [`docs/epics/`](docs/epics/README.md). Phase 1 is run leg by leg by [workstream 0001](docs/workstreams/0001-mvp.md); its legs are this file's
 milestones.
 
-State as of 2026-11-28: **milestones A, B, C and E are done.** An owner connects a repository with a token and sets its site up with a
-`plainwrite.json` drafted from its content config, and is warned where the two drift apart; no entry is edited yet. **Milestone D is not done:**
-4.4's commit has met only the fake GitHub, and its run against a sandbox repository, which the milestone names, waits for one; the site tasks
-that build on it (5.4, 5.5) are done on that footing. Leg 4 waits at its review gate. Every question raised so far is settled (`DESIGN.md` §22).
+State as of 2026-12-02: **milestones A to G are done.** An owner connects a repository with a token and sets its site up with a `plainwrite.json`;
+members edit entries in a field form and a Markdown or MDX editor with images from the project's library, save drafts as they type, and an
+editor publishes them as one commit, settles a change made elsewhere, and reads the host's build. It has its screens: journeys 1 to 5 are browser tests that pass in
+Chromium and WebKit at a desktop's and a phone's width, and the leg ends at the owner's walk of them (its gate). Every question
+raised so far is settled (`DESIGN.md` §22).
 The first row not done, with its dependencies met, is what the order recommends.
 
 _Status key: ✅ Done · ⏳ In progress · 📋 Planned · 🚧 Waits on a decision · ➖ Superseded_
@@ -70,7 +71,7 @@ nothing of it.
 | 14  | [3.3](docs/epics/projects.md) | Invitations                                         | P1       | 3.2        | ✅     |
 | 15  | [2.5](docs/epics/accounts.md) | Commit identity                                     | P1       | 2.1        | ✅     |
 
-### Milestone D — GitHub
+### Milestone D — GitHub ✅
 
 **Done when** an owner connects a repository with a token, shares it or not, and a commit of several files with the right author and committer
 lands on the fake and on a sandbox repository.
@@ -80,7 +81,7 @@ lands on the fake and on a sandbox repository.
 | 16  | [4.1](docs/epics/github.md)   | The provider and its reads                | P0       | 1.9, 5.1   | ✅     |
 | 17  | [4.2](docs/epics/github.md)   | Tokens: storing, checking, expiry         | P0       | 4.1, 3.2   | ✅     |
 | 18  | [4.3](docs/epics/github.md)   | Sharing, and choosing a token             | P0       | 4.2        | ✅     |
-| 19  | [4.4](docs/epics/github.md)   | One commit of many files                  | P0       | 4.1, 4.3   | ⏳     |
+| 19  | [4.4](docs/epics/github.md)   | One commit of many files                  | P0       | 4.1, 4.3   | ✅     |
 | 20  | [3.4](docs/epics/projects.md) | Hand-over, removal and deleting a project | P1       | 3.2, 4.2   | ✅     |
 | 21  | [2.4](docs/epics/accounts.md) | Deleting an account                       | P0       | 3.4, 4.2   | ✅     |
 
@@ -102,14 +103,14 @@ is warned of.
 
 | #   | ID                             | Task                                             | Priority | Depends on | Status |
 | --- | ------------------------------ | ------------------------------------------------ | -------- | ---------- | ------ |
-| 26  | [13.1](docs/epics/upstream.md) | A rich Markdown editor (`sovereign`)             | P1       | —          | 📋     |
-| 27  | [13.2](docs/epics/upstream.md) | A source editor and a compare view (`sovereign`) | P1       | —          | 📋     |
-| 28  | [6.2](docs/epics/entries.md)   | Reading and writing an entry's file, faithfully  | P0       | 1.2        | 📋     |
-| 29  | [6.1](docs/epics/entries.md)   | Finding entries                                  | P0       | 4.1, 5.2   | 📋     |
-| 30  | [6.3](docs/epics/entries.md)   | Field validation                                 | P0       | 5.2        | 📋     |
-| 31  | [6.4](docs/epics/entries.md)   | The field form                                   | P1       | 6.3        | 📋     |
-| 32  | [6.5](docs/epics/entries.md)   | The body editor                                  | P1       | 13.1, 6.2  | 📋     |
-| 33  | [6.6](docs/epics/entries.md)   | MDX in the source editor                         | P1       | 13.2, 6.2  | 📋     |
+| 26  | [13.1](docs/epics/upstream.md) | A rich Markdown editor (`sovereign`)             | P1       | —          | ✅     |
+| 27  | [13.2](docs/epics/upstream.md) | A source editor and a compare view (`sovereign`) | P1       | —          | ✅     |
+| 28  | [6.2](docs/epics/entries.md)   | Reading and writing an entry's file, faithfully  | P0       | 1.2        | ✅     |
+| 29  | [6.1](docs/epics/entries.md)   | Finding entries                                  | P0       | 4.1, 5.2   | ✅     |
+| 30  | [6.3](docs/epics/entries.md)   | Field validation                                 | P0       | 5.2        | ✅     |
+| 31  | [6.4](docs/epics/entries.md)   | The field form                                   | P1       | 6.3        | ✅     |
+| 32  | [6.5](docs/epics/entries.md)   | The body editor                                  | P1       | 13.1, 6.2  | ✅     |
+| 33  | [6.6](docs/epics/entries.md)   | MDX in the source editor                         | P1       | 13.2, 6.2  | ✅     |
 
 ### Milestone G — Drafts and publishing
 
@@ -118,13 +119,13 @@ status read.
 
 | #   | ID                              | Task                             | Priority | Depends on              | Status |
 | --- | ------------------------------- | -------------------------------- | -------- | ----------------------- | ------ |
-| 34  | [7.1](docs/epics/publishing.md) | Drafts                           | P0       | 6.2, 3.2                | 📋     |
-| 35  | [7.2](docs/epics/publishing.md) | New, renamed and deleted entries | P0       | 7.1                     | 📋     |
-| 36  | [7.3](docs/epics/publishing.md) | Media                            | P0       | 4.4                     | 📋     |
-| 37  | [7.4](docs/epics/publishing.md) | Publish                          | P0       | 7.2, 7.3, 4.4, 6.3, 2.5 | 📋     |
-| 38  | [7.5](docs/epics/publishing.md) | Conflicts                        | P0       | 7.4, 13.2               | 📋     |
-| 39  | [7.6](docs/epics/publishing.md) | Ready for review                 | P2       | 7.1                     | 📋     |
-| 40  | [4.5](docs/epics/github.md)     | Build status                     | P1       | 4.1                     | 📋     |
+| 34  | [7.1](docs/epics/publishing.md) | Drafts                           | P0       | 6.2, 3.2                | ✅     |
+| 35  | [7.2](docs/epics/publishing.md) | New, renamed and deleted entries | P0       | 7.1                     | ✅     |
+| 36  | [7.3](docs/epics/publishing.md) | Media                            | P0       | 4.4                     | ✅     |
+| 37  | [7.4](docs/epics/publishing.md) | Publish                          | P0       | 7.2, 7.3, 4.4, 6.3, 2.5 | ✅     |
+| 38  | [7.5](docs/epics/publishing.md) | Conflicts                        | P0       | 7.4, 13.2               | ✅     |
+| 39  | [7.6](docs/epics/publishing.md) | Ready for review                 | P2       | 7.1                     | ✅     |
+| 40  | [4.5](docs/epics/github.md)     | Build status                     | P1       | 4.1                     | ✅     |
 
 ### Milestone H — The screens
 
@@ -132,12 +133,12 @@ status read.
 
 | #   | ID                           | Task                           | Priority | Depends on                   | Status |
 | --- | ---------------------------- | ------------------------------ | -------- | ---------------------------- | ------ |
-| 41  | [8.1](docs/epics/screens.md) | The frame and home             | P1       | 3.1, 2.1                     | 📋     |
-| 42  | [8.2](docs/epics/screens.md) | A project and a collection     | P1       | 8.1, 6.1, 4.5, 7.3           | 📋     |
-| 43  | [8.3](docs/epics/screens.md) | An entry                       | P1       | 8.2, 6.4, 6.5, 6.6, 7.1, 7.3 | 📋     |
-| 44  | [8.4](docs/epics/screens.md) | Publish, conflicts and history | P1       | 8.3, 7.4, 7.5                | 📋     |
-| 45  | [8.5](docs/epics/screens.md) | Project settings               | P1       | 8.2, 4.3, 3.3, 3.4, 5.4      | 📋     |
-| 46  | [8.6](docs/epics/screens.md) | Account settings               | P1       | 8.1, 2.5, 4.2                | 📋     |
+| 41  | [8.1](docs/epics/screens.md) | The frame and home             | P1       | 3.1, 2.1                     | ✅     |
+| 42  | [8.2](docs/epics/screens.md) | A project and a collection     | P1       | 8.1, 6.1, 4.5, 7.3           | ✅     |
+| 43  | [8.3](docs/epics/screens.md) | An entry                       | P1       | 8.2, 6.4, 6.5, 6.6, 7.1, 7.3 | ✅     |
+| 44  | [8.4](docs/epics/screens.md) | Publish, conflicts and history | P1       | 8.3, 7.4, 7.5                | ✅     |
+| 45  | [8.5](docs/epics/screens.md) | Project settings               | P1       | 8.2, 4.3, 3.3, 3.4, 5.4      | ✅     |
+| 46  | [8.6](docs/epics/screens.md) | Account settings               | P1       | 8.1, 2.5, 4.2                | ✅     |
 
 ### Milestone I — The suite, and the person's data
 
@@ -145,10 +146,10 @@ status read.
 
 | #   | ID                            | Task                            | Priority | Depends on    | Status |
 | --- | ----------------------------- | ------------------------------- | -------- | ------------- | ------ |
-| 47  | [2.2](docs/epics/accounts.md) | Sign-in through core            | P0       | 2.1           | 📋     |
-| 48  | [2.3](docs/epics/accounts.md) | Core's notices                  | P0       | 2.2, 2.4      | 📋     |
-| 49  | [9.1](docs/epics/suite.md)    | Core's bell, email and activity | P2       | 2.2, 7.6, 4.2 | 📋     |
-| 50  | [9.2](docs/epics/suite.md)    | Export of an account            | P2       | 7.1, 2.5      | 📋     |
+| 47  | [2.2](docs/epics/accounts.md) | Sign-in through core            | P0       | 2.1           | ✅     |
+| 48  | [2.3](docs/epics/accounts.md) | Core's notices                  | P0       | 2.2, 2.4      | ✅     |
+| 49  | [9.1](docs/epics/suite.md)    | Core's bell, email and activity | P2       | 2.2, 7.6, 4.2 | ✅     |
+| 50  | [9.2](docs/epics/suite.md)    | Export of an account            | P2       | 7.1, 2.5      | ✅     |
 
 ### Milestone J — Release 0.1.0
 
@@ -156,10 +157,10 @@ status read.
 
 | #   | ID                             | Task                                         | Priority | Depends on         | Status |
 | --- | ------------------------------ | -------------------------------------------- | -------- | ------------------ | ------ |
-| 51  | [10.1](docs/epics/release.md)  | Development seed and a demo site             | P1       | 7.4, 5.4           | 📋     |
-| 52  | [13.3](docs/epics/upstream.md) | Plainwrite's port in the guide (`sovereign`) | P3       | —                  | 📋     |
-| 53  | [10.2](docs/epics/release.md)  | Documents                                    | P2       | 1.8, 5.2           | 📋     |
-| 54  | [10.3](docs/epics/release.md)  | Security review of phase 1                   | P2       | 7.5, 8.5, 9.2, 2.3 | 📋     |
+| 51  | [10.1](docs/epics/release.md)  | Development seed and a demo site             | P1       | 7.4, 5.4           | ✅     |
+| 52  | [13.3](docs/epics/upstream.md) | Plainwrite's port in the guide (`sovereign`) | P3       | —                  | ✅     |
+| 53  | [10.2](docs/epics/release.md)  | Documents                                    | P2       | 1.8, 5.2           | ✅     |
+| 54  | [10.3](docs/epics/release.md)  | Security review of phase 1                   | P2       | 7.5, 8.5, 9.2, 2.3 | ✅     |
 | 55  | [10.4](docs/epics/release.md)  | Release 0.1.0                                | P2       | 10.3, 10.2         | 📋     |
 | 56  | [10.5](docs/epics/release.md)  | Hosting on an instance                       | P2       | 10.4               | 📋     |
 

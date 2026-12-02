@@ -35,10 +35,21 @@ function usableName(name: string): string {
   return cleaned === '' ? 'Plainwrite member' : [...cleaned].slice(0, MAX_COMMIT_NAME).join('');
 }
 
+/**
+ * A stored address, believed only while git can carry it. It was checked when it was saved (`checkIdentity`); it is checked again where it is used,
+ * since a commit identity goes into a commit message and into `Co-authored-by` lines, and a row may hold what no saving wrote.
+ */
+function usableEmail(email: string | null, personId: string, appUrl: string): string {
+  if (email === null) return noReplyAddress(personId, appUrl);
+  const plain = email.trim();
+  const usable = !BREAKS_AN_IDENTITY.test(plain) && /^[^\s@]{1,64}@[^\s@]{1,250}$/.test(plain);
+  return usable ? plain : noReplyAddress(personId, appUrl);
+}
+
 export function commitIdentity(writer: Writer, appUrl: string): Identity {
   return {
     name: usableName(writer.commitName ?? writer.name),
-    email: writer.commitEmail ?? noReplyAddress(writer.id, appUrl),
+    email: usableEmail(writer.commitEmail, writer.id, appUrl),
   };
 }
 

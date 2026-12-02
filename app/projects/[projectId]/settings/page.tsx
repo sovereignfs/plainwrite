@@ -1,3 +1,4 @@
+import { ProjectFrame } from '@/src/frame/frames';
 import { notFound } from 'next/navigation';
 import { may, ROLE_NAMES } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
@@ -37,104 +38,106 @@ export default async function ProjectSettingsPage({
   const waiting = await waitingInvitations(database, person.id, project.id);
   const token = await ownToken(database, person.id, project.id);
   return (
-    <main className="page">
-      <PageHeader
-        title="Settings"
-        action={
-          <ButtonLink href={`/projects/${project.id}`} variant="secondary">
-            Back
-          </ButtonLink>
-        }
-      />
-      <h2>Name</h2>
-      <RenameForm projectId={project.id} name={project.name} />
-      <h2>Repository</h2>
-      {project.repository ? (
-        <p className="identity">
-          {project.repository.owner}/{project.repository.name}, branch {project.repository.branch}
-        </p>
-      ) : (
-        <p>Connect the site’s repository on GitHub with a token of yours.</p>
-      )}
-      {token ? <TokenSummaryView token={token} now={Date.now()} /> : null}
-      <TokenHelp />
-      <ConnectForm projectId={project.id} repository={project.repository} />
-      {token ? <RemoveToken projectId={project.id} /> : null}
-      {project.repository ? (
-        <>
-          <h2>Sharing</h2>
-          <SharingForm projectId={project.id} shared={project.tokenShared} />
-        </>
-      ) : null}
-      <h2>Members</h2>
-      <ul className="members">
-        {members.map((member) => (
-          <li key={member.personId}>
-            <Item
-              title={member.name}
-              description={member.email}
-              trailing={
-                member.role === 'owner' ? (
-                  ROLE_NAMES.owner
-                ) : (
-                  <RoleForm
-                    projectId={project.id}
-                    personId={member.personId}
-                    name={member.name}
-                    role={member.role}
-                  />
-                )
-              }
-            />
-            {member.role === 'owner' ? null : (
-              <div className="member-acts">
-                <ConfirmedAction
-                  action={handOverAction.bind(null, project.id, member.personId)}
-                  label="Make owner"
-                  accessibleLabel={`Make ${member.name} the owner`}
-                  title={`Hand the project to ${member.name}?`}
-                  message={`${member.name} becomes the owner and you become an editor. The project is read with the owner’s token, so ${member.name} may have to add theirs.`}
-                  confirmLabel="Hand over"
-                />
-                <ConfirmedAction
-                  action={removeMemberAction.bind(null, project.id, member.personId)}
-                  label="Remove"
-                  accessibleLabel={`Remove ${member.name}`}
-                  title={`Remove ${member.name}?`}
-                  message="Their drafts stay with the project. Their token for it is forgotten."
-                  confirmLabel="Remove"
-                />
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
-      <h2>Invite someone</h2>
-      <InviteForm projectId={project.id} mail={getConfig().mail !== undefined} />
-      {waiting.length > 0 ? (
-        <>
-          <h2>Waiting invitations</h2>
-          <ul className="members">
-            {waiting.map((invitation) => (
-              <li key={invitation.id}>
-                <Item
-                  title={invitation.email}
-                  description={`${ROLE_NAMES[invitation.role]}, until ${day.format(invitation.expiresAt)}`}
-                  trailing={
-                    <RevokeForm
+    <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
+      <main className="page">
+        <PageHeader
+          title="Settings"
+          action={
+            <ButtonLink href={`/projects/${project.id}`} variant="secondary">
+              Back
+            </ButtonLink>
+          }
+        />
+        <h2>Name</h2>
+        <RenameForm projectId={project.id} name={project.name} />
+        <h2>Repository</h2>
+        {project.repository ? (
+          <p className="identity">
+            {project.repository.owner}/{project.repository.name}, branch {project.repository.branch}
+          </p>
+        ) : (
+          <p>Connect the site’s repository on GitHub with a token of yours.</p>
+        )}
+        {token ? <TokenSummaryView token={token} now={Date.now()} /> : null}
+        <TokenHelp />
+        <ConnectForm projectId={project.id} repository={project.repository} />
+        {token ? <RemoveToken projectId={project.id} /> : null}
+        {project.repository ? (
+          <>
+            <h2>Sharing</h2>
+            <SharingForm projectId={project.id} shared={project.tokenShared} />
+          </>
+        ) : null}
+        <h2>Members</h2>
+        <ul className="members">
+          {members.map((member) => (
+            <li key={member.personId}>
+              <Item
+                title={member.name}
+                description={member.email}
+                trailing={
+                  member.role === 'owner' ? (
+                    ROLE_NAMES.owner
+                  ) : (
+                    <RoleForm
                       projectId={project.id}
-                      invitationId={invitation.id}
-                      email={invitation.email}
+                      personId={member.personId}
+                      name={member.name}
+                      role={member.role}
                     />
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
-      <h2>Delete</h2>
-      <DeleteProjectForm projectId={project.id} name={project.name} />
-    </main>
+                  )
+                }
+              />
+              {member.role === 'owner' ? null : (
+                <div className="member-acts">
+                  <ConfirmedAction
+                    action={handOverAction.bind(null, project.id, member.personId)}
+                    label="Make owner"
+                    accessibleLabel={`Make ${member.name} the owner`}
+                    title={`Hand the project to ${member.name}?`}
+                    message={`${member.name} becomes the owner and you become an editor. The project is read with the owner’s token, so ${member.name} may have to add theirs.`}
+                    confirmLabel="Hand over"
+                  />
+                  <ConfirmedAction
+                    action={removeMemberAction.bind(null, project.id, member.personId)}
+                    label="Remove"
+                    accessibleLabel={`Remove ${member.name}`}
+                    title={`Remove ${member.name}?`}
+                    message="Their drafts stay with the project. Their token for it is forgotten."
+                    confirmLabel="Remove"
+                  />
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+        <h2>Invite someone</h2>
+        <InviteForm projectId={project.id} mail={getConfig().mail !== undefined} />
+        {waiting.length > 0 ? (
+          <>
+            <h2>Waiting invitations</h2>
+            <ul className="members">
+              {waiting.map((invitation) => (
+                <li key={invitation.id}>
+                  <Item
+                    title={invitation.email}
+                    description={`${ROLE_NAMES[invitation.role]}, until ${day.format(invitation.expiresAt)}`}
+                    trailing={
+                      <RevokeForm
+                        projectId={project.id}
+                        invitationId={invitation.id}
+                        email={invitation.email}
+                      />
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        <h2>Delete</h2>
+        <DeleteProjectForm projectId={project.id} name={project.name} />
+      </main>
+    </ProjectFrame>
   );
 }

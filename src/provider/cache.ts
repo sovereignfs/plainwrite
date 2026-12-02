@@ -14,16 +14,13 @@ export interface CachedReads {
   /** A file's bytes, exactly as they are. */
   blob(sha: string): Promise<Uint8Array>;
   /**
-   * What was made of a file, kept under its blob's SHA: `config` for a loaded `plainwrite.json`, `astro` for a content config read. The
-   * `version` is the maker's, changed when it would make something else of the same file.
+   * What was made of a file, kept under its blob's SHA: `config` for a loaded `plainwrite.json`, `astro` for a content config read,
+   * `entry` for what a list reads of an entry. The `version` is the maker's, changed when it would make something else of the same file.
    */
-  made<T>(
-    kind: 'config' | 'astro',
-    sha: string,
-    version: number,
-    make: () => Promise<T>,
-  ): Promise<T>;
+  made<T>(kind: Made, sha: string, version: number, make: () => Promise<T>): Promise<T>;
 }
+
+type Made = 'config' | 'astro' | 'entry';
 
 /** Text and its like: nothing larger is kept, so that no media fills the database. */
 export const LARGEST_CACHED_BLOB = 1024 * 1024;
@@ -33,7 +30,7 @@ const LARGEST_CACHED_TREE = 4 * 1024 * 1024;
 const TOUCH_AFTER_MS = 24 * 60 * 60 * 1000;
 export const KEEP_UNREAD_MS = 30 * 24 * 60 * 60 * 1000;
 
-type Kind = 'tree' | 'blob' | 'config' | 'astro';
+type Kind = 'tree' | 'blob' | Made;
 
 export function cachedReads(
   database: Database,
@@ -83,7 +80,7 @@ export function cachedReads(
       return read;
     },
 
-    async made<T>(kind: 'config' | 'astro', sha: string, version: number, make: () => Promise<T>) {
+    async made<T>(kind: Made, sha: string, version: number, make: () => Promise<T>) {
       const key = `${sha}:${version}`;
       const kept = await find(kind, key);
       if (kept !== undefined) return JSON.parse(kept) as T;

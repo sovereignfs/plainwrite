@@ -1,5 +1,5 @@
 import { expect, type APIRequestContext } from '@playwright/test';
-import { fillSignUp, newEmail, PASSWORD, recordViolations, test } from './helpers.ts';
+import { fillSignUp, newEmail, PASSWORD, recordViolations, test, fromMenu } from './helpers.ts';
 import { PORTS } from './ports.ts';
 
 /**
@@ -41,7 +41,7 @@ test('a person confirms their address, and resets a forgotten password by the li
   await expect(page.getByText(`We have sent a link to ${email}`)).toBeVisible();
   await page.goto(await linkMailedTo(request, email, 1));
   await expect(page.getByText('Signed in as Mo.')).toBeVisible();
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await fromMenu(page, 'Sign out');
   await expect(page).toHaveURL(/\/sign-in/);
 
   await page.getByRole('link', { name: 'Forgot password?' }).click();

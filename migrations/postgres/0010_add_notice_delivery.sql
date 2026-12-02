@@ -1,0 +1,1 @@
+ALTER TABLE "plainwrite"."notice" ADD COLUMN "delivered_at" bigint;

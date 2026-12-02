@@ -15,6 +15,7 @@ export default defineConfig(
       '**/coverage/**',
       '**/test-results/**',
       '**/playwright-report/**',
+      '**/.claude/worktrees/**', // agents' git worktrees: copies of this repository, linted from their own folders
     ],
   },
 
