@@ -17,6 +17,8 @@ const { leg } = testTarget();
 const APP = 'https://write.example.org';
 const DRAFTS: DraftLimits = { bodyBytes: 1_000_000, projectDrafts: 100 };
 const LIMITS = { publishFiles: 100 };
+/** What a draft may be, as the instance says it is: a resolution is held to it as a save is. */
+const BODY_LIMIT = { bodyBytes: 64 * 1024 };
 
 const MODEL = JSON.stringify({
   version: 1,
@@ -99,9 +101,16 @@ describe(`a draft whose file changed elsewhere (${leg}), journey 4`, () => {
     if (view.status !== 'changed') throw new Error(view.status);
     expect(view.comparison.fields).toEqual([]);
     expect(view.comparison.body.state).toBe('merged');
-    const settled = await resolveConflict(deps(), s.editor.id, s.projectId, mine.id, {
-      version: mine.version,
-    });
+    const settled = await resolveConflict(
+      deps(),
+      s.editor.id,
+      s.projectId,
+      mine.id,
+      {
+        version: mine.version,
+      },
+      BODY_LIMIT,
+    );
     expect(settled.ok).toBe(true);
     const moved = await getDraft(database, s.owner.id, s.projectId, mine.id);
     expect(moved?.baseSha).toBe(s.repo.files('main').get(PATH)?.sha);
@@ -135,24 +144,45 @@ describe(`a draft whose file changed elsewhere (${leg}), journey 4`, () => {
     ]);
     expect(view.comparison.body.state).toBe('conflict');
 
-    const open = await resolveConflict(deps(), s.owner.id, s.projectId, mine.id, {
-      version: mine.version,
-    });
+    const open = await resolveConflict(
+      deps(),
+      s.owner.id,
+      s.projectId,
+      mine.id,
+      {
+        version: mine.version,
+      },
+      BODY_LIMIT,
+    );
     expect(open).toMatchObject({ ok: false, openFields: ['summary'], openBody: 1 });
     expect(await getDraft(database, s.owner.id, s.projectId, mine.id)).toMatchObject({
       version: mine.version,
       baseSha: mine.baseSha,
     });
-    const half = await resolveConflict(deps(), s.owner.id, s.projectId, mine.id, {
-      version: mine.version,
-      choices: { fields: { summary: 'theirs' } },
-    });
+    const half = await resolveConflict(
+      deps(),
+      s.owner.id,
+      s.projectId,
+      mine.id,
+      {
+        version: mine.version,
+        choices: { fields: { summary: 'theirs' } },
+      },
+      BODY_LIMIT,
+    );
     expect(half).toMatchObject({ ok: false, openBody: 1, openFields: [] });
 
-    const done = await resolveConflict(deps(), s.owner.id, s.projectId, mine.id, {
-      version: mine.version,
-      choices: { fields: { summary: 'theirs' }, body: ['ours'] },
-    });
+    const done = await resolveConflict(
+      deps(),
+      s.owner.id,
+      s.projectId,
+      mine.id,
+      {
+        version: mine.version,
+        choices: { fields: { summary: 'theirs' }, body: ['ours'] },
+      },
+      BODY_LIMIT,
+    );
     expect(done.ok).toBe(true);
     const result = await publish(deps(), LIMITS, s.owner, s.projectId, APP, {
       draftIds: [mine.id],
@@ -183,10 +213,17 @@ describe(`a draft whose file changed elsewhere (${leg}), journey 4`, () => {
     expect((await getDraft(database, s.owner.id, s.projectId, mine.id))?.baseSha).toBe(
       mine.baseSha,
     );
-    const fits = await resolveConflict(deps(), s.owner.id, s.projectId, mine.id, {
-      version: mine.version,
-      choices: { fields: { summary: 'draft' }, body: { text: 'fine\n' } },
-    });
+    const fits = await resolveConflict(
+      deps(),
+      s.owner.id,
+      s.projectId,
+      mine.id,
+      {
+        version: mine.version,
+        choices: { fields: { summary: 'draft' }, body: { text: 'fine\n' } },
+      },
+      BODY_LIMIT,
+    );
     expect(fits.ok).toBe(true);
   });
 
@@ -199,10 +236,17 @@ describe(`a draft whose file changed elsewhere (${leg}), journey 4`, () => {
       fields: { ...mine.fields, summary: 'Newer' },
       body: 'x\n',
     });
-    const result = await resolveConflict(deps(), s.owner.id, s.projectId, mine.id, {
-      version: mine.version,
-      choices: { fields: { summary: 'draft' }, body: { text: 'x\n' } },
-    });
+    const result = await resolveConflict(
+      deps(),
+      s.owner.id,
+      s.projectId,
+      mine.id,
+      {
+        version: mine.version,
+        choices: { fields: { summary: 'draft' }, body: { text: 'x\n' } },
+      },
+      BODY_LIMIT,
+    );
     expect(result).toMatchObject({ ok: false, error: expect.stringContaining('changed while') });
     expect((await getDraft(database, s.owner.id, s.projectId, mine.id))?.fields).toMatchObject({
       summary: 'Newer',
@@ -216,13 +260,28 @@ describe(`a draft whose file changed elsewhere (${leg}), journey 4`, () => {
     const view = await viewConflict(deps(), s.owner.id, s.projectId, mine.id);
     expect(view).toMatchObject({ status: 'deleted', path: PATH });
     expect(
-      (await resolveConflict(deps(), s.owner.id, s.projectId, mine.id, { version: mine.version }))
-        .ok,
+      (
+        await resolveConflict(
+          deps(),
+          s.owner.id,
+          s.projectId,
+          mine.id,
+          { version: mine.version },
+          BODY_LIMIT,
+        )
+      ).ok,
     ).toBe(false);
-    const kept = await resolveConflict(deps(), s.owner.id, s.projectId, mine.id, {
-      version: mine.version,
-      deleted: 'keep',
-    });
+    const kept = await resolveConflict(
+      deps(),
+      s.owner.id,
+      s.projectId,
+      mine.id,
+      {
+        version: mine.version,
+        deleted: 'keep',
+      },
+      BODY_LIMIT,
+    );
     expect(kept.ok).toBe(true);
     const result = await publish(deps(), LIMITS, s.owner, s.projectId, APP, {
       draftIds: [mine.id],
@@ -238,10 +297,17 @@ describe(`a draft whose file changed elsewhere (${leg}), journey 4`, () => {
     const mine = await s.draft({ title: 'Gone' }, 'x\n');
     s.repo.commit({ [PATH]: null });
     expect(
-      await resolveConflict(deps(), s.owner.id, s.projectId, mine.id, {
-        version: mine.version,
-        deleted: 'discard',
-      }),
+      await resolveConflict(
+        deps(),
+        s.owner.id,
+        s.projectId,
+        mine.id,
+        {
+          version: mine.version,
+          deleted: 'discard',
+        },
+        BODY_LIMIT,
+      ),
     ).toEqual({ ok: true });
     expect(await listDrafts(database, s.owner.id, s.projectId)).toEqual([]);
   });
@@ -258,15 +324,29 @@ describe(`a draft whose file changed elsewhere (${leg}), journey 4`, () => {
     if (!saved.ok) throw new Error(saved.error);
     const view = await viewConflict(deps(), s.owner.id, s.projectId, saved.draft.id);
     expect(view).toMatchObject({ status: 'path-taken', path: PATH });
-    const bad = await resolveConflict(deps(), s.owner.id, s.projectId, saved.draft.id, {
-      version: 2,
-      path: 'README.md',
-    });
+    const bad = await resolveConflict(
+      deps(),
+      s.owner.id,
+      s.projectId,
+      saved.draft.id,
+      {
+        version: 2,
+        path: 'README.md',
+      },
+      BODY_LIMIT,
+    );
     expect(bad.ok).toBe(false);
-    const other = await resolveConflict(deps(), s.owner.id, s.projectId, saved.draft.id, {
-      version: 2,
-      path: 'src/content/blog/post-two.md',
-    });
+    const other = await resolveConflict(
+      deps(),
+      s.owner.id,
+      s.projectId,
+      saved.draft.id,
+      {
+        version: 2,
+        path: 'src/content/blog/post-two.md',
+      },
+      BODY_LIMIT,
+    );
     expect(other.ok).toBe(true);
     const result = await publish(deps(), LIMITS, s.owner, s.projectId, APP, {
       draftIds: [saved.draft.id],
@@ -282,9 +362,16 @@ describe(`a draft whose file changed elsewhere (${leg}), journey 4`, () => {
     expect(await viewConflict(deps(), s.owner.id, s.projectId, mine.id)).toEqual({
       status: 'none',
     });
-    const result = await resolveConflict(deps(), s.owner.id, s.projectId, mine.id, {
-      version: mine.version,
-    });
+    const result = await resolveConflict(
+      deps(),
+      s.owner.id,
+      s.projectId,
+      mine.id,
+      {
+        version: mine.version,
+      },
+      BODY_LIMIT,
+    );
     expect(result.ok).toBe(false);
     expect((await getDraft(database, s.owner.id, s.projectId, mine.id))?.version).toBe(
       mine.version,
@@ -300,10 +387,17 @@ describe(`a draft whose file changed elsewhere (${leg}), journey 4`, () => {
         status: 'not-found',
       });
       expect(
-        await resolveConflict(deps(), who.id, s.projectId, mine.id, {
-          version: mine.version,
-          choices: { fields: { summary: 'theirs' }, body: { text: 'x' } },
-        }),
+        await resolveConflict(
+          deps(),
+          who.id,
+          s.projectId,
+          mine.id,
+          {
+            version: mine.version,
+            choices: { fields: { summary: 'theirs' }, body: { text: 'x' } },
+          },
+          BODY_LIMIT,
+        ),
       ).toEqual({ ok: false, error: NOT_FOUND });
     }
     expect((await getDraft(database, s.owner.id, s.projectId, mine.id))?.baseSha).toBe(

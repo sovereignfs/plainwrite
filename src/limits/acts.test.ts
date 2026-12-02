@@ -23,8 +23,19 @@ describe('how often a person may upload and publish', () => {
     const refused = await allow(limiter, 'upload', 'p1');
     expect(refused).toEqual({
       ok: false,
-      error: 'That is more than 60 uploads in ten minutes. Try again in 2 minutes.',
+      error: 'That is more than 60 uploads in 10 minutes. Try again in 2 minutes.',
     });
+  });
+
+  it('counts a preview of a publish, which reads the repository as one does', async () => {
+    const limiter = counting();
+    for (let n = 0; n <= ACT_RULES.preview.limit; n++) await allow(limiter, 'preview', 'p1');
+    expect(await allow(limiter, 'preview', 'p1')).toEqual({
+      ok: false,
+      error: 'That is more than 60 previews in 10 minutes. Try again in 2 minutes.',
+    });
+    // A preview spent does not spend the person’s publishes.
+    expect((await allow(limiter, 'publish', 'p1')).ok).toBe(true);
   });
 
   it('counts each person and each kind of act on its own', async () => {

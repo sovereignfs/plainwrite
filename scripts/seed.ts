@@ -2,7 +2,6 @@ import type { Database as AuthStore } from '@sovereignfs/auth/database';
 import { loadConfig } from '../src/config';
 import { processEnv } from '../src/config/env';
 import { getStores } from '../src/db/boot';
-import type { DatabaseConfig } from '../src/db/config';
 import { newMemory } from '../src/provider/github/client';
 import { githubProvider } from '../src/provider/github/index';
 import {
@@ -12,6 +11,7 @@ import {
   runSeed,
   SEED_PASSWORD,
   SEED_PEOPLE,
+  seedRefusal,
 } from '../src/seed/seed';
 import { FakeGitHub } from '../src/testing/github/server';
 import type { TokenDeps } from '../src/tokens/service';
@@ -22,26 +22,12 @@ import type { TokenDeps } from '../src/tokens/service';
  * and the builds live in it, so the app must be started with `PLAINWRITE_GITHUB_API_URL` set to its address. A run replaces the last seed (`--remove`
  * only takes it away), since the commits the seed made are in the fake GitHub's memory and a new fake has none of them.
  *
- * Local only: its accounts have a password that is written in `src/seed/seed.ts`, so it refuses `NODE_ENV=production` and a database that is not on
- * this machine.
+ * Local only: its accounts have a password that is written in `src/seed/seed.ts`, so the seed itself refuses `NODE_ENV=production` and a database that
+ * is not on this machine (`seedRefusal`, which the seed's own entry points call too).
  */
 const PORT = Number(process.env.PLAINWRITE_DEV_GITHUB_PORT ?? 3014);
 
-function isLocal(config: DatabaseConfig): boolean {
-  const local = (host: string) =>
-    ['localhost', '127.0.0.1', '[::1]', '::1'].includes(host) || host.endsWith('.localhost');
-  if (config.dialect === 'postgres') return local(new URL(config.url).hostname);
-  if (config.form === 'file') return true;
-  return local(new URL(config.url).hostname) && local(new URL(config.adminUrl).hostname);
-}
-
 export async function main(argv: string[]): Promise<number> {
-  if (process.env.NODE_ENV === 'production') {
-    console.error(
-      'Refused: NODE_ENV is production, and the seed makes accounts with a password that is written in its source.',
-    );
-    return 1;
-  }
   const loaded = loadConfig(processEnv());
   if (!loaded.ok) {
     console.error('The settings are wrong:');
@@ -49,10 +35,9 @@ export async function main(argv: string[]): Promise<number> {
     return 1;
   }
   const { config } = loaded;
-  if (!isLocal(config.database.database)) {
-    console.error(
-      'Refused: the database is not on this machine, and the seed makes accounts with a password that is written in its source.',
-    );
+  const refusal = seedRefusal(config);
+  if (refusal !== undefined) {
+    console.error(`Refused: ${refusal}`);
     return 1;
   }
   if (!config.signIn.ways.local) {

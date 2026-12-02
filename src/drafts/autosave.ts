@@ -51,6 +51,11 @@ export interface Options {
   readonly save: (version: number, content: Content) => Promise<SaveAnswer>;
   readonly onChange: (state: State) => void;
   readonly storage?: Keeping | undefined;
+  /**
+   * Who the kept text is the person's own: their id, from the session. It is written with the text and a kept text is only offered back to the person it
+   * was kept for, so that a browser two people sign in at cannot offer one's unsaved text to the other. `forgetKept` still clears every kept text at once.
+   */
+  readonly keptBy?: string | undefined;
   /** How long after typing stops a save is made. */
   readonly delayMs?: number;
   readonly timers?: {
@@ -88,7 +93,9 @@ export class Autosave {
     try {
       const raw = this.options.storage?.getItem(this.key);
       if (!raw) return undefined;
-      const kept = JSON.parse(raw) as { version?: unknown; content?: Content };
+      const kept = JSON.parse(raw) as { who?: unknown; version?: unknown; content?: Content };
+      // Unsaved text is the person's: text kept for someone else is never offered, only written over.
+      if (kept.who !== this.options.keptBy) return undefined;
       // Only text typed on the version that was loaded: on another, the draft has moved on and the text would be put over newer work.
       if (kept.version !== this.version || !kept.content || same(kept.content, this.saved))
         return undefined;
@@ -104,7 +111,11 @@ export class Autosave {
       else {
         this.options.storage?.setItem(
           this.key,
-          JSON.stringify({ version: this.version, content: this.current }),
+          JSON.stringify({
+            who: this.options.keptBy,
+            version: this.version,
+            content: this.current,
+          }),
         );
       }
     } catch {
