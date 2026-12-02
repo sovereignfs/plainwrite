@@ -4,9 +4,11 @@ What changed in each version of Plainwrite, newest first, in the form of [Keep a
 versions follow [semver](https://semver.org/). A version's section is written in the change that sets the version, dated that day, and
 becomes its GitHub release's notes (RELEASING.md).
 
-## [Unreleased]
+## [0.1.0] - 2026-12-02
 
-The first release, 0.1.0. At its promotion this heading becomes `## [0.1.0] - <the day it is released>`.
+The first release of Plainwrite, so everything below is new and there is nothing to upgrade from. It is one container image, run alone or as an app of a
+Sovereign instance, on sqld, a SQLite file or PostgreSQL; it needs its address, two secrets and a database, and to publish anything a GitHub token of its
+own. Nothing is written to a site's repository that a person did not press Publish for.
 
 ### Added
 
