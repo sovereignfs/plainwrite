@@ -40,7 +40,10 @@ of a Plainwrite that runs alone. The wordmark is `plainwrite.`, the suite's mark
 once, in `src/brand.ts`, and read from there by every other place that shows it — the auth cards, the manifest, the install prompts, what core and GitHub are
 told — held to that by `src/brand.test.ts`; and a page title is the page's own name and the app's, `%s · Plainwrite`, so a fixed page names itself while a
 page whose name comes only from its data says the app's name alone until its name is read for the title too, as the home does too, being in the root
-segment where a page takes the layout's title and not its template. `e2e/brand.spec.ts` shows the mark and the titles in a browser. What §14 leaves open
+segment where a page takes the layout's title and not its template. `e2e/brand.spec.ts` shows the mark and the titles in a browser. A page for no one in
+particular — an address with nothing at it — is drawn in `PlainFrame` (`Header` with the wordmark, and the page): the shell root `#sv-app-shell` that the
+overlays portal into, publishing the header's height they stop below, which a bare page outside a frame has neither of; `e2e/frame.spec.ts` holds both frames
+to that. What §14 leaves open
 is in §21.
 
 #### ✅ 8.2 — A project and a collection

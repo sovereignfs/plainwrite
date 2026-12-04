@@ -607,7 +607,10 @@ tokens are sealed under (§11.2). The `core` range is the template's; task 2.2 c
 ## 14. Interface
 
 The suite's frame (`@sovereignfs/ui`'s `AppFrame`, as Shopper's §16.2): header with the launcher (suite mode), the bell and the avatar; a sidebar;
-the content. The header's brand is the app's wordmark, `plainwrite.`: the suite's pattern (`shopper.`, `ledger.`), the name in lower case with a
+the content. A page that is for no one in particular — an address with nothing at it — is drawn in the app's own `PlainFrame`: the wordmark and the
+page, with no sidebar, no bell and no menu, there being no person to give them to. Each of the two is the shell root (`#sv-app-shell`) that the design
+system's overlays portal into, and publishes the height the header is, which is what a dialog, a drawer or a toast stops below; a page outside a frame
+is a page they land on top of. The header's brand is the app's wordmark, `plainwrite.`: the suite's pattern (`shopper.`, `ledger.`), the name in lower case with a
 dot after it, in the design system's own face at its heaviest and drawn close, so that it reads as a mark and not as a title.
 
 The proper name, `Plainwrite`, is what a screen reader is given in its place, what the manifest, core and GitHub are told, and what a page title

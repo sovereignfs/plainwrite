@@ -6,8 +6,9 @@ becomes its GitHub release's notes (RELEASING.md).
 
 ## [0.2.0] - 2026-12-04
 
-How Plainwrite presents itself, in a browser and on an instance: its own wordmark and page titles, the person's picture in the header, and the suite's
-launcher. Nothing to change to upgrade: no setting, port or path moves. It asks Sovereign for nothing it did not ask before.
+How Plainwrite presents itself, in a browser and on an instance: its own wordmark and page titles, the person's picture in the header, the suite's
+launcher, and a page with nothing at it drawn in the frame like every other page. Nothing to change to upgrade: no setting, port or path moves. It asks
+Sovereign for nothing it did not ask before.
 
 ### Added
 
@@ -18,6 +19,8 @@ launcher. Nothing to change to upgrade: no setting, port or path moves. It asks 
 
 ### Fixed
 
+- **A page with nothing at it is drawn in a frame of its own** — the wordmark above it and the shell around it that a dialog, a drawer or a toast stops
+  below. It was a page hanging outside the app's own shell: no header, no way home but the browser's, and nothing for an overlay to stand on.
 - **The header's brand is the wordmark `plainwrite.`** — the name in lower case with a dot after it, in the design system's own face at its heaviest —
   as the suite's other apps draw theirs, where it was before plain text that read as a heading rather than a mark. It is still the link home, and a
   screen reader is still given the proper name "Plainwrite".
