@@ -10,6 +10,7 @@ import { RemoveToken, SaveTokenForm } from './forms';
 import { TokenHelp, TokenSummaryView } from './summary';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Your GitHub token' };
 
 /** A member's own GitHub token for a project, for whoever may publish. The owner's connects the repository, in the settings. */
 export default async function TokenPage({ params }: { params: Promise<{ projectId: string }> }) {

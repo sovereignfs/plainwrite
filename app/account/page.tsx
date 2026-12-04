@@ -13,6 +13,8 @@ import { IdentityForm } from './identity';
 
 export const dynamic = 'force-dynamic';
 
+export const metadata = { title: 'Account' };
+
 /** A person's account settings (DESIGN.md §14): so far, the identity their commits carry (§11.5). */
 export default async function AccountPage() {
   const { session, person } = await requirePerson('/account');

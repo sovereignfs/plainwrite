@@ -10,6 +10,7 @@ import { tokenDeps } from '@/src/tokens/server';
 import { Alert, PageHeader } from '../../../ui';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Media' };
 
 /** The project's library (DESIGN.md §9, §14): every member browses it, editors and owners add to it, and each file says whether it is on the site yet. */
 export default async function MediaPage({ params }: { params: Promise<{ projectId: string }> }) {

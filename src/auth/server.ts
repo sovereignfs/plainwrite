@@ -4,6 +4,7 @@ import { sovereignSignIn } from '@sovereignfs/auth/core';
 import type { Database } from '@sovereignfs/auth/database';
 import { accountTables, createAuthPreset, keySecrets } from '@sovereignfs/auth/server';
 import { AppVault } from '@sovereignfs/sdk/vault';
+import { app } from '../brand';
 import type { SignInConfig } from '../config/sign-in';
 import { getConfig } from '../config/current';
 import { getAuthStore, getDatabase } from '../db/boot';
@@ -56,7 +57,7 @@ export function createAuth({
   const mail = ways.local ? mailer : undefined;
   return betterAuth(
     createAuthPreset({
-      appName: 'Plainwrite',
+      appName: app.name,
       database,
       tables: accountTables(database.family),
       settings: { ...config.settings, requireEmailVerification: mail !== undefined },

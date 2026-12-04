@@ -322,13 +322,7 @@ body {
   border: 0;
 }
 
-/* The frame's wordmark, and pages that need more room than a page of text: an entry has two columns. */
-.wordmark {
-  font-weight: var(--sv-font-weight-semibold);
-  color: inherit;
-  text-decoration: none;
-}
-
+/* Pages that need more room than a page of text: an entry has two columns. (The frame's wordmark is `src/frame/Wordmark.module.css`.) */
 .page-wide {
   max-width: 72rem;
 }

@@ -13,6 +13,7 @@ import { PageHeader } from '../../../ui';
 import { DraftsList, type DraftRow } from './drafts-list';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Drafts' };
 
 /** A moment, said the same way to everyone whatever the server's own place. */
 const moment = new Intl.DateTimeFormat('en-GB', {

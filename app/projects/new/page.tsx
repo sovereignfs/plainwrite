@@ -5,6 +5,8 @@ import { NewProjectForm } from './form';
 
 export const dynamic = 'force-dynamic';
 
+export const metadata = { title: 'New project' };
+
 export default async function NewProjectPage() {
   await requirePerson('/projects/new');
   return (

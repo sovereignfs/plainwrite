@@ -17,6 +17,9 @@ const BUILD_WORDS: Readonly<Record<string, string>> = {
 // The page is for the person signed in, so it is made for each request.
 export const dynamic = 'force-dynamic';
 
+// The home's document title is the app's name, the layout's default: a page in the root segment replaces the layout's whole title and so
+// cannot take its `%s · Plainwrite` template, and every app of the suite has its home say the app's name alone. The page's own heading is
+// still _Projects_.
 export default async function Home() {
   // Sends a person to sign in, and back here.
   const { session, person } = await requirePerson('/');

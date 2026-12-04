@@ -10,8 +10,10 @@ import {
   UserMenu,
 } from '@sovereignfs/ui';
 import { signOut } from '@/app/actions';
+import { app } from '@/src/brand';
 import { forgetKept } from '@/src/drafts/autosave';
 import { withActive } from './blocks';
+import { Wordmark } from './Wordmark';
 
 /**
  * **The frame of every signed-in page** (DESIGN.md §14): `@sovereignfs/ui`'s `AppFrame`, which draws the header, the sidebar and the content on a wide
@@ -53,13 +55,9 @@ export function Frame({
   return (
     <AppFrame
       appId="plainwrite"
-      name="Plainwrite"
+      name={app.name}
       pageKind={pageKind}
-      brand={
-        <Link href="/" className="wordmark">
-          Plainwrite
-        </Link>
-      }
+      brand={<Wordmark />}
       blocks={withActive(blocks, pathname)}
       renderLink={link}
       launcher={launcher}

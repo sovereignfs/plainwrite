@@ -2,10 +2,12 @@ import { describePasswordPolicy, safeReturnTo } from '@sovereignfs/auth';
 import { sendOnIfSignedIn } from '@/src/auth/session';
 import { signInSettings, signUpOffered, waysIn } from '@/src/auth/server';
 import { invitationIn } from '@/src/projects/invite-path';
+import { app } from '@/src/brand';
 import { AuthCard, AuthFooter, AuthLink, AuthNotice, BrandBadge } from '../ui';
 import { SignUpPanel } from './panel';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Create your account' };
 
 export default async function SignUpPage({
   searchParams,
@@ -18,7 +20,7 @@ export default async function SignUpPage({
   const policy = signInSettings().passwordPolicy;
   return (
     <>
-      <AuthCard brand={<BrandBadge name="Plainwrite" />} title="Create your account" legal={false}>
+      <AuthCard brand={<BrandBadge name={app.name} />} title="Create your account" legal={false}>
         {open ? (
           <>
             {waysIn().signUp === 'invite' && invitationIn(returnTo) !== undefined ? (

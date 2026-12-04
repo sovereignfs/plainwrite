@@ -10,6 +10,7 @@ import { Alert, ButtonLink, PageHeader } from '../../../ui';
 import { ModelEditor } from '../model-editor';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Set up the site' };
 
 /** Setting up a site that has no `plainwrite.json` (DESIGN.md §6.3): a draft of one, changed as the owner likes, and committed. */
 export default async function SetupPage({ params }: { params: Promise<{ projectId: string }> }) {

@@ -11,6 +11,7 @@ import { ModelEditor } from '../model-editor';
 import { Problems } from '../problems';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Site model' };
 
 /** The site's model, changed by its owner, each change a commit of `plainwrite.json` (DESIGN.md §6.3). */
 export default async function ModelPage({

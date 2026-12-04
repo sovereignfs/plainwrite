@@ -23,6 +23,7 @@ import { RoleForm } from './role';
 const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Settings' };
 
 export default async function ProjectSettingsPage({
   params,

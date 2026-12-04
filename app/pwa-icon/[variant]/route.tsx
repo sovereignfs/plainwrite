@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { app } from '@/src/brand';
 
 /**
  * The app's icons, as PNGs drawn from its initial: the sizes the manifest names (`iconSet()` in `@sovereignfs/pwa`), one drawn to be
@@ -36,7 +37,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ var
         fontWeight: 600,
       }}
     >
-      {'Plainwrite'.charAt(0)}
+      {app.name.charAt(0)}
     </div>,
     { width: icon.size, height: icon.size },
   );

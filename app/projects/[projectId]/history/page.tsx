@@ -7,6 +7,7 @@ import { listPublishes } from '@/src/publish/status';
 import { PageHeader } from '../../../ui';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'History' };
 
 const moment = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium',

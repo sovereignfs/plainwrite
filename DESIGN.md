@@ -605,7 +605,13 @@ tokens are sealed under (§11.2). The `core` range is the template's; task 2.2 c
 ## 14. Interface
 
 The suite's frame (`@sovereignfs/ui`'s `AppFrame`, as Shopper's §16.2): header with the launcher (suite mode), the bell and the avatar; a sidebar;
-the content.
+the content. The header's brand is the app's wordmark, `plainwrite.`: the suite's pattern (`shopper.`, `ledger.`), the name in lower case with a
+dot after it, in the design system's own face at its heaviest and drawn close, so that it reads as a mark and not as a title.
+
+The proper name, `Plainwrite`, is what a screen reader is given in its place, what the manifest, core and GitHub are told, and what a page title
+ends with — `%s · Plainwrite`. A page whose name is only known once its data is read says the app's name alone, until that name is read for the title
+too, and so does the home, which sits in the root segment, where a page takes the layout's title and not its template. The name is written once, in
+`src/brand.ts`, and held to that by `src/brand.test.ts`.
 
 - **Home:** the person's projects, each with its site's build state and its drafts' count.
 - **A project:** the sidebar lists its collections, _Drafts_ (with how many are ready), _Media_, _History_ and, for the owner, _Settings_. The top of

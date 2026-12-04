@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { app } from '../../brand';
 import { ProviderError } from '../errors';
 
 /**
@@ -147,7 +148,7 @@ export class GitHubClient {
         headers: {
           accept: 'application/vnd.github+json',
           authorization: `Bearer ${this.#token}`,
-          'user-agent': 'Plainwrite',
+          'user-agent': app.name,
           'x-github-api-version': API_VERSION,
           ...headers,
         },

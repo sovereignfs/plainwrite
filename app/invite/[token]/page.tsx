@@ -3,13 +3,14 @@ import { signUpOffered, waysIn } from '@/src/auth/server';
 import { getDatabase } from '@/src/db/boot';
 import { previewInvitation } from '@/src/projects/invitations';
 import { invitePath } from '@/src/projects/invite-path';
+import { app } from '@/src/brand';
 import { AuthCard, AuthFooter, AuthLink, AuthNotice, BrandBadge, ButtonLink } from '../../ui';
 import { AcceptForm } from './accept';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Invitation', robots: { index: false, follow: false } };
 
-const brand = <BrandBadge name="Plainwrite" />;
+const brand = <BrandBadge name={app.name} />;
 
 /**
  * **An invitation** (DESIGN.md §12), at `/invite/<token>`, for anyone. It says who invited and nothing else, and it is one page for every
@@ -26,7 +27,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
           one.
         </AuthNotice>
         <AuthFooter>
-          <AuthLink href="/">Go to Plainwrite</AuthLink>
+          <AuthLink href="/">{`Go to ${app.name}`}</AuthLink>
         </AuthFooter>
       </AuthCard>
     );

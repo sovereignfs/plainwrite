@@ -1,5 +1,7 @@
 import { ButtonLink, EmptyState } from './ui';
 
+export const metadata = { title: 'Not found' };
+
 /** What there is to say of an address with nothing at it, and of one that is not the person's to open: the two read the same. */
 export default function NotFound() {
   return (

@@ -10,6 +10,8 @@ export const dynamic = 'force-dynamic';
 /** How a link to core came back, as the callback says in the address (auth.md §8.2). */
 const OUTCOMES = ['done', 'taken', 'address'] as const;
 
+export const metadata = { title: 'Security' };
+
 /** A person's password and sessions (auth.md §7). An account that signs in through core has no password here: core is its way in.
  * One with a password may link itself to core (auth.md §8.2). */
 export default async function SecurityPage({

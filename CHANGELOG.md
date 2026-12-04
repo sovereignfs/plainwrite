@@ -4,6 +4,20 @@ What changed in each version of Plainwrite, newest first, in the form of [Keep a
 versions follow [semver](https://semver.org/). A version's section is written in the change that sets the version, dated that day, and
 becomes its GitHub release's notes (RELEASING.md).
 
+## [0.1.1] - 2026-12-03
+
+How Plainwrite names itself, brought in line with the rest of the suite. Nothing to change to upgrade: no setting, port or path moves.
+
+### Fixed
+
+- **The header's brand is the wordmark `plainwrite.`** — the name in lower case with a dot after it, in the design system's own face at its heaviest —
+  as the suite's other apps draw theirs, where it was before plain text that read as a heading rather than a mark. It is still the link home, and a
+  screen reader is still given the proper name "Plainwrite".
+- **A page's title says which app it is:** the page's own name and then "· Plainwrite" (`Account · Plainwrite`, `Security · Plainwrite`), as the suite's
+  other apps have it, where before every page's title said only "Plainwrite".
+- **The app's name is written once,** in `src/brand.ts`: the wordmark, the auth cards, the manifest, the install prompts and what core and GitHub are told
+  all read it from there, and `src/brand.test.ts` refuses a change that gives the name in a slot of its own.
+
 ## [0.1.0] - 2026-12-02
 
 The first release of Plainwrite, so everything below is new and there is nothing to upgrade from. It is one container image, run alone or as an app of a
