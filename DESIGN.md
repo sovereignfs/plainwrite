@@ -649,6 +649,9 @@ launcher on a phone.
 Responsive, keyboard-complete, light and dark. What `@sovereignfs/ui` lacks (the rich Markdown editor, the source editor, the side-by-side compare
 and three-way merge view) is built there first (epic 13).
 
+Nothing of the frame is forked, and a test holds the line (§5.3): nothing in the app asks what width it is, no page draws a header or a sidebar of its
+own, the shell's own names belong to the frame, and no CSS of the app reaches past the design system's tokens into its internals.
+
 ## 15. Settings
 
 Per account: as §14's account settings. Per project: as §14's project settings. Per operator, by environment: the shared names of

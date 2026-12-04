@@ -43,8 +43,9 @@ page whose name comes only from its data says the app's name alone until its nam
 segment where a page takes the layout's title and not its template. `e2e/brand.spec.ts` shows the mark and the titles in a browser. A page for no one in
 particular — an address with nothing at it — is drawn in `PlainFrame` (`Header` with the wordmark, and the page): the shell root `#sv-app-shell` that the
 overlays portal into, publishing the header's height they stop below, which a bare page outside a frame has neither of; `e2e/frame.spec.ts` holds both frames
-to that. What §14 leaves open
-is in §21.
+to that, and `src/frame/no-fork.test.ts` holds what the design system owns: no width asked for in the app, no header or sidebar drawn outside
+`src/frame/`, the shell's names not restated outside the frame, and no CSS reaching into the package's internals instead of using its tokens. What §14
+leaves open is in §21.
 
 #### ✅ 8.2 — A project and a collection
 
