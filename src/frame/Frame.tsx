@@ -19,7 +19,7 @@ import { Wordmark } from './Wordmark';
  * **The frame of every signed-in page** (DESIGN.md §14): `@sovereignfs/ui`'s `AppFrame`, which draws the header, the sidebar and the content on a wide
  * screen, and on a phone the header, the content and a drawer with the same places. Plainwrite gives it its wordmark, the places (`blocks.ts`) and the
  * person's menu; nothing here changes an address, and the screen alone decides what is drawn. In suite mode the launcher and the bell are given
- * as well (`launcher`, `notifications`).
+ * as well (`launcher`, `notifications`), and the avatar is the person's picture where core has one, their initials where it does not.
  */
 /** The browser's storage, or nothing where it is blocked: some browsers throw on the first touch of it. */
 function browserStorage(): Storage | undefined {
@@ -36,6 +36,7 @@ export function Frame({
   blocks,
   name,
   email,
+  avatarUrl,
   pageKind,
   launcher,
   notifications,
@@ -45,6 +46,8 @@ export function Frame({
   /** The person's name and address, for their menu. */
   name: string;
   email: string;
+  /** Their picture, of core's and already checked to be core's (`auth/core-links.ts`); without it the avatar is their initials (DESIGN.md §14). */
+  avatarUrl?: string | undefined;
   /** `home` or `project`: the sidebar is remembered for each kind. */
   pageKind: 'home' | 'project';
   launcher?: ReactNode;
@@ -66,6 +69,7 @@ export function Frame({
         <UserMenu
           name={name}
           email={email}
+          avatarUrl={avatarUrl}
           size="sm"
           items={[
             { label: 'Account', icon: 'user', href: '/account' },

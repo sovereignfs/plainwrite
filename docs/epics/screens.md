@@ -28,7 +28,10 @@ project tiles with build state (once 4.5) and drafts' count; page titles.
 places as data (`blocks.ts`, tested: home lists the projects, a project its collections, drafts with how many are ready, media, history, and for the owner
 settings, for an editor their own token). Each page draws itself in its frame (`HomeFrame`, `ProjectFrame`), so that a role changed by a hand-over is
 never shown a stale sidebar. Home lists each project with its drafts and the build its newest publish last said (`summaries`: Plainwrite's own records,
-so home asks GitHub nothing). The launcher and the bell are given only in suite mode (2.2, 9.1). The wordmark is `plainwrite.`, the suite's mark pattern, in
+so home asks GitHub nothing). The launcher and the bell are given only in suite mode (2.2, 9.1). The avatar is the person's picture where core has one, and the address
+is taken only when it is one on core's own origin (`src/auth/core-links.ts`, tested) — the one image a page shows from beyond this
+app, and the policy admits that origin for images alone (`src/security/csp.ts`, `proxy.ts`) — and their initials where it does not, which is every account
+of a Plainwrite that runs alone. The wordmark is `plainwrite.`, the suite's mark pattern, in
 `src/frame/Wordmark.module.css` as a link whose accessible name is the app's proper name while the mark itself is hidden from a reader. That name is written
 once, in `src/brand.ts`, and read from there by every other place that shows it — the auth cards, the manifest, the install prompts, what core and GitHub are
 told — held to that by `src/brand.test.ts`; and a page title is the page's own name and the app's, `%s · Plainwrite`, so a fixed page names itself while a

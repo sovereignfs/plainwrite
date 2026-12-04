@@ -17,6 +17,9 @@ How Plainwrite names itself, brought in line with the rest of the suite. Nothing
   other apps have it, where before every page's title said only "Plainwrite".
 - **The app's name is written once,** in `src/brand.ts`: the wordmark, the auth cards, the manifest, the install prompts and what core and GitHub are told
   all read it from there, and `src/brand.test.ts` refuses a change that gives the name in a slot of its own.
+- **The header's avatar shows the person's picture** where they have one through core, where before it always showed their initials. The address is taken
+  only when it is one on core's own origin, and the page's policy admits that origin for images and nothing else — running alone, where there is no core, a
+  page still loads no image from beyond itself.
 
 ## [0.1.0] - 2026-12-02
 

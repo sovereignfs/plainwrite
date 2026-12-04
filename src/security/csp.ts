@@ -9,8 +9,10 @@
  * - **Style elements** carry the nonce too. **Style attributes are allowed**: React's `style` props and the design system's overlays
  *   position things with them, and an attribute can change how something looks but cannot run anything.
  * - **Everything else is this origin's**: images (and `blob:`, for a picture a person is uploading; the repository's images are served by
- *   Plainwrite, §9), fonts, what the page fetches, the service worker and the manifest. No frames, no plugins, nobody may frame a page, and
- *   `<base>` cannot be changed.
+ *   Plainwrite, §9), fonts, what the page fetches, the service worker and the manifest. The **one** exception is core's own origin, in suite
+ *   mode, **for images alone**: the picture of the person core has, and the icons of the apps its launcher lists (§13.2, §14) — held to core's
+ *   origin by `src/auth/core-links.ts`, so nothing else a person or core names can be loaded. No frames, no plugins, nobody may frame a page,
+ *   and `<base>` cannot be changed.
  * - **Forms** go to this app and to core: signing out posts here, and the answer may send the browser on to core.
  * - **`upgrade-insecure-requests`** only over https: on `http://localhost` it would send the page's own requests to a port that does not
  *   speak https.
@@ -26,9 +28,17 @@ export interface PolicyOptions {
   readonly development: boolean;
   /** Core's origin when core is the way in, where signing out goes on to. */
   readonly core?: string | undefined;
+  /** Core's origin when core is the way in: the one place an image may come from beyond this app, for the person's picture and the launcher's icons. */
+  readonly imageOrigin?: string | undefined;
 }
 
-export function contentSecurityPolicy({ nonce, secure, development, core }: PolicyOptions): string {
+export function contentSecurityPolicy({
+  nonce,
+  secure,
+  development,
+  core,
+  imageOrigin,
+}: PolicyOptions): string {
   // `next dev`'s own overlay draws itself with inline `<style>` elements that cannot be given a nonce, and a nonce in the list would make
   // browsers ignore `'unsafe-inline'`, so in development it stands alone. The production policy is the one tested and shipped.
   const styles = development ? "'self' 'unsafe-inline'" : `'self' 'nonce-${nonce}'`;
@@ -38,7 +48,7 @@ export function contentSecurityPolicy({ nonce, secure, development, core }: Poli
     `style-src ${styles}`,
     `style-src-elem ${styles}`,
     "style-src-attr 'unsafe-inline'",
-    "img-src 'self' blob:",
+    `img-src 'self' blob:${imageOrigin ? ` ${imageOrigin}` : ''}`,
     "font-src 'self'",
     "connect-src 'self'",
     "worker-src 'self'",

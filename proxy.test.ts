@@ -38,6 +38,18 @@ describe('a page', () => {
     );
   });
 
+  it('lets an image come from core and from nowhere else, and only in suite mode', () => {
+    // The person's picture core has, and the launcher's icons: the one image from beyond this app (DESIGN.md §13.2, §14), held to core's origin.
+    vi.stubEnv('PLAINWRITE_CORE_URL', 'https://sovereign.example.com/base');
+    const hosted = ask('/').headers.get('content-security-policy') ?? '';
+    expect(directive(hosted, 'img-src')).toBe("img-src 'self' blob: https://sovereign.example.com");
+    // Alone, no other site's bytes can reach a page at all.
+    vi.unstubAllEnvs();
+    expect(directive(ask('/').headers.get('content-security-policy') ?? '', 'img-src')).toBe(
+      "img-src 'self' blob:",
+    );
+  });
+
   it('asks for https from then on, and only when the app is served over it', () => {
     expect(ask('/').headers.get('strict-transport-security')).toBeNull();
     vi.stubEnv('PLAINWRITE_URL', 'https://plainwrite.example.com');

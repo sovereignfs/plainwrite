@@ -144,7 +144,8 @@ Not used on screens: "repo" (repository), "commit" except in history and errors 
 
 ### 5.2 Access
 
-**Every page is sent with a Content-Security-Policy** with a nonce of its own, and nothing from another site; every response is told not to be
+**Every page is sent with a Content-Security-Policy** with a nonce of its own, and nothing from another site — with one exception, in suite mode
+and for images alone: a person's picture and the launcher's icons, which core's own origin serves (§13.2, §14). Every response is told not to be
 sniffed, framed or to say where a link was followed from (`Referrer-Policy: same-origin`), and over https to keep to https. A route that changes
 something checks `Origin`.
 
@@ -612,6 +613,10 @@ The proper name, `Plainwrite`, is what a screen reader is given in its place, wh
 ends with — `%s · Plainwrite`. A page whose name is only known once its data is read says the app's name alone, until that name is read for the title
 too, and so does the home, which sits in the root segment, where a page takes the layout's title and not its template. The name is written once, in
 `src/brand.ts`, and held to that by `src/brand.test.ts`.
+
+The avatar is the person's picture where core has one, and their initials where it does not, which is every account of a Plainwrite that runs alone.
+A picture is taken only as an address on core's own origin (`src/auth/core-links.ts`), since it is the one image a page shows from beyond this app
+— as are the launcher's icons — and the policy admits no other (§5.2).
 
 - **Home:** the person's projects, each with its site's build state and its drafts' count.
 - **A project:** the sidebar lists its collections, _Drafts_ (with how many are ready), _Media_, _History_ and, for the owner, _Settings_. The top of
