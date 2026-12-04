@@ -13,6 +13,7 @@ import { signOut } from '@/app/actions';
 import { app } from '@/src/brand';
 import { forgetKept } from '@/src/drafts/autosave';
 import { withActive } from './blocks';
+import { forgetApps } from './launcher-apps';
 import { Wordmark } from './Wordmark';
 
 /**
@@ -77,9 +78,11 @@ export function Frame({
             {
               label: 'Sign out',
               icon: 'log-out',
-              // What this browser kept of unsaved text is the person's: it goes with them.
+              // What this browser kept is the person's, not the device's: their unsaved text, and the apps of the
+              // instance they may open. Both go with them.
               onSelect: () => {
                 forgetKept(browserStorage());
+                forgetApps(browserStorage());
                 void signOut();
               },
               destructive: true,

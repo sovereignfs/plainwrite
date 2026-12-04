@@ -4,9 +4,17 @@ What changed in each version of Plainwrite, newest first, in the form of [Keep a
 versions follow [semver](https://semver.org/). A version's section is written in the change that sets the version, dated that day, and
 becomes its GitHub release's notes (RELEASING.md).
 
-## [0.1.1] - 2026-12-03
+## [0.2.0] - 2026-12-04
 
-How Plainwrite names itself, brought in line with the rest of the suite. Nothing to change to upgrade: no setting, port or path moves.
+How Plainwrite presents itself, in a browser and on an instance: its own wordmark and page titles, the person's picture in the header, and the suite's
+launcher. Nothing to change to upgrade: no setting, port or path moves. It asks Sovereign for nothing it did not ask before.
+
+### Added
+
+- **The launcher of the apps you may open,** on an instance: what Sovereign says you may open, at the right of the header on a wide screen, opening with no
+  network from what your device kept of them and gone when you sign out. Running on its own there is nothing to list, so nothing is drawn. Sovereign needs to
+  be 0.141.0 or later to list anything; before that the launcher has nothing to show. Only an app's name, an address to open over http(s) and an icon from
+  Sovereign's own address are ever drawn, and Plainwrite leaves itself out of its own launcher.
 
 ### Fixed
 

@@ -12,6 +12,7 @@ import { tokenDeps } from '@/src/tokens/server';
 import { homeBlocks, projectBlocks } from './blocks';
 import { Bell, type BellItem } from './Bell';
 import { Frame } from './Frame';
+import { Launcher } from './Launcher';
 
 /**
  * The two frames a signed-in page is drawn in (DESIGN.md §14): **home's**, with the person's projects, and **a project's**, with its collections,
@@ -33,6 +34,12 @@ const moment = new Intl.DateTimeFormat('en-GB', {
 function avatarOf(user: Awaited<ReturnType<typeof userOfSession>>): string | undefined {
   const core = getConfig().signIn.core;
   return core ? pictureOf(user.picture, core.url) : undefined;
+}
+
+/** The suite's launcher, in suite mode where there is an instance to ask; alone there is nothing to launch, and the header has no launcher (§13.2). */
+function launcherOf(personId: string): ReactNode {
+  const core = getConfig().signIn.core;
+  return core ? <Launcher accountId={personId} core={core.url} /> : undefined;
 }
 
 /** The person's own notices for the bell, in words. */
@@ -61,6 +68,7 @@ export async function HomeFrame({ from, children }: { from: string; children: Re
       name={user.name ?? user.email ?? ''}
       email={user.email ?? ''}
       avatarUrl={avatarOf(user)}
+      launcher={launcherOf(person.id)}
       notifications={<Bell items={await bellOf(person.id)} />}
     >
       {children}
@@ -108,6 +116,7 @@ export async function ProjectFrame({
       name={user.name ?? user.email ?? ''}
       email={user.email ?? ''}
       avatarUrl={avatarOf(user)}
+      launcher={launcherOf(person.id)}
       notifications={<Bell items={await bellOf(person.id)} />}
     >
       {children}

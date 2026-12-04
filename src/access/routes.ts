@@ -143,6 +143,12 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'route',
+    address: '/api/account/apps',
+    who: 'signed-in',
+    note: 'The apps the signed-in person may open, for the header’s launcher; 404 running alone.',
+  },
+  {
+    kind: 'route',
     address: '/api/auth/[...all]',
     who: 'public',
     note: 'better-auth on @sovereignfs/auth, which checks its own sessions, origins and rate limits.',

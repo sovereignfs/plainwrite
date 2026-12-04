@@ -561,6 +561,7 @@ So history says who wrote each change and whose access pushed it. Without a comm
 | Sign-in                  | Core only (suite mode)                                         | Local accounts                     |
 | Finding people to invite | An email address, and core's directory by name                 | An email address                   |
 | Notices                  | Plainwrite's bell, and core's bell (`notifications:send`)      | Plainwrite's bell                  |
+| The apps to open         | Core's list, in the header's launcher                          | Nothing                            |
 | Email                    | Core's (`email:send`) for accounts; Plainwrite's for addresses | Plainwrite's (`PLAINWRITE_SMTP_*`) |
 | Export, account deleted  | A line on the person's activity page (`activity:write`)        | Nothing                            |
 
@@ -617,6 +618,14 @@ too, and so does the home, which sits in the root segment, where a page takes th
 The avatar is the person's picture where core has one, and their initials where it does not, which is every account of a Plainwrite that runs alone.
 A picture is taken only as an address on core's own origin (`src/auth/core-links.ts`), since it is the one image a page shows from beyond this app
 — as are the launcher's icons — and the policy admits no other (§5.2).
+
+The launcher, in suite mode, is core's list of the apps this person may open, asked **as the person themselves** with their own refresh token — the one
+`offline_access` was asked for — at `GET /api/account/apps`, which is not found running alone, since there is no instance to ask. What comes back is held to
+what a page may draw: a name cut to a line, an address to open only over http(s), an icon only from core's own origin, and Plainwrite itself left out of its
+own launcher (`src/frame/launcher-apps.ts`, tested both from core and from the device). The list is kept on the device per account, so the launcher opens with
+no network, and is forgotten when the person signs out, as their unsaved text is. A call that fails changes nothing but the call — core out of reach, a core
+that lists no apps, a person with no token for it yet — leaving what the device had, and with nothing to draw, nothing is drawn (§5.3). The frame draws no
+launcher on a phone.
 
 - **Home:** the person's projects, each with its site's build state and its drafts' count.
 - **A project:** the sidebar lists its collections, _Drafts_ (with how many are ready), _Media_, _History_ and, for the owner, _Settings_. The top of

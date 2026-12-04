@@ -28,7 +28,11 @@ project tiles with build state (once 4.5) and drafts' count; page titles.
 places as data (`blocks.ts`, tested: home lists the projects, a project its collections, drafts with how many are ready, media, history, and for the owner
 settings, for an editor their own token). Each page draws itself in its frame (`HomeFrame`, `ProjectFrame`), so that a role changed by a hand-over is
 never shown a stale sidebar. Home lists each project with its drafts and the build its newest publish last said (`summaries`: Plainwrite's own records,
-so home asks GitHub nothing). The launcher and the bell are given only in suite mode (2.2, 9.1). The avatar is the person's picture where core has one, and the address
+so home asks GitHub nothing). The bell is given whatever the way in, and the launcher only in suite mode (2.2, 9.1): `GET /api/account/apps` asks core as the
+signed-in person, with their own refresh token, and `launcher-apps.ts` holds the answer to what a page may draw — a name cut to a line, an address to open
+only over http(s), an icon only from core's own origin, and Plainwrite itself left out of its own launcher — kept on the device per account so the launcher
+opens with no network, and forgotten when the person signs out; a core that cannot answer changes nothing but that call, and a Plainwrite that runs alone is
+not found at that address and draws no launcher (`e2e/launcher.spec.ts`, `launcher-apps.test.ts`). The avatar is the person's picture where core has one, and the address
 is taken only when it is one on core's own origin (`src/auth/core-links.ts`, tested) — the one image a page shows from beyond this
 app, and the policy admits that origin for images alone (`src/security/csp.ts`, `proxy.ts`) — and their initials where it does not, which is every account
 of a Plainwrite that runs alone. The wordmark is `plainwrite.`, the suite's mark pattern, in
