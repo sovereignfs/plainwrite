@@ -323,6 +323,14 @@ body {
   border: 0;
 }
 
+/* A page of tiles, the home: the design system's container gives it the launcher's width and gutter, and this only the space between its
+   heading and its grid. */
+.tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-4);
+}
+
 /* Pages that need more room than a page of text: an entry has two columns. (The frame's wordmark is `src/frame/Wordmark.module.css`.) */
 .page-wide {
   max-width: 72rem;

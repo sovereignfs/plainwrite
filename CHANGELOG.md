@@ -19,7 +19,7 @@ setting, port or path moves. It asks Sovereign for nothing it did not ask before
 
 ### Changed
 
-- **The home shows your projects as tiles, as Sovereign's launcher shows its apps:** a dashed tile first to start a new project, each
+- **The home shows your projects as tiles, as Sovereign's launcher shows its apps, and as wide as it:** a dashed tile first to start a new project, each
   project's drafts and build on its tile, and your role in it beneath. The line saying who you are signed in as is gone; your name is at the top of the
   avatar's menu.
 
