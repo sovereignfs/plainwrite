@@ -61,6 +61,18 @@ export async function fillSignUp(
   }).toPass({ timeout: 15_000 });
 }
 
+/**
+ * That the page is the home of the person named: the _Projects_ heading, and their name at the top of the avatar's menu, which is where the
+ * frame says who is signed in. The menu is closed again before it returns.
+ */
+export async function atHomeAs(page: Page, name: string): Promise<void> {
+  await expect(page.getByRole('heading', { name: 'Projects', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Account', exact: true }).click();
+  await expect(page.getByText(name, { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeHidden();
+}
+
 /** Chooses an entry of the avatar's menu, at the right of the frame's header: Account, Security or Sign out. */
 export async function fromMenu(
   page: Page,

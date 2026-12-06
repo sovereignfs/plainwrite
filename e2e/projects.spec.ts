@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import {
   addressHeaders,
+  atHomeAs,
   fillSignUp,
   newEmail,
   PASSWORD,
@@ -14,7 +15,7 @@ async function signUp(page: Page, name: string) {
   await page.goto('/sign-up');
   await fillSignUp(page, { name, email: newEmail(name.toLowerCase()), password: PASSWORD });
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByText(`Signed in as ${name}.`)).toBeVisible();
+  await atHomeAs(page, name);
 }
 
 /** Fills a box until it holds what was typed: React sets it back to its state when the page hydrates. */

@@ -7,6 +7,7 @@ import {
 } from '@playwright/test';
 import {
   addressHeaders,
+  atHomeAs,
   fillSignUp,
   newEmail,
   PASSWORD,
@@ -66,7 +67,7 @@ test('an owner invites someone, who makes an account and joins by the link', asy
   const violations = await recordViolations(page);
   await page.goto('/sign-up');
   await createAccount(page, 'Asha', newEmail('asha'));
-  await expect(page.getByText('Signed in as Asha.')).toBeVisible();
+  await atHomeAs(page, 'Asha');
   await newProject(page, 'Secret site');
 
   const email = newEmail('ben');
@@ -112,8 +113,9 @@ test('an owner invites someone, who makes an account and joins by the link', asy
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Saved.')).toBeVisible();
   await ben.page.goto('/');
+  // The role is the tag beneath the tile's divider, in lower case as core's launcher writes its tags.
   await expect(ben.page.getByRole('main').getByRole('link', { name: /Secret site/ })).toContainText(
-    'Editor',
+    'editor',
   );
   await ben.context.close();
 
@@ -138,7 +140,7 @@ test('a project has its owner, an editor and a contributor, and nobody else reac
 }) => {
   await page.goto('/sign-up');
   await createAccount(page, 'Asha', newEmail('asha'));
-  await expect(page.getByText('Signed in as Asha.')).toBeVisible();
+  await atHomeAs(page, 'Asha');
   await newProject(page, 'Field notes');
   const project = new URL(page.url()).pathname.replace(/\/settings$/, '');
 
@@ -199,7 +201,7 @@ test.describe('with mail', () => {
     await createAccount(page, 'Asha', owner);
     await expect(page.getByText(`We have sent a link to ${owner}`)).toBeVisible();
     await page.goto(await mailedLink(request, owner, 1));
-    await expect(page.getByText('Signed in as Asha.')).toBeVisible();
+    await atHomeAs(page, 'Asha');
     await newProject(page, 'Field notes');
 
     const email = newEmail('invited');

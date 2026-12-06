@@ -630,7 +630,8 @@ no network, and is forgotten when the person signs out, as their unsaved text is
 that lists no apps, a person with no token for it yet — leaving what the device had, and with nothing to draw, nothing is drawn (§5.3). The frame draws no
 launcher on a phone.
 
-- **Home:** the person's projects, each with its site's build state and its drafts' count.
+- **Home:** the person's projects as tiles, laid out as core's launcher lays out apps: a dashed tile first that makes a new
+  project, and on each project's tile its site's build state, its drafts' count and, beneath the divider, the person's role.
 - **A project:** the sidebar lists its collections, _Drafts_ (with how many are ready), _Media_, _History_ and, for the owner, _Settings_. The top of
   the page shows the head commit's build state and the site's link.
 - **A collection:** its entries as a list (the `summary` fields, sorted as `sort` says), with a draft's mark on those that have one, a filter by

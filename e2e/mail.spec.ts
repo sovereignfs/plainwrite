@@ -1,5 +1,13 @@
 import { expect, type APIRequestContext } from '@playwright/test';
-import { fillSignUp, newEmail, PASSWORD, recordViolations, test, fromMenu } from './helpers.ts';
+import {
+  atHomeAs,
+  fillSignUp,
+  fromMenu,
+  newEmail,
+  PASSWORD,
+  recordViolations,
+  test,
+} from './helpers.ts';
 import { PORTS } from './ports.ts';
 
 /**
@@ -40,7 +48,7 @@ test('a person confirms their address, and resets a forgotten password by the li
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByText(`We have sent a link to ${email}`)).toBeVisible();
   await page.goto(await linkMailedTo(request, email, 1));
-  await expect(page.getByText('Signed in as Mo.')).toBeVisible();
+  await atHomeAs(page, 'Mo');
   await fromMenu(page, 'Sign out');
   await expect(page).toHaveURL(/\/sign-in/);
 
@@ -72,7 +80,7 @@ test('a person confirms their address, and resets a forgotten password by the li
     await expect(page.getByLabel('Email')).toHaveValue(email, { timeout: 1_000 });
   }).toPass({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByText('Signed in as Mo.')).toBeVisible();
+  await atHomeAs(page, 'Mo');
 
   // The link is good once.
   await page.goto(link);

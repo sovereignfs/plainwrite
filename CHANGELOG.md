@@ -7,8 +7,8 @@ becomes its GitHub release's notes (RELEASING.md).
 ## [0.2.0] - 2026-12-04
 
 How Plainwrite presents itself, in a browser and on an instance: its own wordmark and page titles, the person's picture in the header, the suite's
-launcher, and a page with nothing at it drawn in the frame like every other page. Nothing to change to upgrade: no setting, port or path moves. It asks
-Sovereign for nothing it did not ask before.
+launcher, the projects as tiles on the home, and a page with nothing at it drawn in the frame like every other page. Nothing to change to upgrade: no
+setting, port or path moves. It asks Sovereign for nothing it did not ask before.
 
 ### Added
 
@@ -16,6 +16,12 @@ Sovereign for nothing it did not ask before.
   network from what your device kept of them and gone when you sign out. Running on its own there is nothing to list, so nothing is drawn. Sovereign needs to
   be 0.141.0 or later to list anything; before that the launcher has nothing to show. Only an app's name, an address to open over http(s) and an icon from
   Sovereign's own address are ever drawn, and Plainwrite leaves itself out of its own launcher.
+
+### Changed
+
+- **The home shows your projects as tiles, as Sovereign's launcher shows its apps:** a dashed tile first to start a new project, each
+  project's drafts and build on its tile, and your role in it beneath. The line saying who you are signed in as is gone; your name is at the top of the
+  avatar's menu.
 
 ### Fixed
 

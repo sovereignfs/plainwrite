@@ -49,7 +49,8 @@ body {
   align-self: stretch;
 }
 
-/* The person's projects, one under another on a phone and side by side where there is room. */
+/* The person's projects in a list of the account page's, one under another on a phone and side by side where there is room. The home lays its
+   projects out as tiles, in the design system's grid. */
 .projects {
   list-style: none;
   margin: 0;
