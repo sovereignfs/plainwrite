@@ -160,7 +160,16 @@ test('journey 2: a person writes a post with a photo and publishes it as one com
   await page.getByRole('main').getByRole('link', { name: 'Posts', exact: true }).first().click();
   await page.getByRole('main').getByRole('button', { name: 'New entry' }).click();
   await expect(page).toHaveURL(/\/drafts\/[^/]+$/);
+  // A new entry is called so until it has a title, and then the page's heading is its title, as it is typed.
+  await expect(page.getByRole('heading', { name: 'New entry', level: 1 })).toBeVisible();
   await fill(page.getByLabel('Title'), 'Two Photos');
+  await expect(page.getByRole('heading', { name: 'Two Photos', level: 1 })).toBeVisible();
+  // What is done less often is under More: a new entry has no file yet to rename or delete.
+  await page.getByRole('button', { name: 'More' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Discard draft' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Rename file…' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menuitem', { name: 'Discard draft' })).toBeHidden();
   await typeBody(page, 'Here is a photo.\n');
 
   // A photo goes into the project's library, and from there into the post.

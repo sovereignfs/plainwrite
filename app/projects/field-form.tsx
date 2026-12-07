@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Button,
   Checkbox,
@@ -81,6 +81,7 @@ interface Context {
   readonly references: References;
   readonly imagePicker: ImagePicker | undefined;
   readonly disabled: boolean;
+  readonly prominent: boolean;
 }
 
 export interface FieldFormProps {
@@ -96,6 +97,11 @@ export interface FieldFormProps {
   references?: References;
   imagePicker?: ImagePicker;
   disabled?: boolean;
+  /**
+   * The fields are the entry's title (`titleFieldOf`): a text of one line is drawn large, in a box that grows as it wraps rather than
+   * scrolling sideways, and takes no line break, which a title has none of.
+   */
+  prominent?: boolean;
 }
 
 /** The form: a field's control for each shown field, in the model's order. */
@@ -109,8 +115,9 @@ export function FieldForm({
   references = {},
   imagePicker,
   disabled = false,
+  prominent = false,
 }: FieldFormProps) {
-  const context: Context = { problems, revealAll, references, imagePicker, disabled };
+  const context: Context = { problems, revealAll, references, imagePicker, disabled, prominent };
   return (
     <div className="field-form">
       <Fields
@@ -173,6 +180,34 @@ function messageFor(
 }
 
 const asText = (control: Control): string => (typeof control === 'string' ? control : '');
+
+/**
+ * Holds a growing box's height to its words when its width changes, too. The design system's `Textarea` measures it only when its value
+ * changes, and a page first drawn at another width (the frame lays a phone out as a desktop until it knows) leaves the title as tall as the
+ * narrow box it was measured in.
+ */
+function Prominent({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const area = box.current?.querySelector('textarea');
+    if (!box.current || !area) return;
+    let width = 0;
+    const observer = new ResizeObserver(([seen]) => {
+      const now = seen?.contentRect.width ?? 0;
+      if (now === width) return;
+      width = now;
+      area.style.height = 'auto';
+      area.style.height = `${area.scrollHeight}px`;
+    });
+    observer.observe(box.current);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={box} className="field-prominent-box">
+      {children}
+    </div>
+  );
+}
 const asItems = (control: Control): readonly string[] => (Array.isArray(control) ? control : []);
 const asGroup = (control: Control): Controls =>
   typeof control === 'object' && !Array.isArray(control) ? (control as Controls) : {};
@@ -218,6 +253,21 @@ function FieldControl({
                 value={asText(control)}
                 onChange={(event) => onChange(event.target.value)}
               />
+            ) : context.prominent ? (
+              <Prominent>
+                <Textarea
+                  {...props}
+                  autoGrow
+                  rows={1}
+                  className="field-prominent"
+                  disabled={disabled}
+                  value={asText(control)}
+                  onChange={(event) => onChange(event.target.value.replace(/[\r\n]+/gu, ' '))}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') event.preventDefault();
+                  }}
+                />
+              </Prominent>
             ) : (
               <Input
                 {...props}

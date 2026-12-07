@@ -87,6 +87,11 @@ below, saved as the person types (the state is said: saved, saving, unsaved, som
 rename, a deletion, the file's path and the blob it began from. A draft in conflict says so with the way to settle it; the text kept in the browser is
 offered back. Written end to end on a phone's width in the journeys.
 
+**Since:** the entry's heading is its title as it is typed (`titleFieldOf`), beneath the way back to the project and the collection, and the
+top of the page — whether it is saved, _Publish_ or _Mark ready_, and _More_ with the rename (in a dialog), _Discard draft_ and the deletion —
+is held there as the page scrolls. The title is drawn large above the body (the field form's `prominent`), the other fields beside it, and the
+file's path and the blob the draft began from in a _File_ section beneath them.
+
 #### ✅ 8.4 — Publish, conflicts and history
 
 **Goal:** the publish dialog, its progress, the conflict screen and the project's history. **Design:** §10, §14. **Depends on:** 8.3, 7.4, 7.5.

@@ -5,6 +5,7 @@ import { may } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
 import { getDatabase } from '@/src/db/boot';
 import { getDraft } from '@/src/drafts/store';
+import { titleFieldOf } from '@/src/entries/filename';
 import { viewEntries } from '@/src/entries/service';
 import { viewLibrary } from '@/src/media/service';
 import { styleOf } from '@/src/media/reference';
@@ -30,7 +31,7 @@ function referencedBy(fields: readonly Field[]): string[] {
   );
 }
 
-/** An entry (DESIGN.md §14): the person's draft of it, in the form and the editor. */
+/** An entry (DESIGN.md §14): the person's draft of it, in the form and the editor, which draws the page's heading as its title is typed. */
 export default async function DraftPage({
   params,
 }: {
@@ -92,9 +93,9 @@ export default async function DraftPage({
   return (
     <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
       <Page>
-        <PageHeader title={collection.label ?? collection.name} />
         <EntryEditor
           projectId={project.id}
+          projectName={project.name}
           keptBy={person.id}
           draft={{
             id: draft.id,
@@ -112,6 +113,7 @@ export default async function DraftPage({
             label: collection.label ?? collection.name,
             fields: collection.fields,
           }}
+          titleField={titleFieldOf(collection)}
           basisPath={basisPathOf(draft, collection)}
           library={library.status === 'listed' ? library.items : []}
           style={site.site.media ? styleOf(site.site.media) : 'relative'}

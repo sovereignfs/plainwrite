@@ -415,7 +415,11 @@ form.stack > div {
   gap: var(--sv-space-2);
 }
 
-/* An entry: the body and the fields side by side on a desktop (the fields in a right column), one over the other on a phone. */
+/*
+ * An entry: its heading and acts at the top, held there as the page scrolls (the frame's content is what scrolls, so the top of the box is
+ * just under the frame's header); beneath, the title and the body, and beside them on a desktop the other fields and the file, one over the
+ * other on a phone.
+ */
 .entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -423,15 +427,40 @@ form.stack > div {
   min-width: 0;
 }
 
-.entry-head {
+.entry-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  /* One column no wider than the page: the heading's title gives way, with an ellipsis, to the acts beside it. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-1);
+  padding-block: var(--sv-space-2);
+  background: var(--sv-color-surface);
+  border-block-end: 1px solid var(--sv-color-border);
+}
+
+/* The way back, and whether the entry is saved, on one line above the heading: the heading's row keeps room for the title. */
+.entry-trail {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
+  gap: var(--sv-space-1) var(--sv-space-3);
+}
+
+.entry-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
   gap: var(--sv-space-2);
 }
 
-.entry-head p {
+.entry-status {
   margin: 0;
+  color: var(--sv-color-text-muted);
+  font-size: var(--sv-font-size-sm);
 }
 
 .entry-columns {
@@ -445,37 +474,58 @@ form.stack > div {
     grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
     align-items: start;
   }
-
-  .entry-fields {
-    order: 2;
-  }
 }
 
+.entry-main,
+.entry-side,
 .entry-body,
-.entry-fields {
+.entry-fields,
+.entry-file {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: var(--sv-space-3);
   min-width: 0;
 }
 
+.entry-main,
+.entry-side {
+  gap: var(--sv-space-5);
+}
+
 .entry-body h2,
-.entry-fields h2 {
+.entry-fields h2,
+.entry-file h2 {
   margin: 0;
   font-size: var(--sv-font-size-md);
 }
 
-.entry-acts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sv-space-2);
+.entry-file p {
+  margin: 0;
+}
+
+/* The entry's field forms are a column, not the row a page's form is. */
+form.entry-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The entry's title, above its body: large, and as tall as its words. */
+.entry .field-prominent {
+  font-size: var(--sv-font-size-2xl);
+  font-weight: var(--sv-font-weight-semibold);
+  line-height: 1.25;
 }
 
 .entry-rename {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-3);
+}
+
+.entry-rename-acts {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
   gap: var(--sv-space-2);
 }
 

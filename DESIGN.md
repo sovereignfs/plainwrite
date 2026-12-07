@@ -652,8 +652,10 @@ launcher on a phone.
 - **A collection:** its entries in a table as the project's page has them — title and file, a column for each other `summary` field, date and
   where each stands, with drafts of new entries among them — in the order `sort` gives until a column is chosen; a filter by text, and _New
   entry_ at the top.
-- **An entry:** the field form and the body editor side by side on a desktop (form in a right column), stacked on a phone; _Publish_ (editors) or
-  _Mark ready_ (contributors); _Discard draft_; the file's path and its last commit.
+- **An entry:** its title as the page's heading as it is typed, beneath the way back to its project and collection; held at the top as the page
+  scrolls, whether it is saved, _Publish_ (editors) or _Mark ready_ (contributors), and _More_ (rename the file, _Discard draft_, delete the entry).
+  Beneath, the title large and the body editor, with the other fields and the file's path and the blob its draft began from beside them on a
+  desktop (in a right column), stacked on a phone.
 - **Media:** the library, as a grid: every member browses it, editors and owners upload, and each file says whether it is on the site yet.
 - **Publish:** a dialog with what will be committed (files added, changed, removed, media) and the message; then progress, then the build state.
 - **Conflicts:** §10.2's screen.

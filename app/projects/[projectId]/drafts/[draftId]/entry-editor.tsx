@@ -2,12 +2,25 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { Alert, Badge, Button, ConfirmDialog, FormField, Input } from '@sovereignfs/ui';
+import {
+  Alert,
+  Badge,
+  Breadcrumb,
+  Button,
+  ConfirmDialog,
+  Dialog,
+  FormField,
+  Icon,
+  Input,
+  Menu,
+  PageHeader,
+  type MenuEntry,
+} from '@sovereignfs/ui';
 import { BodyEditor } from '@/src/editor/body-editor';
 import { imageMarkdown, imageSource } from '@/src/editor/body';
 import { LibraryPicker, libraryImagePicker } from '@/src/editor/library-picker';
 import { useAutosave } from '@/src/drafts/use-autosave';
-import { currentValues, type Controls } from '@/src/entries/form';
+import { currentValues, type Control, type Controls } from '@/src/entries/form';
 import type { LibraryItem } from '@/src/media/library';
 import { referenceTo, type ReferenceStyle } from '@/src/media/reference';
 import type { Field } from '@/src/site/schema';
@@ -36,6 +49,8 @@ export interface DraftView {
 
 export interface EntryEditorProps {
   readonly projectId: string;
+  /** The project's name, the first step of the way back above the entry's title. */
+  readonly projectName: string;
   /** The acting person's id: unsaved text kept in this browser is offered back to them alone. */
   readonly keptBy: string;
   readonly draft: DraftView;
@@ -44,6 +59,8 @@ export interface EntryEditorProps {
     readonly label: string;
     readonly fields: readonly Field[];
   };
+  /** The field the entry's title is written in (`titleFieldOf`): drawn large above the body, and the page's heading as it is typed. */
+  readonly titleField: string | undefined;
   /** The path the draft's references are written from (`basisPathOf`). */
   readonly basisPath: string;
   readonly library: readonly LibraryItem[];
@@ -68,16 +85,21 @@ const STATUS_WORDS = {
   error: 'Not saved',
 } as const;
 
+const asText = (control: Control | undefined): string =>
+  typeof control === 'string' ? control : '';
+
 const stem = (path: string | null): string | undefined => {
   const name = path?.split('/').pop();
   return name ? name.replace(/\.[^.]+$/u, '') : undefined;
 };
 
 /**
- * **An entry** (DESIGN.md §14): the field form and the body editor, side by side on a desktop and one over the other on a phone, saved as the
- * person types (`use-autosave.ts`). Over it: the file's path and where it came from, whether it is saved, _Publish_ (editors and owners) or
- * _Mark ready_, _Discard draft_, a rename and a deletion. A newer draft by someone else is shown beside the person's own text, which is kept
- * until they choose. Where the draft is taken from the database again (their choice of the other's, or a plan), the editor starts afresh on it.
+ * **An entry** (DESIGN.md §14), saved as the person types (`use-autosave.ts`). Its heading is the entry's title as it is typed, beneath the way
+ * back to its project and collection, and beside it, held at the top as the page scrolls, whether it is saved, _Publish_ (editors and owners)
+ * or _Mark ready_, and _More_: a rename, _Discard draft_ and a deletion. Beneath: the title large, the body, and beside them on a desktop (one
+ * over the other on a phone) the other fields and the file's path and where it came from. A newer draft by someone else is shown beside the
+ * person's own text, which is kept until they choose. Where the draft is taken from the database again (their choice of the other's, or a
+ * plan), the editor starts afresh on it.
  */
 export function EntryEditor(props: EntryEditorProps) {
   const [draft, setDraft] = useState(props.draft);
@@ -91,9 +113,11 @@ export function EntryEditor(props: EntryEditorProps) {
 
 function Editor({
   projectId,
+  projectName,
   keptBy,
   draft,
   collection,
+  titleField,
   basisPath,
   library,
   style,
@@ -112,8 +136,10 @@ function Editor({
   const [body, setBody] = useState(draft.body ?? '');
   const [ready, setReady] = useState(draft.ready);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | undefined>();
-  const [confirming, setConfirming] = useState<'discard' | 'delete' | undefined>();
+  const [confirming, setConfirming] = useState<'discard' | 'delete' | 'rename' | undefined>();
+  const [menuOpen, setMenuOpen] = useState(false);
   const [renaming, setRenaming] = useState(draft.newPath ?? draft.path ?? '');
+  const [renameProblem, setRenameProblem] = useState<string | undefined>();
   const [pending, start] = useTransition();
 
   const autosave = useAutosave(
@@ -149,27 +175,132 @@ function Editor({
   };
   const stale = status === 'stale';
 
+  const typed = titleField === undefined ? '' : asText(form.controls[titleField]).trim();
+  const heading =
+    typed ||
+    (draft.kind === 'create' ? 'New entry' : (stem(draft.newPath ?? draft.path) ?? 'Entry'));
+  const renamable = draft.kind !== 'create' && draft.kind !== 'delete';
+  const more: MenuEntry[] = [
+    ...(renamable
+      ? [
+          {
+            label: 'Rename file…',
+            onSelect: () => {
+              setRenaming(draft.newPath ?? draft.path ?? '');
+              setRenameProblem(undefined);
+              setConfirming('rename');
+            },
+          },
+        ]
+      : []),
+    ...(canDiscard
+      ? [{ label: 'Discard draft', destructive: true, onSelect: () => setConfirming('discard') }]
+      : []),
+    ...(renamable
+      ? [{ label: 'Delete entry', destructive: true, onSelect: () => setConfirming('delete') }]
+      : []),
+  ];
+  const fieldForm = (shown: readonly Field[], prominent: boolean) => (
+    <form className="entry-form" noValidate onSubmit={(event) => event.preventDefault()}>
+      <FieldForm
+        fields={shown}
+        start={form.start}
+        controls={form.controls}
+        onChange={(controls) => change(controls, body)}
+        problems={form.problems}
+        revealAll={status !== 'saved'}
+        references={references}
+        imagePicker={imagePicker}
+        disabled={draft.kind === 'delete'}
+        prominent={prominent}
+      />
+    </form>
+  );
+  const titled = fields.filter((field) => field.name === titleField);
+  const others = fields.filter((field) => field.name !== titleField);
+
   return (
     <div className="entry">
-      <div className="entry-head">
-        <p className="entry-path">
-          {draft.kind === 'create' ? 'A new entry' : draft.path}{' '}
-          {draft.kind === 'move' && draft.newPath ? <>→ {draft.newPath}</> : null}
-          {basedOn ? <span className="entry-based"> · from {basedOn.slice(0, 7)}</span> : null}
-        </p>
-        <p role="status" className={`entry-status entry-status-${status}`}>
-          {STATUS_WORDS[status]}
-          {ready ? (
-            <>
-              {' '}
-              <Badge variant="status" status="active" uppercase={false}>
-                Ready for review
-              </Badge>
-            </>
-          ) : null}
-        </p>
+      <div className="entry-top">
+        <div className="entry-trail">
+          <Breadcrumb
+            aria-label="Where this entry is"
+            items={[
+              { label: projectName, href: base },
+              { label: collection.label, href: home },
+            ]}
+          />
+          <p role="status" className={`entry-status entry-status-${status}`}>
+            {STATUS_WORDS[status]}
+            {ready ? (
+              <>
+                {' '}
+                <Badge variant="status" status="active" uppercase={false}>
+                  Ready for review
+                </Badge>
+              </>
+            ) : null}
+          </p>
+        </div>
+        <PageHeader
+          title={heading}
+          action={
+            <div className="entry-bar">
+              {canPublish ? (
+                <PublishDialog
+                  projectId={projectId}
+                  draftIds={[draft.id]}
+                  beforeOpen={settled}
+                  disabled={stale}
+                />
+              ) : (
+                <Button
+                  type="button"
+                  disabled={pending || stale}
+                  onClick={() =>
+                    start(async () => {
+                      await settled();
+                      const done = await markReadyAction(projectId, draft.id, !ready);
+                      if (done.ok) {
+                        setReady(!ready);
+                        setNotice({
+                          ok: true,
+                          text: ready
+                            ? 'No longer marked ready.'
+                            : 'Marked ready: the project’s editors are told.',
+                        });
+                      } else setNotice({ ok: false, text: done.error });
+                    })
+                  }
+                >
+                  {ready ? 'Not ready after all' : 'Mark ready'}
+                </Button>
+              )}
+              {more.length > 0 ? (
+                <Menu
+                  aria-label="More for this entry"
+                  open={menuOpen}
+                  onClose={() => setMenuOpen(false)}
+                  align="right"
+                  items={more}
+                  trigger={
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      aria-label="More"
+                      aria-haspopup="menu"
+                      aria-expanded={menuOpen}
+                      onClick={() => setMenuOpen((open) => !open)}
+                    >
+                      <Icon name="ellipsis-vertical" size="sm" aria-hidden />
+                    </Button>
+                  }
+                />
+              ) : null}
+            </div>
+          }
+        />
       </div>
-
       {draft.kind === 'delete' ? (
         <Alert variant="warning" heading="This draft deletes the entry">
           Publishing it removes the file from the site.{' '}
@@ -262,101 +393,79 @@ function Editor({
       {notice ? <Alert variant={notice.ok ? 'success' : 'error'}>{notice.text}</Alert> : null}
 
       <div className="entry-columns">
-        <section className="entry-body" aria-label="Body">
-          <h2>Body</h2>
-          <BodyEditor
-            value={body}
-            onChange={onBody}
-            format={draft.format}
-            label={`Body of ${collection.label}`}
-            readOnly={draft.kind === 'delete'}
-            imageSrc={imageSource(projectId, library, basisPath)}
-          />
-          <details className="entry-library">
-            <summary>Add an image from the library</summary>
-            <LibraryPicker
-              projectId={projectId}
-              items={library}
-              canUpload={canUpload}
-              placement={placement}
-              pickLabel="Add"
-              onPick={(item) => {
-                const reference = referenceFor(item);
-                if (reference === undefined) {
-                  setNotice({
-                    ok: false,
-                    text: `${item.name} cannot be referred to from this entry with the site’s reference style.`,
-                  });
-                  return;
-                }
-                onBody(imageMarkdown(body, reference, item.name));
-              }}
+        <div className="entry-main">
+          {titled.length > 0 ? fieldForm(titled, true) : null}
+          <section className="entry-body" aria-label="Body">
+            <h2>Body</h2>
+            <BodyEditor
+              value={body}
+              onChange={onBody}
+              format={draft.format}
+              label={`Body of ${collection.label}`}
+              readOnly={draft.kind === 'delete'}
+              imageSrc={imageSource(projectId, library, basisPath)}
             />
-          </details>
-        </section>
-        <section className="entry-fields" aria-label="Fields">
-          <h2>Fields</h2>
-          <form noValidate onSubmit={(event) => event.preventDefault()}>
-            <FieldForm
-              fields={fields}
-              start={form.start}
-              controls={form.controls}
-              onChange={(controls) => change(controls, body)}
-              problems={form.problems}
-              revealAll={status !== 'saved'}
-              references={references}
-              imagePicker={imagePicker}
-              disabled={draft.kind === 'delete'}
-            />
-          </form>
-        </section>
+            <details className="entry-library">
+              <summary>Add an image from the library</summary>
+              <LibraryPicker
+                projectId={projectId}
+                items={library}
+                canUpload={canUpload}
+                placement={placement}
+                pickLabel="Add"
+                onPick={(item) => {
+                  const reference = referenceFor(item);
+                  if (reference === undefined) {
+                    setNotice({
+                      ok: false,
+                      text: `${item.name} cannot be referred to from this entry with the site’s reference style.`,
+                    });
+                    return;
+                  }
+                  onBody(imageMarkdown(body, reference, item.name));
+                }}
+              />
+            </details>
+          </section>
+        </div>
+        <div className="entry-side">
+          {others.length > 0 ? (
+            <section className="entry-fields" aria-label="Fields">
+              <h2>Fields</h2>
+              {fieldForm(others, false)}
+            </section>
+          ) : null}
+          <section className="entry-file" aria-label="File">
+            <h2>File</h2>
+            {draft.kind === 'create' ? (
+              <p className="entry-path">Made when the entry is first published.</p>
+            ) : (
+              <p className="entry-path">
+                <code>{draft.path}</code>
+                {draft.kind === 'move' && draft.newPath ? (
+                  <>
+                    {' '}
+                    → <code>{draft.newPath}</code>
+                  </>
+                ) : null}
+              </p>
+            )}
+            {basedOn ? (
+              <p className="entry-path">
+                Draft begun from <code>{basedOn.slice(0, 7)}</code>
+              </p>
+            ) : null}
+          </section>
+        </div>
       </div>
 
-      <div className="entry-acts">
-        {canPublish ? (
-          <PublishDialog
-            projectId={projectId}
-            draftIds={[draft.id]}
-            beforeOpen={settled}
-            disabled={stale}
-          />
-        ) : (
-          <Button
-            type="button"
-            disabled={pending || stale}
-            onClick={() =>
-              start(async () => {
-                await settled();
-                const done = await markReadyAction(projectId, draft.id, !ready);
-                if (done.ok) {
-                  setReady(!ready);
-                  setNotice({
-                    ok: true,
-                    text: ready
-                      ? 'No longer marked ready.'
-                      : 'Marked ready: the project’s editors are told.',
-                  });
-                } else setNotice({ ok: false, text: done.error });
-              })
-            }
-          >
-            {ready ? 'Not ready after all' : 'Mark ready'}
-          </Button>
-        )}
-        {canPublish && ready ? <span>Marked ready by its writer.</span> : null}
-        {canDiscard ? (
-          <Button type="button" variant="secondary" onClick={() => setConfirming('discard')}>
-            Discard draft
-          </Button>
-        ) : null}
-        {draft.kind === 'create' || draft.kind === 'delete' ? null : (
-          <Button type="button" variant="secondary" onClick={() => setConfirming('delete')}>
-            Delete entry
-          </Button>
-        )}
-      </div>
-
-      {draft.kind === 'create' || draft.kind === 'delete' ? null : (
+      <Dialog
+        open={confirming === 'rename'}
+        onClose={() => setConfirming(undefined)}
+        size="sm"
+        title="Rename the file"
+        header="Rename the file"
+      >
         <form
           className="entry-rename"
           onSubmit={(event) => {
@@ -370,13 +479,14 @@ function Editor({
                 renaming,
               );
               if (done.ok) reset({ ...draft, ...viewOf(done.draft) });
-              else setNotice({ ok: false, text: done.error });
+              else setRenameProblem(done.error);
             });
           }}
         >
+          {renameProblem ? <Alert variant="error">{renameProblem}</Alert> : null}
           <FormField
             label="File path"
-            hint="Changing it renames the file when this is published: the old path is removed and the new one added in the same commit."
+            hint="The old path is removed and the new one added in the commit that publishes this draft."
           >
             {(field) => (
               <Input
@@ -387,12 +497,16 @@ function Editor({
               />
             )}
           </FormField>
-          <Button type="submit" variant="secondary" disabled={pending}>
-            Rename
-          </Button>
+          <div className="entry-rename-acts">
+            <Button type="submit" disabled={pending}>
+              Rename
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => setConfirming(undefined)}>
+              Cancel
+            </Button>
+          </div>
         </form>
-      )}
-
+      </Dialog>
       <ConfirmDialog
         open={confirming === 'discard'}
         onClose={() => setConfirming(undefined)}

@@ -87,8 +87,8 @@ first's version beside their own text, which is kept until they choose.
   by its message**: turn off builds for `plainwrite/media` there, or each upload builds your site. A publish brings the images an entry uses to the site's
   branch, in the same commit.
 - **A file is written back byte for byte except where you edited it:** the frontmatter's key order, comments and quoting, and the line endings, are kept.
-- **Rename and delete** are drafts too: a rename removes the old path and adds the new one in the same commit, and a deletion removes the file when
-  published.
+- **Rename and delete** are drafts too, under the entry's **More** (⋮) beside **Publish**, with **Discard draft**: a rename removes the old path and
+  adds the new one in the same commit, and a deletion removes the file when published.
 
 ## 5. Publish
 

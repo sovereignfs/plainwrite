@@ -39,6 +39,10 @@ by itself at start, as is the one the site's engine is kept in. It asks Sovereig
 - **A collection's page is a table too,** as the project's page is: each entry's title with its file beneath, a column for each other field the
   collection's `summary` names, its date and where it stands, with drafts of new entries among them now, in the order the collection's `sort` gives
   until you choose a column. _New entry_ is at the top of the page, and the filter is a search box with a way to clear it.
+- **The entry's page is laid out for writing:** its heading is the entry's title as you type it, under the way back to its project and
+  collection, and the top of the page stays in view as you scroll, with whether it is saved, _Publish_ (or _Mark ready_) and a _More_ menu (⋮)
+  holding _Rename file…_, _Discard draft_ and _Delete entry_, which were buttons at the foot of the page. The title is a large box above the body,
+  and the file's path and where its draft began are in a _File_ section beside the other fields.
 - **Every page is as wide as the home,** and as Sovereign's launcher, with the same margins either side: a project, its drafts, its settings and your
   account were a narrow column in the middle of the screen.
 - **A project's sidebar starts with Home,** as the home's sidebar does, in place of _All projects_ at its foot, which led to the same page.
