@@ -53,6 +53,8 @@ export const project = sqliteTable(
   {
     id: id('id'),
     name: text('name').notNull(),
+    // What the site is, in a line, shown on the project's tile; none when its owner gave none (§12).
+    description: text('description'),
     ownerId: ref('owner_id').notNull(),
     // The repository, once the owner has connected it (§11.2): all four or none.
     provider: text('provider'),

@@ -4,6 +4,7 @@ import { expect, type BrowserContext, type Locator, type Page } from '@playwrigh
 import { GITHUB_TOKENS } from './github-tokens.ts';
 import {
   addressHeaders,
+  atHomeAs,
   fillSignUp,
   newEmail,
   PASSWORD,
@@ -45,7 +46,7 @@ const formsOf = (token: string) =>
 const noSidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
-test('an owner connects a repository, an editor adds a token, and neither token comes back', async ({
+test('an owner connects a repository as they make the project, an editor adds a token, and neither token comes back', async ({
   page,
   context,
   browser,
@@ -56,27 +57,28 @@ test('an owner connects a repository, an editor adds a token, and neither token 
   await page.goto('/sign-up');
   await fillSignUp(page, { name: 'Asha', email: newEmail('asha'), password: PASSWORD });
   await page.getByRole('button', { name: 'Create account' }).click();
+  await atHomeAs(page, 'Asha');
   await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
-  await fill(page.getByLabel('Name'), 'Field notes');
-  await page.getByRole('button', { name: 'Make project' }).click();
-  await expect(page.getByText('Not connected to a repository yet.')).toBeVisible();
-  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
 
-  const repository = page.getByLabel('Repository');
-  const token = page.getByLabel('GitHub token');
+  // GitHub refuses the token before anything is kept: the dialog says so, and keeps what was typed.
+  const dialog = page.getByRole('dialog', { name: 'New project' });
+  const repository = dialog.getByLabel('Repository');
+  const token = dialog.getByLabel('GitHub token');
+  await fill(dialog.getByLabel('Name', { exact: true }), 'Field notes');
   await fill(repository, 'asha/field-notes');
   await fill(token, 'ghp_e2e_wrong_token');
-  await page.getByRole('button', { name: 'Connect' }).click();
-  await expect(page.getByText('GitHub does not accept this token.')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Make project' }).click();
+  await expect(dialog.getByText('GitHub does not accept this token.')).toBeVisible();
   await expect(repository).toHaveValue('asha/field-notes');
 
   await fill(token, GITHUB_TOKENS.owner);
-  await page.getByRole('button', { name: 'Connect' }).click();
-  await expect(page.getByText('Connected to asha/field-notes.')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Make project' }).click();
+  await expect(page.getByRole('heading', { name: 'Field notes', level: 1 })).toBeVisible();
+  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
   await expect(page.getByText('asha/field-notes, branch main')).toBeVisible();
   await expect(page.getByText(`ends in ${GITHUB_TOKENS.owner.slice(-4)}`)).toBeVisible();
-  // The box is empty again.
-  await expect(token).toHaveValue('');
+  // The box that would replace it is empty: the token is not sent back.
+  await expect(page.getByLabel('GitHub token')).toHaveValue('');
   expect(await noSidewaysScroll(page)).toBe(true);
 
   const email = newEmail('ben');

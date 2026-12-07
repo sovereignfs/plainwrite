@@ -14,7 +14,8 @@ import { InviteForm } from './invite';
 import { handOverAction, removeMemberAction } from '../../lifecycle-actions';
 import { ConfirmedAction } from '../confirm';
 import { ConnectForm, RemoveToken, SharingForm } from '../token/forms';
-import { TokenHelp, TokenSummaryView } from '../token/summary';
+import { TokenSummaryView } from '../token/summary';
+import { TokenHelp } from '../../token-field';
 import { DeleteProjectForm } from './delete';
 import { RenameForm } from './rename';
 import { RevokeForm } from './revoke';
@@ -50,8 +51,8 @@ export default async function ProjectSettingsPage({
             </ButtonLink>
           }
         />
-        <h2>Name</h2>
-        <RenameForm projectId={project.id} name={project.name} />
+        <h2>Name and description</h2>
+        <RenameForm projectId={project.id} name={project.name} description={project.description} />
         <h2>Repository</h2>
         {project.repository ? (
           <p className="identity">

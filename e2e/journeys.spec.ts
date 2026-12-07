@@ -9,6 +9,7 @@ import { GITHUB_TOKENS } from './github-tokens.ts';
 import {
   addressHeaders,
   fillSignUp,
+  makeProject,
   newEmail,
   PASSWORD,
   recordViolations,
@@ -92,17 +93,8 @@ async function ownerWithProject(page: Page, repository: string) {
   await page.goto('/sign-up');
   await fillSignUp(page, { name: 'Asha', email: newEmail('asha'), password: PASSWORD });
   await page.getByRole('button', { name: 'Create account' }).click();
-  await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
-  await fill(page.getByLabel('Name'), 'Field notes');
-  await page.getByRole('button', { name: 'Make project' }).click();
-  await expect(page.getByText('Not connected to a repository yet.')).toBeVisible();
+  await makeProject(page, { name: 'Field notes', repository });
   const project = new URL(page.url()).pathname;
-  await page.goto(`${project}/settings`);
-  await fill(page.getByLabel('Repository'), repository);
-  await fill(page.getByLabel('GitHub token'), GITHUB_TOKENS.owner);
-  await page.getByRole('button', { name: 'Connect' }).click();
-  await expect(page.getByText(`Connected to ${repository}.`)).toBeVisible();
-  await page.goto(project);
   await expect(page.getByRole('main').getByRole('heading', { name: 'Collections' })).toBeVisible();
   return project;
 }

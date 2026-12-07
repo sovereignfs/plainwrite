@@ -10,7 +10,7 @@ import { testTarget } from '../db/test-support';
 import { createInvitation } from '../projects/invitations';
 import { deleteProject, handOver, removeMember } from '../projects/lifecycle';
 import { changeRole } from '../projects/members';
-import { NOT_FOUND, type Outcome, renameProject } from '../projects/projects';
+import { NOT_FOUND, type Outcome, editProject } from '../projects/projects';
 import { deleteAccount } from '../sovereign/delete-account';
 import type { FakeGitHub } from '../testing/github/server';
 import type { CheckedToken } from '../tokens/check';
@@ -137,7 +137,7 @@ describe.runIf(leg === 'postgres')(`an act that waited for a change (${leg})`, (
     made(deleteProject(tx, t.owner.id, t.projectId, 'Field notes'));
 
   const ownersActs: [string, (t: Team) => Promise<Outcome<unknown>>][] = [
-    ['rename it', (t) => renameProject(database, t.owner.id, t.projectId, 'Taken back')],
+    ['rename it', (t) => editProject(database, t.owner.id, t.projectId, { name: 'Taken back' })],
     ['share the owner’s token', (t) => setSharing(database, t.owner.id, t.projectId, true)],
     [
       'invite someone',

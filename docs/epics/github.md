@@ -53,7 +53,8 @@ reaches a browser response or a log (a test greps both), and the expiry notices 
 instance generate it. `src/tokens/`: the check on saving (`check.ts`), in the order role, rate limit, GitHub, seal, store (`service.ts`); the
 one place a stored token is opened (`secret.ts`, held by a test); and `watch.ts`, a job that raises a notice a week and a day before a token
 ends and for one marked refused, each claimed once, and moves tokens to a new key. The owner connects, replaces and removes theirs in a
-project's settings, an editor on the project's token page. Naming another repository drops every member's token. A browser test sends two
+project's settings, an editor on the project's token page; since 0.2.0 the owner's first token is given as the project is made (3.1), on the
+repository's default branch, by the same check. Naming another repository drops every member's token. A browser test sends two
 tokens and a wrong one, and searches every answer and the server's log for them. **Left out:** marking a token refused and refreshing its
 end where it is used (4.3, which first uses one); delivering notices in the bell and by mail (8.1, 9.1); changing nothing but the branch
 without a token.

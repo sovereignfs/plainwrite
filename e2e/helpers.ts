@@ -1,4 +1,5 @@
 import { expect, type Page, test as base } from '@playwright/test';
+import { GITHUB_TOKENS } from './github-tokens.ts';
 
 /** What the browser tests share. */
 
@@ -71,6 +72,33 @@ export async function atHomeAs(page: Page, name: string): Promise<void> {
   await expect(page.getByText(name, { exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeHidden();
+}
+
+/**
+ * Makes a project from the home: its name, a repository on the fake GitHub and a token for it, in the new project's dialog, or on its page
+ * where the click came before the home had its script (the same form), and waits on the project's page.
+ */
+export async function makeProject(
+  page: Page,
+  {
+    name,
+    repository = 'asha/field-notes',
+    token = GITHUB_TOKENS.owner,
+  }: { name: string; repository?: string; token?: string },
+): Promise<void> {
+  await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
+  const fields = [
+    [page.getByLabel('Name', { exact: true }), name],
+    [page.getByLabel('Repository'), repository],
+    [page.getByLabel('GitHub token'), token],
+  ] as const;
+  // React sets a box back to its state when the page hydrates, so each is filled until it holds what was typed.
+  await expect(async () => {
+    for (const [field, value] of fields) await field.fill(value);
+    for (const [field, value] of fields) await expect(field).toHaveValue(value, { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Make project' }).click();
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
 }
 
 /** Chooses an entry of the avatar's menu, at the right of the frame's header: Account, Security or Sign out. */

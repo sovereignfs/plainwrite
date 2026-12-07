@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useState } from 'react';
 import { Alert, Button, Checkbox, ConfirmDialog, FormField, Input } from '@sovereignfs/ui';
+import { TokenField } from '../../token-field';
 import {
   connectRepositoryAction,
   removeTokenAction,
@@ -17,26 +18,6 @@ function Answer({ result }: { result: Result }) {
     <Alert variant={result.ok ? 'success' : 'error'}>
       {result.ok ? result.message : result.error}
     </Alert>
-  );
-}
-
-/** The box a token is pasted into: not shown, not remembered by the browser, and empty again once it is saved. */
-function TokenField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  return (
-    <FormField label="GitHub token" hint="It is stored encrypted, and never shown again.">
-      {(field) => (
-        <Input
-          {...field}
-          type="password"
-          name="token"
-          autoComplete="off"
-          spellCheck={false}
-          required
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      )}
-    </FormField>
   );
 }
 

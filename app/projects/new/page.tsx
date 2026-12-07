@@ -8,6 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = { title: 'New project' };
 
+/** The new project's form as a page: where a link to it opened in a tab of its own goes. From the home and the sidebar it opens in a dialog. */
 export default async function NewProjectPage() {
   await requirePerson('/projects/new');
   return (
@@ -21,7 +22,7 @@ export default async function NewProjectPage() {
             </ButtonLink>
           }
         />
-        <p>A project is one site. You connect its repository once the project is made.</p>
+        <p>A project is one site, kept in a repository on GitHub.</p>
         <NewProjectForm />
       </Page>
     </HomeFrame>

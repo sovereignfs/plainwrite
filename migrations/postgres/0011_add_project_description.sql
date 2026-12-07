@@ -1,0 +1,1 @@
+ALTER TABLE "plainwrite"."project" ADD COLUMN "description" text;

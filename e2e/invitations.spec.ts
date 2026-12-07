@@ -9,6 +9,7 @@ import {
   addressHeaders,
   atHomeAs,
   fillSignUp,
+  makeProject,
   newEmail,
   PASSWORD,
   recordViolations,
@@ -47,10 +48,7 @@ async function mailedLink(request: APIRequestContext, address: string, count: nu
 }
 
 async function newProject(page: Page, name: string) {
-  await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
-  await fill(page.getByLabel('Name'), name);
-  await page.getByRole('button', { name: 'Make project' }).click();
-  await expect(page.getByRole('heading', { name })).toBeVisible();
+  await makeProject(page, { name });
   await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
 }
 
@@ -110,7 +108,12 @@ test('an owner invites someone, who makes an account and joins by the link', asy
     await role.selectOption('editor');
     await expect(role).toHaveValue('editor', { timeout: 1_000 });
   }).toPass({ timeout: 15_000 });
-  await page.getByRole('button', { name: 'Save' }).click();
+  // Ben's own _Save_: the project is connected, so its repository's form has one too.
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: 'Ben' })
+    .getByRole('button', { name: 'Save' })
+    .click();
   await expect(page.getByText('Saved.')).toBeVisible();
   await ben.page.goto('/');
   // The role is the tag beneath the tile's divider, in lower case as core's launcher writes its tags.

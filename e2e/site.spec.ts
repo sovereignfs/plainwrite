@@ -1,6 +1,5 @@
 import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
-import { GITHUB_TOKENS } from './github-tokens.ts';
-import { fillSignUp, newEmail, PASSWORD, recordViolations, test } from './helpers.ts';
+import { fillSignUp, makeProject, newEmail, PASSWORD, recordViolations, test } from './helpers.ts';
 import { PORTS } from './ports.ts';
 
 /**
@@ -19,15 +18,7 @@ async function connected(page: Page, repository: string) {
   await page.goto('/sign-up');
   await fillSignUp(page, { name: 'Asha', email: newEmail('asha'), password: PASSWORD });
   await page.getByRole('button', { name: 'Create account' }).click();
-  await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
-  await fill(page.getByLabel('Name'), 'Field notes');
-  await page.getByRole('button', { name: 'Make project' }).click();
-  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
-  await fill(page.getByLabel('Repository'), repository);
-  await fill(page.getByLabel('GitHub token'), GITHUB_TOKENS.owner);
-  await page.getByRole('button', { name: 'Connect' }).click();
-  await expect(page.getByText(`Connected to ${repository}.`)).toBeVisible();
-  await page.getByRole('link', { name: 'Back' }).click();
+  await makeProject(page, { name: 'Field notes', repository });
 }
 
 /**

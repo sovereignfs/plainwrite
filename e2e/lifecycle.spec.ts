@@ -2,6 +2,7 @@ import { expect, type Browser, type Locator, type Page } from '@playwright/test'
 import {
   addressHeaders,
   fillSignUp,
+  makeProject,
   newEmail,
   PASSWORD,
   recordViolations,
@@ -68,9 +69,7 @@ test('a member leaves, the owner hands the project over, and the new owner remov
   await page.goto('/sign-up');
   await fillSignUp(page, { name: 'Asha', email: newEmail('asha'), password: PASSWORD });
   await page.getByRole('button', { name: 'Create account' }).click();
-  await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
-  await fill(page.getByLabel('Name'), 'Field notes');
-  await page.getByRole('button', { name: 'Make project' }).click();
+  await makeProject(page, { name: 'Field notes' });
   await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
 
   const ben = await join(page, browser, baseURL, 'Ben', 'editor');

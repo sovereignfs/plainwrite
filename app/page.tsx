@@ -5,7 +5,8 @@ import { HomeFrame } from '@/src/frame/frames';
 import { Page } from '@/src/frame/Page';
 import { listProjects } from '@/src/projects/projects';
 import { summaries } from '@/src/projects/summary';
-import { AppTile, Badge, ButtonLink, CardTileGrid, EmptyState, Icon, PageHeader } from './ui';
+import { NewProjectButton, NewProjectTile } from './projects/new/dialog';
+import { AppTile, Badge, CardTileGrid, EmptyState, Icon, PageHeader } from './ui';
 
 const BUILD_WORDS: Readonly<Record<string, string>> = {
   published: 'published',
@@ -29,8 +30,9 @@ export const dynamic = 'force-dynamic';
 // cannot take its `%s · Plainwrite` template, and every app of the suite has its home say the app's name alone. The page's own heading is
 // still _Projects_.
 //
-// The projects are laid out as core's launcher lays out apps: tiles in one grid, a dashed tile first that makes a new one, and beneath each
-// tile's divider what it is to the person, their role. The person's name is the avatar menu's to say. Like every page it is as wide as the
+// The projects are laid out as core's launcher lays out apps: tiles in one grid, a dashed tile first that makes a new one (in a dialog,
+// `app/projects/new/dialog.tsx`), on each tile what the site is and its drafts and build, and beneath its divider what it is to the person,
+// their role. The person's name is the avatar menu's to say. Like every page it is as wide as the
 // launcher (`Page`).
 export default async function Home() {
   // Sends a person to sign in, and back here.
@@ -38,7 +40,6 @@ export default async function Home() {
   const database = await getDatabase();
   const projects = await listProjects(database, person.id);
   const summary = await summaries(database, person.id);
-  const newProject = <ButtonLink href="/projects/new">New project</ButtonLink>;
 
   return (
     <HomeFrame from="/">
@@ -49,21 +50,15 @@ export default async function Home() {
             icon="folder-plus"
             heading="No projects yet"
             description="A project is one site you write for."
-            action={newProject}
+            action={<NewProjectButton />}
           />
         ) : (
           <CardTileGrid minTileWidth={260}>
-            <AppTile
-              variant="ghost"
-              href="/projects/new"
-              name="New project"
-              description="Another site to write for"
-              icon={<Icon name="plus" size="lg" aria-hidden />}
-              tags={tag('new')}
-            />
+            <NewProjectTile />
             {projects.map((project) => {
               const seen = summary.get(project.id);
               const facts = [
+                project.description ?? undefined,
                 seen && seen.drafts > 0
                   ? `${seen.drafts} ${seen.drafts === 1 ? 'draft' : 'drafts'}${seen.ready > 0 ? `, ${seen.ready} ready` : ''}`
                   : undefined,

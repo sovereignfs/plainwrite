@@ -18,10 +18,11 @@ encrypted, used only by the server, and never shown back.
 
 ## 2. Connect the repository
 
-Make a project, open its **Settings**, and give the repository as `owner/name`, its branch (the repository's default if you leave it empty) and the
-token. Plainwrite checks that the token reaches the repository and its branch and that it may write, which GitHub does not say outright: it makes an
-unreferenced blob, which changes no branch. **Naming another repository later removes every member's token for this project**, since nobody gave a
-token for the new one.
+Press **New project** and give its name, a line saying what the site is if you like, the repository (its address on GitHub, or `owner/name`) and the
+token. Plainwrite checks that the token reaches the repository and its default branch and that it may write, which GitHub does not say outright: it
+makes an unreferenced blob, which changes no branch. Nothing is kept until GitHub accepts the token; then the project opens, connected. To publish to
+another branch, give it in the project's **Settings** with the token again, which is checked against that branch. **Naming another repository later
+removes every member's token for this project**, since nobody gave a token for the new one.
 
 ## 3. Set the site up: `plainwrite.json`
 

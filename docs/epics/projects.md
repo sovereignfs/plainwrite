@@ -30,6 +30,12 @@ once take turns (a test fails without it on PostgreSQL). `app/not-found.tsx` say
 not the person's. **Left out:** the repository's columns and `token_shared` (4.2, 4.3, 5.4); the other roles' operations and the access test of
 every route (3.2); the suite's frame (8.1).
 
+**Since:** a project is made connected, with an optional description of one line and 160 characters (migration
+`0011_add_project_description`): the new project's dialog (8.1) asks for its name, description, repository and the maker's GitHub token, and
+`createConnected` (`src/tokens/service.ts`) has GitHub check the token before keeping anything, then makes the project, its owner's row and
+their token in one transaction (`createConnectedProject`, `src/tokens/store.ts`), so a refused token leaves nothing behind. Its settings save
+the name and the description together (`editProject`).
+
 #### ✅ 3.2 — Members and access: the permission in the statement
 
 **Goal:** owner, editor, contributor; nothing of a project reachable without membership. **Design:** §5.2, §12. **Depends on:** 3.1.

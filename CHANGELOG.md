@@ -7,8 +7,9 @@ becomes its GitHub release's notes (RELEASING.md).
 ## [0.2.0] - 2026-12-04
 
 How Plainwrite presents itself, in a browser and on an instance: its own wordmark and page titles, the person's picture in the header, the suite's
-launcher, the projects as tiles on the home, and a page with nothing at it drawn in the frame like every other page. Nothing to change to upgrade: no
-setting, port or path moves. It asks Sovereign for nothing it did not ask before.
+launcher, the projects as tiles on the home, a new project made in a dialog and connected as it is made, and a page with nothing at it drawn in the
+frame like every other page. Nothing to change to upgrade: no setting, port or path moves, and the column a project's description is kept in is added
+by itself at start. It asks Sovereign for nothing it did not ask before.
 
 ### Added
 
@@ -16,8 +17,16 @@ setting, port or path moves. It asks Sovereign for nothing it did not ask before
   network from what your device kept of them and gone when you sign out. Running on its own there is nothing to list, so nothing is drawn. Sovereign needs to
   be 0.141.0 or later to list anything; before that the launcher has nothing to show. Only an app's name, an address to open over http(s) and an icon from
   Sovereign's own address are ever drawn, and Plainwrite leaves itself out of its own launcher.
+- **A project has a description,** one line of up to 160 characters, given as it is made or later in its settings, and shown on its tile on the home.
 
 ### Changed
+
+- **A new project is made in a dialog, and connected as it is made:** the home's dashed tile, its empty state and the sidebar's _New project_ open it
+  over the page you are on, asking for the project's name, a description, its repository and your GitHub token. GitHub checks the token before anything
+  is kept, so a refused token leaves no project behind and what you typed stays in the dialog; the project you make opens on its page, connected to its
+  repository's default branch, which its settings can still change. A repository and a token are now needed to make a project. `/projects/new` is the
+  same form as a page.
+- **A project's settings save its name and description together,** with _Save name and description_, in place of _Rename_.
 
 - **The home shows your projects as tiles, as Sovereign's launcher shows its apps, and as wide as it:** a dashed tile first to start a new project, each
   project's drafts and build on its tile, and your role in it beneath. The line saying who you are signed in as is gone; your name is at the top of the

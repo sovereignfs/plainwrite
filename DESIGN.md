@@ -456,8 +456,10 @@ found, branch protected, rate limited, GitHub unavailable. It is the only code t
   saved and whenever it is used, and a job tells the token's owner 7 days and 1 day before, each once. A token GitHub refuses when used is marked
   as not working, and its owner is told.
 - **A token is a person's, for a project.** A member's token is stored for that project and used only for it.
-- **Connecting a project** is its owner saving a token with a repository and a branch. **Naming another repository later drops every member's
-  token** and what was read of the old one: nobody gave a token for the new one.
+- **Connecting a project** is its owner saving a token with a repository and a branch: first as the project is made, on its repository's default
+  branch, and later in its settings, where the branch may be named. A project is made only once GitHub has accepted the token, so one refused
+  leaves nothing behind. **Naming another repository later drops every member's token** and what was read of the old one: nobody gave a token for
+  the new one.
 
 ### 11.3 Sharing the owner's token
 
@@ -502,8 +504,9 @@ So history says who wrote each change and whose access pushed it. Without a comm
 
 ## 12. Projects, members and roles
 
-- **A project** is one repository and branch. It has a name (one line, 80 characters at most), its repository (`owner/name`), its branch, whether its token is shared, its members,
-  and its drafts. A person may own many.
+- **A project** is one repository and branch. It has a name (one line, 80 characters at most), a description if its owner gives one (one line,
+  160 characters at most), its repository (`owner/name`), its branch, whether its token is shared, its members, and its drafts. A person may own
+  many.
 - **Roles:**
 
   | Role            | May                                                                                                                         |
@@ -632,7 +635,11 @@ that lists no apps, a person with no token for it yet — leaving what the devic
 launcher on a phone.
 
 - **Home:** the person's projects as tiles, laid out as core's launcher lays out apps, and as wide as it: a dashed tile first that makes a new
-  project, and on each project's tile its site's build state, its drafts' count and, beneath the divider, the person's role.
+  project, and on each project's tile its description, its drafts' count, its site's build state and, beneath the divider, the person's role.
+- **New project:** a dialog over the page it was opened from, by the home's dashed tile, its empty state's button or the sidebar's _New project_,
+  asking for the name, a description, the repository and the maker's GitHub token. GitHub checks the token before anything is kept (§11.2); a
+  refusal is said in the dialog with what was typed kept, and a project made opens on its page. `/projects/new` is the same form as a page, for a
+  link opened on its own or followed before the page has its script.
 - **A project:** the sidebar lists _Home_ first, as home's sidebar does, then the project, its collections, _Drafts_ (with how many are ready),
   _Media_, _History_ and, for the owner, _Settings_. The top of the page shows the head commit's build state and the site's link.
 - **A collection:** its entries as a list (the `summary` fields, sorted as `sort` says), with a draft's mark on those that have one, a filter by
@@ -643,8 +650,8 @@ launcher on a phone.
 - **Publish:** a dialog with what will be committed (files added, changed, removed, media) and the message; then progress, then the build state.
 - **Conflicts:** §10.2's screen.
 - **History:** the project's publishes from Plainwrite, newest first: who, what, the commit, its build state.
-- **Settings (owner):** the repository and branch; the GitHub token and sharing; the site's model (`plainwrite.json` as a form, each change
-  committed); members and invitations; delete.
+- **Settings (owner):** the name and description; the repository and branch; the GitHub token and sharing; the site's model
+  (`plainwrite.json` as a form, each change committed); members and invitations; delete.
 - **Account settings:** name and email (read only from core in suite mode), commit identity, the person's own GitHub tokens per project, sessions,
   export, deletion.
 
@@ -698,7 +705,7 @@ The app's tables, in its own store; better-auth's are in the sign-in's (§18.1).
 | Table                                      | Columns                                                                                                                                                                                                                                           |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `person`                                   | `id`, `account_id`, `name`, `email`, `core_sub`, `commit_name`, `commit_email`, `deleted_at`, `created_at`, `updated_at`                                                                                                                          |
-| `project`                                  | `id`, `name`, `provider` (`github`), `repo_owner`, `repo_name`, `branch`, `token_shared`, `owner_id`, `deleted_at`, `created_at`, `updated_at`                                                                                                    |
+| `project`                                  | `id`, `name`, `description`, `provider` (`github`), `repo_owner`, `repo_name`, `branch`, `token_shared`, `owner_id`, `deleted_at`, `created_at`, `updated_at`                                                                                     |
 | `member`                                   | `project_id`, `person_id` (the key), `role`, `added_by`, `added_at`                                                                                                                                                                               |
 | `invitation`                               | `id`, `project_id`, `email`, `role`, `token_hash`, `created_by`, `created_at`, `expires_at`, `accepted_by`, `accepted_at`, `revoked_at`                                                                                                           |
 | `github_token`                             | `id`, `project_id`, `person_id`, `secret` (encrypted), `kind` (`fine_grained`, `classic`), `login`, `github_id`, `last4`, `expires_at`, `state`, `checked_at`, `last_used_at`, `warned_week_at`, `warned_day_at`, `refused_told_at`, `created_at` |

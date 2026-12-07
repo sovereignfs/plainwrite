@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { GITHUB_TOKENS } from './github-tokens.ts';
 import {
   addressHeaders,
   atHomeAs,
@@ -29,41 +30,59 @@ async function fill(field: Locator, value: string) {
 const noSidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
-test('a person makes a project, renames it and finds it listed', async ({ page, browser }) => {
+test('a person makes a project in its dialog, renames it and finds it listed', async ({
+  page,
+  browser,
+}) => {
   const violations = await recordViolations(page);
   const errors: string[] = [];
   page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
   await signUp(page, 'Asha');
 
   await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
-  // A name of spaces passes the browser's own check, and the server says what is wrong, keeping what was typed.
-  await fill(page.getByLabel('Name'), '   ');
-  await page.getByRole('button', { name: 'Make project' }).click();
-  await expect(page.getByText('Give the project a name.')).toBeVisible();
-  await fill(page.getByLabel('Name'), 'Field notes');
-  await page.getByRole('button', { name: 'Make project' }).click();
+  // The home has its script (`signUp` opened the avatar's menu), so the link opens the dialog over it rather than going to its page.
+  const dialog = page.getByRole('dialog', { name: 'New project' });
+  await expect(dialog).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe('/');
+  // A name of spaces passes the browser's own check, and the server says what is wrong, keeping all that was typed, the token with it.
+  const repository = dialog.getByLabel('Repository');
+  const token = dialog.getByLabel('GitHub token');
+  await fill(dialog.getByLabel('Name', { exact: true }), '   ');
+  await fill(dialog.getByLabel('Description'), 'Notes from the field');
+  await fill(repository, 'asha/field-notes');
+  await fill(token, GITHUB_TOKENS.owner);
+  await dialog.getByRole('button', { name: 'Make project' }).click();
+  await expect(dialog.getByText('Give the project a name.')).toBeVisible();
+  await expect(repository).toHaveValue('asha/field-notes');
+  await expect(token).toHaveValue(GITHUB_TOKENS.owner);
+  await fill(dialog.getByLabel('Name', { exact: true }), 'Field notes');
+  await dialog.getByRole('button', { name: 'Make project' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Field notes' })).toBeVisible();
+  // Made and connected, it opens on its own page, and the dialog is gone.
+  await expect(page.getByRole('heading', { name: 'Field notes', level: 1 })).toBeVisible();
+  await expect(dialog).toBeHidden();
   await expect(page.getByText('Your role: Owner.')).toBeVisible();
   const address = new URL(page.url()).pathname;
   expect(address).toMatch(/^\/projects\/[0-9a-f-]{36}$/);
 
   await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
+  await expect(page.getByLabel('Description')).toHaveValue('Notes from the field');
   await fill(
     page.getByLabel('Project name'),
     'Field notes, a long name that has to wrap on a phone',
   );
-  await page.getByRole('button', { name: 'Rename' }).click();
-  await expect(page.getByText('Renamed.')).toBeVisible();
+  await page.getByRole('button', { name: 'Save name and description' }).click();
+  await expect(page.getByText('Saved.', { exact: true })).toBeVisible();
   // Its maker is its owner, and so far its only member.
   await expect(page.getByRole('heading', { name: 'Members' })).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: 'Asha' })).toContainText('Owner');
   expect(await noSidewaysScroll(page)).toBe(true);
 
   await page.goto('/');
+  // Its tile says what it is, in the line it was given.
   await expect(
     page.getByRole('main').getByRole('link', { name: /Field notes, a long name/ }),
-  ).toBeVisible();
+  ).toContainText('Notes from the field');
   expect(await noSidewaysScroll(page)).toBe(true);
   expect(await violations()).toEqual([]);
   expect(errors).toEqual([]);

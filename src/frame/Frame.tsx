@@ -10,6 +10,7 @@ import {
   UserMenu,
 } from '@sovereignfs/ui';
 import { signOut } from '@/app/actions';
+import { NEW_PROJECT, NewProjectDialog, useNewProject } from '@/app/projects/new/dialog';
 import { app } from '@/src/brand';
 import { forgetKept } from '@/src/drafts/autosave';
 import { withActive } from './blocks';
@@ -33,7 +34,30 @@ function browserStorage(): Storage | undefined {
 
 const link = (_item: unknown, props: AppSidebarLinkProps): ReactNode => <Link {...props} />;
 
-export function Frame({
+/** The sidebar's _New project_ opens the new project's dialog where the frame has one, in place of going to the page. */
+function openingDialog(
+  blocks: readonly AppSidebarBlock[],
+  show: (() => void) | null,
+): AppSidebarBlock[] {
+  return blocks.map((block) =>
+    show && block.action?.href === NEW_PROJECT
+      ? { ...block, action: { label: block.action.label, onClick: show } }
+      : block,
+  );
+}
+
+type FrameProps = Parameters<typeof FrameBody>[0];
+
+/** The frame, with the new project's dialog that its sidebar and the home open (`app/projects/new/dialog.tsx`). */
+export function Frame(props: FrameProps) {
+  return (
+    <NewProjectDialog>
+      <FrameBody {...props} />
+    </NewProjectDialog>
+  );
+}
+
+function FrameBody({
   blocks,
   name,
   email,
@@ -56,13 +80,14 @@ export function Frame({
   children: ReactNode;
 }) {
   const pathname = usePathname();
+  const show = useNewProject();
   return (
     <AppFrame
       appId="plainwrite"
       name={app.name}
       pageKind={pageKind}
       brand={<Wordmark />}
-      blocks={withActive(blocks, pathname)}
+      blocks={openingDialog(withActive(blocks, pathname), show)}
       renderLink={link}
       launcher={launcher}
       notifications={notifications}

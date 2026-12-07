@@ -37,15 +37,27 @@ body {
   font-size: var(--sv-font-size-lg);
 }
 
-/* A form of its own on a page: its fields one under another. */
-.page form.stack {
+/* A form of its own, on a page or in a dialog: its fields one under another. */
+form.stack {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--sv-space-4);
 }
 
-.page form.stack > div {
+form.stack > div {
   align-self: stretch;
+}
+
+/* The new project's dialog, drawn outside any page: its form, or the project made and what GitHub warned of. */
+.new-project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-4);
+}
+
+.new-project p {
+  margin: 0;
 }
 
 /* The person's projects in a list of the account page's, one under another on a phone and side by side where there is room. The home lays its

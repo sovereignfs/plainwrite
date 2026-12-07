@@ -5,11 +5,11 @@ import type { Database } from '../db/client';
 import { dbAll, dbRun } from '../db/exec';
 import { appTable } from '../db/tables';
 import { APP_TABLES, makeStore, testTarget } from '../db/test-support';
-import { getProject, NOT_FOUND } from '../projects/projects';
+import { getProject, listProjects, NOT_FOUND } from '../projects/projects';
 import type { FakeGitHub } from '../testing/github/server';
 import { cleanToken, parseRepository } from './check';
 import { openToken } from './secret';
-import { CHECKING, connect, saveOwnToken } from './service';
+import { CHECKING, connect, createConnected, NOT_A_REPOSITORY, saveOwnToken } from './service';
 import { ownToken, removeToken } from './store';
 import { depsFor, rowsOf, startGitHub, team, testRing, TOKENS } from './test-support';
 
@@ -243,6 +243,98 @@ describe(`saving a token (${leg})`, () => {
     }
   });
 
+  describe('a project made and connected at once', () => {
+    const ROOM = { projectsPerPerson: 100 };
+    const input = (
+      fields: Partial<Record<'name' | 'description' | 'repository' | 'token', string>>,
+    ) => ({
+      name: 'Field notes',
+      description: 'Notes from the field',
+      repository: 'https://github.com/asha/site',
+      token: TOKENS.owner,
+      ...fields,
+    });
+    /** Someone with no project yet. */
+    const newcomer = async () => (await team(database)).stranger;
+    const tokensOf = (personId: string) =>
+      dbAll(
+        database,
+        sql`SELECT id FROM ${appTable(database, 'github_token')} WHERE person_id = ${personId}`,
+      );
+
+    it('is made, owned by its maker, and connected with their token to the default branch', async () => {
+      const dana = await newcomer();
+      const made = await createConnected(deps(), dana.id, input({}), ROOM);
+      if (!made.ok) throw new Error(made.error);
+      expect(made.value.warnings).toEqual([]);
+      await expect(getProject(database, dana.id, made.value.id)).resolves.toMatchObject({
+        name: 'Field notes',
+        description: 'Notes from the field',
+        role: 'owner',
+        tokenShared: false,
+        repository: { owner: 'asha', name: 'site', branch: 'main' },
+      });
+      await expect(stored(made.value.id, dana.id)).resolves.toBe(TOKENS.owner);
+    });
+
+    it('keeps nothing, neither project nor token, when GitHub does not take the token', async () => {
+      const dana = await newcomer();
+      const refused = await createConnected(
+        deps(),
+        dana.id,
+        input({ token: 'ghp_test_wrong_token' }),
+        ROOM,
+      );
+      expect(refused.ok).toBe(false);
+      await expect(listProjects(database, dana.id)).resolves.toEqual([]);
+      await expect(tokensOf(dana.id)).resolves.toEqual([]);
+    });
+
+    it.each([
+      ['no name', { name: '  ' }, 'Give the project a name.'],
+      ['a description of two lines', { description: 'One\ntwo' }, 'one line of text'],
+      ['no repository', { repository: 'site' }, NOT_A_REPOSITORY],
+      ['no token', { token: 'short' }, 'Paste the whole token'],
+    ])('asks GitHub nothing, and makes nothing, for %s', async (_, fields, error) => {
+      const dana = await newcomer();
+      const from = github.requests.length;
+      const refused = await createConnected(deps(), dana.id, input(fields), ROOM);
+      expect(refused.ok ? '' : refused.error).toContain(error);
+      expect(github.requests).toHaveLength(from);
+      await expect(listProjects(database, dana.id)).resolves.toEqual([]);
+    });
+
+    it('asks GitHub nothing for someone who owns as many projects as one may', async () => {
+      const dana = await newcomer();
+      const from = github.requests.length;
+      const refused = await createConnected(deps(), dana.id, input({}), { projectsPerPerson: 0 });
+      expect(refused.ok ? '' : refused.error).toContain('is the most one person may own');
+      expect(github.requests).toHaveLength(from);
+    });
+
+    it('is made, and says what GitHub warns of, for a token that cannot read builds', async () => {
+      const dana = await newcomer();
+      const made = await createConnected(deps(), dana.id, input({ token: TOKENS.noReports }), ROOM);
+      if (!made.ok) throw new Error(made.error);
+      expect(made.value.warnings).toEqual([expect.stringContaining('Commit statuses: read')]);
+      await expect(getProject(database, dana.id, made.value.id)).resolves.toMatchObject({
+        repository: { owner: 'asha', name: 'site' },
+      });
+    });
+
+    it('stops asking GitHub after too many tries, as connecting does', async () => {
+      const dana = await newcomer();
+      for (let n = 0; n < CHECKING.limit; n++) {
+        await createConnected(deps(), dana.id, input({ token: 'ghp_test_wrong_token' }), ROOM);
+      }
+      const from = github.requests.length;
+      const refused = await createConnected(deps(), dana.id, input({}), ROOM);
+      expect(refused.ok ? '' : refused.error).toContain('Too many');
+      expect(github.requests).toHaveLength(from);
+      await expect(listProjects(database, dana.id)).resolves.toEqual([]);
+    });
+  });
+
   it('stops checking after too many tries', async () => {
     const t = await team(database);
     for (let n = 0; n < CHECKING.limit; n++) {
@@ -262,6 +354,18 @@ describe(`saving a token (${leg})`, () => {
     const t = await team(database);
     const answers = [
       await connect(deps(), t.owner.id, t.projectId, to('asha/site', TOKENS.owner)),
+      await createConnected(
+        deps(),
+        t.stranger.id,
+        { name: 'Dana’s', repository: 'asha/site', token: TOKENS.editor },
+        { projectsPerPerson: 100 },
+      ),
+      await createConnected(
+        deps(),
+        t.stranger.id,
+        { name: 'Dana’s', repository: 'asha/site', token: TOKENS.readOnly },
+        { projectsPerPerson: 100 },
+      ),
       await saveOwnToken(deps(), t.editor.id, t.projectId, { token: TOKENS.editor }),
       await saveOwnToken(deps(), t.editor.id, t.projectId, { token: TOKENS.noReports }),
       await saveOwnToken(deps(), t.editor.id, t.projectId, { token: TOKENS.readOnly }),

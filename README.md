@@ -23,7 +23,7 @@ pnpm run dev             # http://localhost:3008
 Or as an app of a Sovereign instance, which gives it its address, its database, its two secrets and its core (`sv app add plainwrite`), and
 people sign in through the instance. An operator also grants it the app scopes `notifications:send`, `email:send` and `activity:write` (core-app §3.7.1), so that
 its notices reach core's bell, mail and activity; without them Plainwrite's own bell is all, and nothing else changes. In either case a person signs in,
-makes a project, and follows the [guide](docs/guide.md) to connect a repository.
+makes a project with its repository and a token, as the [guide](docs/guide.md) says.
 
 ### Try it with no network: the seed
 

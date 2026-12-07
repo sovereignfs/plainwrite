@@ -8,7 +8,8 @@ import { getProject } from '@/src/projects/projects';
 import { ownToken } from '@/src/tokens/store';
 import { ButtonLink, PageHeader } from '../../../ui';
 import { RemoveToken, SaveTokenForm } from './forms';
-import { TokenHelp, TokenSummaryView } from './summary';
+import { TokenSummaryView } from './summary';
+import { TokenHelp } from '../../token-field';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Your GitHub token' };

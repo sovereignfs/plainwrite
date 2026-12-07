@@ -265,7 +265,7 @@ export const ACCESS: readonly Access[] = [
     kind: 'action',
     address: 'app/projects/actions.ts#createProjectAction',
     who: 'signed-in',
-    note: 'Makes a project that the person acting owns, within their limit.',
+    note: 'Makes a project that the person acting owns, within their limit, connected with their own token once GitHub has found it good.',
   },
   {
     kind: 'action',
@@ -275,9 +275,9 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'action',
-    address: 'app/projects/actions.ts#renameProjectAction',
+    address: 'app/projects/actions.ts#editProjectAction',
     who: 'owner',
-    note: 'Renames a project; for anyone but its owner it is not found.',
+    note: 'Changes a project’s name and description; for anyone but its owner it is not found.',
   },
   {
     kind: 'action',
