@@ -95,7 +95,7 @@ first's version beside their own text, which is kept until they choose.
 An **editor or owner** presses **Publish**. A dialog says what will be committed (files added, changed and removed, and the images that come with
 them), then makes **one commit** on the project's branch, or nothing: a failure at any step leaves the branch and every draft as it was. Several drafts
 can be published together from **Drafts**. The commit's **author** is the person who published (or, for a contributor's draft, who wrote it) under their
-commit identity, and its **committer** is the account the token belongs to. A person's commit identity is, unless they set another, their name and an
+commit identity, and its **committer** is `plainwrite_bot`, whoever's token pushed it. A person's commit identity is, unless they set another, their name and an
 address of Plainwrite's that reaches nobody; **their sign-in address is never used unless they put it there**. Set one in **Account** if you want GitHub to
 link a commit to your profile.
 

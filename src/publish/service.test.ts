@@ -172,7 +172,7 @@ describe(`publishing (${leg})`, () => {
       expect(commitAt(s.repo, result.commit).message).toBe('Publish: Two Photos');
     });
 
-    it('names the person as author and the token’s account as committer, and records the publish without content', async () => {
+    it('names the person as author and plainwrite_bot as committer, and records the publish without content', async () => {
       const s = await site();
       const { draft } = await journey(s);
       const result = await s.publishAs(s.owner, [draft.id]);
@@ -183,8 +183,8 @@ describe(`publishing (${leg})`, () => {
         email: `${s.owner.id}@users.noreply.write.example.org`,
       });
       expect(commit.committer).toMatchObject({
-        name: 'asha',
-        email: '101+asha@users.noreply.github.com',
+        name: 'plainwrite_bot',
+        email: 'plainwrite_bot@users.noreply.write.example.org',
       });
       const rows = await rowsOf(database, 'publish', s.projectId);
       expect(rows).toHaveLength(1);
@@ -256,18 +256,38 @@ describe(`publishing (${leg})`, () => {
       });
     });
 
-    it('is the editor’s own token where they bring one: they are author and committer', async () => {
+    it('is the owner’s token, shared, for an editor with none of their own: they are the author, and the owner’s token is recorded', async () => {
       const s = await site();
+      await setSharing(database, s.owner.id, s.projectId, true);
+      const draft = await s.newDraft(s.editor, { title: 'By Ben' }, 'x\n');
+      const result = await s.publishAs(s.editor, [draft.id]);
+      if (result.status !== 'published') throw new Error(result.status);
+      const commit = commitAt(s.repo, result.commit);
+      expect(commit.author.name).toBe('Ben');
+      expect(commit.committer.name).toBe('plainwrite_bot');
+      const [owners] = await rowsOf(database, 'github_token', s.projectId);
+      expect(owners?.person_id).toBe(s.owner.id);
+      const [row] = await rowsOf(database, 'publish', s.projectId);
+      expect(row).toMatchObject({ published_by: s.editor.id, token_id: owners?.id });
+    });
+
+    it('is the editor’s own token where they bring one: they are the author, and their token is recorded', async () => {
+      const s = await site();
+      await setSharing(database, s.owner.id, s.projectId, true);
       await saveOwnToken(deps(), s.editor.id, s.projectId, { token: TOKENS.editor });
       const draft = await s.newDraft(s.editor, { title: 'By Ben' }, 'x\n');
       const result = await s.publishAs(s.editor, [draft.id]);
       if (result.status !== 'published') throw new Error(result.status);
       const commit = commitAt(s.repo, result.commit);
       expect(commit.author.name).toBe('Ben');
-      expect(commit.committer.name).toBe('ben');
+      expect(commit.committer.name).toBe('plainwrite_bot');
+      const tokens = await rowsOf(database, 'github_token', s.projectId);
+      const bens = tokens.find((token) => token.person_id === s.editor.id);
+      const [row] = await rowsOf(database, 'publish', s.projectId);
+      expect(row?.token_id).toBe(bens?.id);
     });
 
-    it('names a contributor as the author of the draft they wrote, and the owner, whose token it is, as the committer (journey 3)', async () => {
+    it('names a contributor as the author of the draft they wrote, and plainwrite_bot as the committer (journey 3)', async () => {
       const s = await site();
       await setSharing(database, s.owner.id, s.projectId, true);
       const draft = await s.newDraft(s.contributor, { title: 'By Chen' }, 'x\n');
@@ -275,7 +295,7 @@ describe(`publishing (${leg})`, () => {
       if (result.status !== 'published') throw new Error(result.status);
       const commit = commitAt(s.repo, result.commit);
       expect(commit.author.name).toBe('Chen');
-      expect(commit.committer.name).toBe('asha');
+      expect(commit.committer.name).toBe('plainwrite_bot');
     });
 
     it('names the other writers of several drafts as co-authors, and the publisher as the author', async () => {

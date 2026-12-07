@@ -34,11 +34,9 @@ export type WithRepository<T> =
   /** Not a member, or a role that may not: one answer, and no token is looked for. */
   | { readonly status: 'not-found'; readonly error: typeof NOT_FOUND };
 
-/** What a caller may know of the token chosen for it: enough to name a commit's committer, and to record whose it was. */
+/** What a caller may know of the token chosen for it: enough to record whose it was, and what it may read. */
 export interface UsedToken {
   readonly id: string;
-  readonly login: string;
-  readonly githubId: number;
   /** Fine-grained tokens may not read check runs, classic ones may (DESIGN.md §10.3). */
   readonly kind: 'fine_grained' | 'classic';
 }
@@ -46,8 +44,6 @@ export interface UsedToken {
 interface TokenRow {
   tokenId: string;
   kind: 'fine_grained' | 'classic';
-  login: string;
-  githubId: number | string;
   holderId: string;
   secret: string;
   state: Candidate['state'];
@@ -91,7 +87,7 @@ export async function withRepository<T>(
   // Only the two tokens that may be chosen are read, and only for someone whose role allows the operation.
   const rows = await dbAll<Row>(
     database,
-    sql`SELECT ${PROJECT_COLUMNS}, t.id AS "tokenId", t.kind AS kind, t.login AS login, t.github_id AS "githubId", t.person_id AS "holderId",
+    sql`SELECT ${PROJECT_COLUMNS}, t.id AS "tokenId", t.kind AS kind, t.person_id AS "holderId",
                t.secret AS secret, t.state AS state, t.expires_at AS "expiresAt", t.last_used_at AS "lastUsedAt",
                CASE WHEN t.person_id = p.owner_id THEN 1 ELSE 0 END AS "isOwners"
         FROM ${appTable(database, 'member')} AS m
@@ -126,12 +122,7 @@ export async function withRepository<T>(
 
   const provider = deps.provider(openToken(row.secret, row.tokenId, deps.ring), project.repository);
   try {
-    const value = await work(provider, project, {
-      id: row.tokenId,
-      login: row.login,
-      githubId: Number(row.githubId),
-      kind: row.kind,
-    });
+    const value = await work(provider, project, { id: row.tokenId, kind: row.kind });
     await noteUse(database, row, provider.expiresAt(), now());
     return { status: 'done', value, tokenId: row.tokenId };
   } catch (error) {

@@ -109,7 +109,10 @@ describe(`a project’s site (${leg})`, () => {
       parents: [head],
       message: 'Add plainwrite.json',
       author: { name: 'Asha', email: `${s.owner.id}@users.noreply.write.example.org` },
-      committer: { name: 'asha', email: '101+asha@users.noreply.github.com' },
+      committer: {
+        name: 'plainwrite_bot',
+        email: 'plainwrite_bot@users.noreply.write.example.org',
+      },
     });
     expect(s.repo.read('plainwrite.json')?.toString()).toBe(`${text(draft.site)}\n`);
 

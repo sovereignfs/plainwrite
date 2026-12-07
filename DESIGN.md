@@ -52,12 +52,12 @@ What it must not give up, whatever the convenience:
    with the post and both photos, and the project's page shows the host building it, then the live link (§10).
 3. **Asha brings Ben.** She invites Ben as a contributor and marks the project's token as shared. Ben writes a post with no GitHub account at all; he
    picks pictures from the library, and can save drafts but not upload or publish. Asha sees his draft, reads it and publishes it. The commit's author
-   is Ben, its committer is Asha (§11.5).
+   is Ben and its committer `plainwrite_bot`, and Asha's token pushed it (§11.5).
 4. **Someone edited on GitHub.** Asha fixes a typo in a post directly on GitHub while Ben's draft of the same post is open. When Ben's editor
    (another member, Chen) publishes, Plainwrite shows that the file changed since the draft began, with the two versions field by field and the body
    side by side. Chen takes the new typo fix and keeps Ben's paragraph, then publishes (§10.2).
-5. **A project that is not shared.** Dana's agency project is not shared: every editor brings their own token, and each commit is theirs. A new
-   editor without a token can draft, and is asked for one when they press _Publish_ (§11.4).
+5. **A project that is not shared.** Dana's agency project is not shared: every editor brings their own token, which pushes what they publish. A
+   new editor without a token can draft, and is asked for one when they press _Publish_ (§11.4).
 
 ## 4. Terminology
 
@@ -496,11 +496,13 @@ GitHub records an author and a committer for a commit, and the Git Data API lets
   in their settings: by default their name in Plainwrite and a no-reply address made from their account,
   `<person-id>@users.noreply.<PLAINWRITE_URL's host>` (the host without its port). Their sign-in email is used only if they choose it. A member who wants GitHub to link the
   commit to their profile sets their GitHub email or GitHub's no-reply address for them.
-- **Committer:** the account the token belongs to, with its GitHub no-reply address (`<id>+<login>@users.noreply.github.com`), set explicitly so
-  that GitHub shows the token's owner as the committer.
+- **Committer:** Plainwrite itself, as **`plainwrite_bot`**, with an address of Plainwrite's that reaches nobody and that no GitHub account holds,
+  `plainwrite_bot@users.noreply.<PLAINWRITE_URL's host>`, whoever's token pushes the commit: the owner's shared one, or a member's own. A shared
+  token's owner is not named on commits they did not write.
 
-So history says who wrote each change and whose access pushed it. Without a committer GitHub would take the author's, so it is always set; how GitHub shows the pair is unconfirmed until the sandbox
-(research 0001 §4).
+So history says who wrote each change, and that Plainwrite made the commit; whose token pushed it is kept in the project's history in Plainwrite
+(the publish's row, §14). Without a committer GitHub would take the author's, so it is always set; how GitHub shows the pair is unconfirmed
+until the sandbox (research 0001 §4).
 
 ## 12. Projects, members and roles
 
@@ -788,3 +790,4 @@ None at present. Every question raised so far is settled in §22. A new question
 | 2026-11-28 | **Starlight is known by name:** `docsLoader()` and `docsSchema()` give its folder, pattern and the fields people write                                                                                                       | Setting Starlight sites up from their folders                                                                                                                                                      |
 | 2026-11-28 | **Only `src/content.config.ts` (and its `.js`, `.mjs`, `.mts` forms) is read;** an older site is set up from its folders                                                                                                     | Reading the older `src/content/config.ts` as well                                                                                                                                                  |
 | 2026-11-28 | **A member made a contributor loses their token for the project:** nobody keeps a stored token they have no use for and cannot see                                                                                           | Letting a member of any role see and remove their own: it would stay stored, and come back into use if they were made an editor or owner again                                                     |
+| 2026-12-07 | **Every commit's committer is `plainwrite_bot`,** at a no-reply address of the instance's, whoever's token pushed it; the author is still who wrote it, and the publish's row keeps whose token it was                       | The token's GitHub account, as before (a shared token's owner named on others' commits); `plainwrite_bot` as author too (who wrote it would be lost)                                               |

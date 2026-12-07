@@ -7,9 +7,10 @@ becomes its GitHub release's notes (RELEASING.md).
 ## [0.2.0] - 2026-12-04
 
 How Plainwrite presents itself, in a browser and on an instance: its own wordmark and page titles, the person's picture in the header, the suite's
-launcher, the projects as tiles on the home, a new project made in a dialog and connected as it is made, and a page with nothing at it drawn in the
-frame like every other page. Nothing to change to upgrade: no setting, port or path moves, and the column a project's description is kept in is added
-by itself at start, as is the one the site's engine is kept in. It asks Sovereign for nothing it did not ask before.
+launcher, the projects as tiles on the home, a new project made in a dialog and connected as it is made, commits made by `plainwrite_bot`, and a
+page with nothing at it drawn in the frame like every other page. Nothing to change to upgrade: no setting, port or path moves, and the column a
+project's description is kept in is added by itself at start, as is the one the site's engine is kept in. It asks Sovereign for nothing it did not ask
+before.
 
 ### Added
 
@@ -26,6 +27,10 @@ by itself at start, as is the one the site's engine is kept in. It asks Sovereig
   is kept, so a refused token leaves no project behind and what you typed stays in the dialog; the project you make opens on its page, connected to its
   repository's default branch, which its settings can still change. A repository and a token are now needed to make a project. `/projects/new` is the
   same form as a page.
+- **Every commit Plainwrite makes is committed by `plainwrite_bot`,** at an address of your instance's that reaches nobody
+  (`plainwrite_bot@users.noreply.<your Plainwrite's host>`): a publish, an upload to the media library and `plainwrite.json`. The author is still who
+  wrote the change; the committer was the GitHub account whose token pushed it, so an owner who shares their token is no longer named on every
+  member's commit. Whose token pushed a publish is still kept in the project's history in Plainwrite.
 - **A project's settings save its name and description together,** with _Save name and description_, in place of _Rename_.
 
 - **The home shows your projects as tiles, as Sovereign's launcher shows its apps, and as wide as it:** a dashed tile first to start a new project, each

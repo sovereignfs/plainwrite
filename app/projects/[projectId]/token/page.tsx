@@ -37,7 +37,8 @@ export default async function TokenPage({ params }: { params: Promise<{ projectI
           <>
             <p>
               For {project.repository.owner}/{project.repository.name}, which {project.name} is
-              connected to. What you publish with it is committed by your GitHub account.
+              connected to. What you publish is pushed with it; each commit names you as its author
+              and plainwrite_bot as its committer.
             </p>
             {project.role === 'owner' ? null : (
               <p>

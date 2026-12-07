@@ -153,7 +153,7 @@ export async function commitSite(
       person.id,
       projectId,
       'model',
-      async (provider, _project, token): Promise<SiteCommit> => {
+      async (provider): Promise<SiteCommit> => {
         const cache = cachedReads(deps.database, projectId, provider);
         for (let attempt = 1; ; attempt++) {
           const head = await provider.head(branch);
@@ -166,7 +166,7 @@ export async function commitSite(
               head,
               changes: [{ path: SITE_FILE, content: Buffer.from(text) }],
               author: commitIdentity(person, appUrl),
-              committer: committerOf(token),
+              committer: committerOf(appUrl),
               message: `${input.base === null ? 'Add' : 'Update'} ${SITE_FILE}`,
             });
             return { ok: true, commit };

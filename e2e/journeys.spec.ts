@@ -19,7 +19,7 @@ import { PORTS } from './ports.ts';
 
 /**
  * Journeys 2 to 5 of DESIGN.md §3, written in a browser against the fake GitHub: a person writes a post with a photo and publishes it as one
- * commit; a contributor writes and an editor publishes it, the commit naming the one as its author and the other's token as its committer; a
+ * commit; a contributor writes and an editor publishes it, the commit naming the one as its author and `plainwrite_bot` as its committer; a
  * change made elsewhere is settled; and a project that is not shared asks an editor for a token of their own.
  */
 // A publish is several requests to the fake, and a slower engine takes more of a few seconds over it than the default allows.
@@ -210,7 +210,7 @@ test('journey 2: a person writes a post with a photo and publishes it as one com
   expect(after.parents.map((parent) => parent.sha)).toEqual([before.sha]);
   expect(after.message).toBe('Publish: Two Photos');
   expect(after.author.name).toBe('Asha');
-  expect(after.committer.name).toBe('asha');
+  expect(after.committer.name).toBe('plainwrite_bot');
   const added = [...after.files.keys()].filter((path) => !before.files.has(path)).sort();
   expect(added).toEqual(['content/posts/two-photos.md', 'src/assets/photo.png']);
   expect(await after.text('content/posts/two-photos.md')).toBe(
@@ -224,7 +224,7 @@ test('journey 2: a person writes a post with a photo and publishes it as one com
   expect(await violations()).toEqual([]);
 });
 
-test('journey 3: a contributor writes, an editor publishes it, and the commit says who wrote it and whose token pushed it', async ({
+test('journey 3: a contributor writes, an editor publishes it, and the commit says who wrote it', async ({
   page,
   request,
   browser,
@@ -269,7 +269,7 @@ test('journey 3: a contributor writes, an editor publishes it, and the commit sa
 
   const after = await head(request, repository);
   expect(after.author.name).toBe('Ben');
-  expect(after.committer.name).toBe('asha');
+  expect(after.committer.name).toBe('plainwrite_bot');
   expect(await after.text('content/posts/first-post.md')).toContain('title: First post, revised');
   await ben.context.close();
 });
@@ -322,7 +322,7 @@ test('journey 4: a change made elsewhere is settled, and nothing is written over
   expect(file).toContain('description: Fixed on GitHub.');
 });
 
-test('journey 5: a project that is not shared asks an editor for a token of their own, and the commit is theirs', async ({
+test('journey 5: a project that is not shared asks an editor for a token of their own, which pushes their commit', async ({
   page,
   request,
   browser,
@@ -353,6 +353,6 @@ test('journey 5: a project that is not shared asks an editor for a token of thei
   await expect(ben.page.getByText('Published as one commit.')).toBeVisible();
   const after = await head(request, repository);
   expect(after.author.name).toBe('Ben');
-  expect(after.committer.name).toBe('ben');
+  expect(after.committer.name).toBe('plainwrite_bot');
   await ben.context.close();
 });

@@ -33,7 +33,7 @@ import { committerOf, writeCommit } from './commit';
  * through the provider **without force**: nothing on the branch changes until the last step, so a failure anywhere leaves it, and every
  * draft, as it was. Where the branch moved meanwhile the plan is made again at the new head, once, which is a conflict if the commits that
  * arrived changed any file the drafts are against. Who may publish is the role's (§12), decided before a token is chosen, and the commit
- * names the person (§11.5) and the token's account.
+ * names the person as its author and `plainwrite_bot` as its committer (§11.5); the publish row keeps whose token pushed it.
  */
 export interface PublishLimits {
   /** Files one publish writes (`PLAINWRITE_LIMIT_PUBLISH_FILES`). */
@@ -337,7 +337,7 @@ export async function publish(
               head: prepared.head,
               changes: prepared.plan.changes,
               author,
-              committer: committerOf(token),
+              committer: committerOf(appUrl),
               message,
             });
           } catch (error) {

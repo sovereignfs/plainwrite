@@ -82,23 +82,24 @@ used (7.4's `publish` row); delivering the notice (8.1, 9.1).
 
 **Goal:** write a set of changes as one commit with a chosen author and committer, or nothing. **Design:** §10.1, §11.5. **Depends on:** 4.1, 4.3.
 
-**Technical:** the Git Data API: blobs, a tree on the head's tree with removals, a commit with the head as parent, author and committer set
-explicitly (committer as the token's GitHub no-reply address), the ref moved without forcing; for the media library, a branch begun with a commit
-that has no parent (`DESIGN.md` §9); a refused move reported as "branch moved" for 7.4 to
-retry; branch protection reported in words.
+**Technical:** the Git Data API: blobs, a tree on the head's tree with removals, a commit with the head as parent, author and committer set explicitly
+(committer `plainwrite_bot` since 2026-12-07; before, the token's GitHub no-reply address), the ref moved without forcing; for the media library, a
+branch begun with a commit that has no parent (`DESIGN.md` §9); a refused move reported as "branch moved" for 7.4 to retry; branch protection reported
+in words.
 
 **Accepts when:** against the fake, a commit holds exactly its change set, names both people, a racing update is reported and leaves the branch as
 it was, and a protected branch's refusal reaches the caller as "protected"; the same is shown once against a real sandbox repository with a test
 token (`PLAINWRITE_TEST_GITHUB_*`, skipped without it).
 
-**So far:** `writeCommit` (`src/publish/commit.ts`): blobs, a tree on the head's, a commit that follows it with the author and committer both
-set, and the branch moved without force; with no head it begins a branch of its own, for the media library. A moved branch is the provider's new
-`moved`, a protected one `protected` with GitHub's sentence, and either leaves the branch as it was. Paths are checked, and nothing is written
-under `.git` or `.github` (`paths.ts`). The committer is the token's account under its GitHub no-reply address. **Done:** the live test
-(`src/publish/live.test.ts`) ran on 2026-12-01 against the sandbox repository `sovereignfs/fjord-sample-ssg-astro` with a fine-grained test token
-(`PLAINWRITE_TEST_GITHUB_*`) and passed: two commits of several files landed on a `plainwrite-test/` branch of its own, each naming the member as
-author and the token's account as committer, `main` untouched, and a stale head refused as "branch moved" (research 0001 §4). The owner deferred
-the sandbox on 2026-11-28 and passed leg 4's gate on 2026-11-29 with the run open, to be made before leg 6; it is made, and leg 6 may begin.
+**So far:** `writeCommit` (`src/publish/commit.ts`): blobs, a tree on the head's, a commit that follows it with the author and committer both set, and
+the branch moved without force; with no head it begins a branch of its own, for the media library. A moved branch is the provider's new `moved`, a
+protected one `protected` with GitHub's sentence, and either leaves the branch as it was. Paths are checked, and nothing is written under `.git` or
+`.github` (`paths.ts`). The committer is `plainwrite_bot` at the instance's no-reply address (`committerOf`), since 2026-12-07; it was the token's
+account under its GitHub no-reply address, as the live run below shows. **Done:** the live test (`src/publish/live.test.ts`) ran on 2026-12-01 against
+the sandbox repository `sovereignfs/fjord-sample-ssg-astro` with a fine-grained test token (`PLAINWRITE_TEST_GITHUB_*`) and passed: two commits of
+several files landed on a `plainwrite-test/` branch of its own, each naming the member as author and the token's account as committer, `main`
+untouched, and a stale head refused as "branch moved" (research 0001 §4). The owner deferred the sandbox on 2026-11-28 and passed leg 4's gate on
+2026-11-29 with the run open, to be made before leg 6; it is made, and leg 6 may begin.
 
 #### ✅ 4.5 — Build status
 

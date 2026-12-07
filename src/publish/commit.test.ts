@@ -11,7 +11,7 @@ import { isWritablePath } from './paths';
 const TOKEN = 'ghp_test_commit_token';
 const ASHA = { login: 'asha', id: 101 };
 const author = { name: 'Ben', email: 'ben@example.com' };
-const committer = committerOf({ login: ASHA.login, githubId: ASHA.id });
+const committer = committerOf('https://write.example.org:3008');
 
 let github: FakeGitHub;
 let made = 0;
@@ -85,9 +85,10 @@ describe(`a commit of many files`, () => {
     expect(commit.parents).toEqual([head]);
     expect(commit.message).toBe('Publish 3 entries');
     expect(commit.author).toMatchObject(author);
+    // Plainwrite, whoever's token it is (§11.5), at the instance's host without its port, where no mail goes.
     expect(commit.committer).toMatchObject({
-      name: 'asha',
-      email: '101+asha@users.noreply.github.com',
+      name: 'plainwrite_bot',
+      email: 'plainwrite_bot@users.noreply.write.example.org',
     });
   });
 
