@@ -95,7 +95,7 @@ async function ownerWithProject(page: Page, repository: string) {
   await page.getByRole('button', { name: 'Create account' }).click();
   await makeProject(page, { name: 'Field notes', repository });
   const project = new URL(page.url()).pathname;
-  await expect(page.getByRole('main').getByRole('heading', { name: 'Collections' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('heading', { name: 'Entries' })).toBeVisible();
   return project;
 }
 
@@ -156,7 +156,8 @@ test('journey 2: a person writes a post with a photo and publishes it as one com
   const project = await ownerWithProject(page, repository);
   const before = await head(request, repository);
 
-  await page.getByRole('main').getByRole('link', { name: 'Posts', exact: true }).click();
+  // Each of the table's rows links to its collection.
+  await page.getByRole('main').getByRole('link', { name: 'Posts', exact: true }).first().click();
   await page.getByRole('main').getByRole('button', { name: 'New', exact: true }).click();
   await expect(page).toHaveURL(/\/drafts\/[^/]+$/);
   await fill(page.getByLabel('Title'), 'Two Photos');

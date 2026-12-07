@@ -2,6 +2,8 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { GITHUB_TOKENS } from './github-tokens.ts';
 import {
   addressHeaders,
+  expectRole,
+  toProjectPlace,
   atHomeAs,
   fillSignUp,
   newEmail,
@@ -61,11 +63,11 @@ test('a person makes a project in its dialog, renames it and finds it listed', a
   // Made and connected, it opens on its own page, and the dialog is gone.
   await expect(page.getByRole('heading', { name: 'Field notes', level: 1 })).toBeVisible();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText('Your role: Owner.')).toBeVisible();
+  await expectRole(page, 'Owner');
   const address = new URL(page.url()).pathname;
   expect(address).toMatch(/^\/projects\/[0-9a-f-]{36}$/);
 
-  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
+  await toProjectPlace(page, 'settings');
   await expect(page.getByLabel('Description')).toHaveValue('Notes from the field');
   await fill(
     page.getByLabel('Project name'),
@@ -79,10 +81,11 @@ test('a person makes a project in its dialog, renames it and finds it listed', a
   expect(await noSidewaysScroll(page)).toBe(true);
 
   await page.goto('/');
-  // Its tile says what it is, in the line it was given.
-  await expect(
-    page.getByRole('main').getByRole('link', { name: /Field notes, a long name/ }),
-  ).toContainText('Notes from the field');
+  // Its tile says what it is, in the line it was given, and beneath its divider what the site is built with: its branch has no
+  // plainwrite.json yet, so nothing Plainwrite knows of.
+  const tile = page.getByRole('main').getByRole('link', { name: /Field notes, a long name/ });
+  await expect(tile).toContainText('Notes from the field');
+  await expect(tile).toContainText('not set up');
   expect(await noSidewaysScroll(page)).toBe(true);
   expect(await violations()).toEqual([]);
   expect(errors).toEqual([]);

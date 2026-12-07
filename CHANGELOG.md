@@ -9,7 +9,7 @@ becomes its GitHub release's notes (RELEASING.md).
 How Plainwrite presents itself, in a browser and on an instance: its own wordmark and page titles, the person's picture in the header, the suite's
 launcher, the projects as tiles on the home, a new project made in a dialog and connected as it is made, and a page with nothing at it drawn in the
 frame like every other page. Nothing to change to upgrade: no setting, port or path moves, and the column a project's description is kept in is added
-by itself at start. It asks Sovereign for nothing it did not ask before.
+by itself at start, as is the one the site's engine is kept in. It asks Sovereign for nothing it did not ask before.
 
 ### Added
 
@@ -29,8 +29,13 @@ by itself at start. It asks Sovereign for nothing it did not ask before.
 - **A project's settings save its name and description together,** with _Save name and description_, in place of _Rename_.
 
 - **The home shows your projects as tiles, as Sovereign's launcher shows its apps, and as wide as it:** a dashed tile first to start a new project, each
-  project's drafts and build on its tile, and your role in it beneath. The line saying who you are signed in as is gone; your name is at the top of the
-  avatar's menu.
+  project's drafts and build on its tile, and beneath them what its site is built with (`astro`), or that it is not set up or not connected yet. Your
+  role in a project is no longer written out: what you may do is what the project's sidebar offers you. The line saying who you are signed in as
+  is gone; your name is at the top of the avatar's menu.
+- **A project's page lists every entry of its site in a table:** title, collection, date and whether it is published, in a draft, new or being
+  deleted, newest first and sortable by any column, with _Continue_ on a draft and _Edit_ on the rest. With no entries it says there are none yet, and
+  a project with no repository says so, with the way to connect one. The list of collections it showed before is in the sidebar, as are its
+  _Drafts_, _Media_, _History_ and _Settings_, which the page no longer repeats as buttons.
 - **Every page is as wide as the home,** and as Sovereign's launcher, with the same margins either side: a project, its drafts, its settings and your
   account were a narrow column in the middle of the screen.
 - **A project's sidebar starts with Home,** as the home's sidebar does, in place of _All projects_ at its foot, which led to the same page.

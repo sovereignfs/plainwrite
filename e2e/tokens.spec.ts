@@ -4,6 +4,7 @@ import { expect, type BrowserContext, type Locator, type Page } from '@playwrigh
 import { GITHUB_TOKENS } from './github-tokens.ts';
 import {
   addressHeaders,
+  toProjectPlace,
   atHomeAs,
   fillSignUp,
   newEmail,
@@ -74,7 +75,7 @@ test('an owner connects a repository as they make the project, an editor adds a 
   await fill(token, GITHUB_TOKENS.owner);
   await dialog.getByRole('button', { name: 'Make project' }).click();
   await expect(page.getByRole('heading', { name: 'Field notes', level: 1 })).toBeVisible();
-  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
+  await toProjectPlace(page, 'settings');
   await expect(page.getByText('asha/field-notes, branch main')).toBeVisible();
   await expect(page.getByText(`ends in ${GITHUB_TOKENS.owner.slice(-4)}`)).toBeVisible();
   // The box that would replace it is empty: the token is not sent back.
@@ -100,7 +101,7 @@ test('an owner connects a repository as they make the project, an editor adds a 
   await ben.getByRole('button', { name: 'Create account' }).click();
   await ben.getByRole('button', { name: 'Accept the invitation' }).click();
   await expect(ben.getByText('Connected to asha/field-notes, branch main.')).toBeVisible();
-  await ben.getByRole('main').getByRole('link', { name: 'Your GitHub token' }).click();
+  await toProjectPlace(ben, 'token');
   await expect(ben.getByText('The owner’s token is not shared')).toBeVisible();
 
   // The owner lends theirs.

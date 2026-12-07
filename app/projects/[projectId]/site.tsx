@@ -1,17 +1,21 @@
 import { may, type Role } from '@/src/access/membership';
 import type { SiteView } from '@/src/site/service';
-import { Alert, ButtonLink, Item } from '../../ui';
+import { Alert, ButtonLink, EmptyState } from '../../ui';
+import { EntriesTable, type EntryTableRow } from './entries-table';
 import { Problems } from './problems';
+import { StartDraft } from './start-draft';
 
-/** What the project's page says of its site. */
+/** What the project's page says of its site: once it is ready, every entry it holds (`rows`), or that it holds none yet. */
 export function SiteSection({
   view,
   role,
   projectId,
+  rows,
 }: {
   view: SiteView;
   role: Role;
   projectId: string;
+  rows: readonly EntryTableRow[];
 }) {
   const owner = may(role, 'manage');
   const to = (page: string) => `/projects/${projectId}/${page}`;
@@ -68,21 +72,31 @@ export function SiteSection({
               </ul>
             </Alert>
           ) : null}
-          <h2>Collections</h2>
-          <ul className="members">
-            {view.site.collections.map((collection) => (
-              <li key={collection.name}>
-                <Item
-                  title={
-                    <a href={to(`collections/${encodeURIComponent(collection.name)}`)}>
-                      {collection.label ?? collection.name}
-                    </a>
-                  }
-                  description={`${collection.folder}, ${collection.fields.length} ${collection.fields.length === 1 ? 'field' : 'fields'}`}
-                />
-              </li>
-            ))}
-          </ul>
+          <h2>Entries</h2>
+          {rows.length > 0 ? (
+            <EntriesTable projectId={projectId} rows={rows} />
+          ) : (
+            <EmptyState
+              icon="file-text"
+              heading="No entries yet"
+              description={
+                view.site.collections.length === 0
+                  ? 'The site’s model has no collections yet.'
+                  : view.site.collections.length === 1
+                    ? 'What the site holds is listed here, with drafts of new entries.'
+                    : 'What the site holds is listed here, with drafts of new entries. Start one in any of its collections.'
+              }
+              action={
+                view.site.collections.length === 1 && view.site.collections[0] ? (
+                  <StartDraft
+                    projectId={projectId}
+                    collection={view.site.collections[0].name}
+                    label="New entry"
+                  />
+                ) : undefined
+              }
+            />
+          )}
           {owner ? (
             <p>
               <ButtonLink href={to('model')} variant="secondary">

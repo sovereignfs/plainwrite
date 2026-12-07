@@ -1,6 +1,7 @@
 import type { Collection, Field } from '../site/schema';
 import { instantOf } from './dates';
 import { EntryError } from './error';
+import { titleOf } from './filename';
 import { type FrontmatterProblem, readEntry } from './file';
 import { pathId, slugId } from './id';
 import { isRecord } from './values';
@@ -43,6 +44,10 @@ export interface ListedEntry {
   readonly duplicate: boolean;
   /** The values of the collection's `summary` and `sort` fields that the file has. */
   readonly fields: Readonly<Record<string, Value>>;
+  /** What it is called, for a list of every collection's entries: the text its title is read from (`titleOf`), else its id. */
+  readonly title: string;
+  /** When it is dated, in milliseconds: by its `sort` field where that is a date, else by its first date field that holds one. */
+  readonly when?: number;
   /** Why the file's fields were not read: then it has none here, and its id is its path's, whatever `slug` it may say. */
   readonly problem?: ListedProblem;
 }
@@ -118,6 +123,22 @@ function inOrder(collection: Collection, entries: ListedEntry[]): ListedEntry[] 
   });
 }
 
+/** When the entry is dated: the `sort` field first where it is a date, then the collection's other date fields in their order. */
+export function dateOf(
+  collection: Collection,
+  fields: Readonly<Record<string, unknown>>,
+): number | undefined {
+  const dates = collection.fields.filter((field) => field.type === 'date').map(({ name }) => name);
+  const sorted = collection.sort?.field;
+  const first = sorted !== undefined && dates.includes(sorted) ? [sorted] : [];
+  for (const name of [...first, ...dates.filter((each) => each !== sorted)]) {
+    const value = fields[name];
+    const at = typeof value === 'string' ? instantOf(value) : undefined;
+    if (at !== undefined) return at;
+  }
+  return undefined;
+}
+
 /** A collection's entries from what was found and read of them. */
 export function entryList(collection: Collection, found: readonly FoundFile[]): ListedEntry[] {
   const shown = [
@@ -129,11 +150,15 @@ export function entryList(collection: Collection, found: readonly FoundFile[]): 
   const entries = found.map(({ path, file, sha, record }) => {
     const read = 'fields' in record ? record : undefined;
     const fields = read?.fields ?? {};
+    const id = read?.slug ?? pathId(file);
+    const when = dateOf(collection, fields);
     return {
       path,
       file,
       sha,
-      id: read?.slug ?? pathId(file),
+      id,
+      title: titleOf(collection, fields) || id,
+      ...(when === undefined ? {} : { when }),
       fields: Object.fromEntries(
         shown.flatMap((name) =>
           Object.hasOwn(fields, name) ? [[name, fields[name] as Value]] : [],

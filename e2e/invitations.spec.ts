@@ -7,6 +7,8 @@ import {
 } from '@playwright/test';
 import {
   addressHeaders,
+  expectRole,
+  toProjectPlace,
   atHomeAs,
   fillSignUp,
   makeProject,
@@ -49,7 +51,7 @@ async function mailedLink(request: APIRequestContext, address: string, count: nu
 
 async function newProject(page: Page, name: string) {
   await makeProject(page, { name });
-  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
+  await toProjectPlace(page, 'settings');
 }
 
 async function someoneElse(browser: Browser, baseURL: string | undefined) {
@@ -93,7 +95,7 @@ test('an owner invites someone, who makes an account and joins by the link', asy
   // The link survived the round trip.
   await ben.page.getByRole('button', { name: 'Accept the invitation' }).click();
   await expect(ben.page.getByRole('heading', { name: 'Secret site' })).toBeVisible();
-  await expect(ben.page.getByText('Your role: Contributor.')).toBeVisible();
+  await expectRole(ben.page, 'Contributor');
   await expect(ben.page.getByRole('link', { name: 'Settings' })).toHaveCount(0);
 
   // Used: the one page there is for a link that does not work.
@@ -116,10 +118,13 @@ test('an owner invites someone, who makes an account and joins by the link', asy
     .click();
   await expect(page.getByText('Saved.')).toBeVisible();
   await ben.page.goto('/');
-  // The role is the tag beneath the tile's divider, in lower case as core's launcher writes its tags.
-  await expect(ben.page.getByRole('main').getByRole('link', { name: /Secret site/ })).toContainText(
-    'editor',
-  );
+  // Beneath the tile's divider is what the site is built with, as core's launcher says what kind of app: this one's branch has no
+  // plainwrite.json, so nothing yet. The role is the project's page's to say.
+  const tile = ben.page.getByRole('main').getByRole('link', { name: /Secret site/ });
+  await expect(tile).toContainText('not set up');
+  await tile.click();
+  await expect(ben.page.getByRole('heading', { name: 'Secret site', level: 1 })).toBeVisible();
+  await expectRole(ben.page, 'Editor');
   await ben.context.close();
 
   // A link taken back does not work.
@@ -167,7 +172,8 @@ test('a project has its owner, an editor and a contributor, and nobody else reac
     await member.page.getByRole('link', { name: 'Create an account' }).click();
     await createAccount(member.page, name, email);
     await member.page.getByRole('button', { name: 'Accept the invitation' }).click();
-    await expect(member.page.getByText(`Your role: ${role}.`)).toBeVisible();
+    await expect(member.page.getByRole('heading', { name: 'Field notes', level: 1 })).toBeVisible();
+    await expectRole(member.page, role);
     // A member is not the owner: the settings are not there for them.
     expect((await member.page.goto(`${project}/settings`))?.status()).toBe(404);
     await member.context.close();

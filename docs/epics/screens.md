@@ -60,9 +60,17 @@ the library page (7.3), where every member browses and editors and owners upload
 
 **Accepts when:** journey 2's first steps work in a browser on the fake GitHub.
 
-**Done:** a project's page (head build state and the site's link, collections, drafts), a collection's list (its `summary`, a mark and _Continue_ on an entry
-with a draft, a filter, _New_), the Drafts page, the library page (every member browses, editors and owners add; the note on hosts that build every
-branch) and the History page. Journey 2 is `e2e/journeys.spec.ts`.
+**Done:** a project's page (head build state and the site's link, collections, drafts; since, every entry in one table, below), a collection's
+list (its `summary`, a mark and _Continue_ on an entry with a draft, a filter, _New_), the Drafts page, the library page (every member browses,
+editors and owners add; the note on hosts that build every branch) and the History page. Journey 2 is `e2e/journeys.spec.ts`.
+
+**Since:** the project's page lists every collection's entries in one table
+(`EntriesTable`, the design system's `DataTable`) from `viewSite` with `entries` and the project's drafts (`projectEntries`,
+`src/entries/overview.ts`): each entry's title and date are read from its whole frontmatter when its list is made, so the table needs no field the
+collection's `summary` leaves out. Reading the model also keeps the site's engine on the project (`recordEngine`, migration
+`0012_add_project_engine`), which home's tile shows beneath its divider in place of the person's role. The project's page offers none of the
+sidebar's places again and does not write out the person's role; the browser tests reach a place by its address and tell a role by what it
+may open (`expectRole`, `e2e/helpers.ts`).
 
 #### ✅ 8.3 — An entry
 

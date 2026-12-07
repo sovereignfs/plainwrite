@@ -6,7 +6,14 @@ import { appTable } from '../db/tables';
 import { makeStore, testTarget } from '../db/test-support';
 import { ensurePerson } from '../people/people';
 import { MAX_PROJECT_NAME } from './name';
-import { createProject, getProject, listProjects, NOT_FOUND, editProject } from './projects';
+import {
+  createProject,
+  editProject,
+  getProject,
+  listProjects,
+  NOT_FOUND,
+  recordEngine,
+} from './projects';
 
 const { leg } = testTarget();
 
@@ -136,6 +143,26 @@ describe(`projects (${leg})`, () => {
     await expect(getProject(database, asha, made.id)).resolves.toMatchObject({
       name: 'Field notes',
     });
+  });
+
+  it('keeps what its site is built with, as a member read it, for its tile; and nothing once the model is gone', async () => {
+    const asha = await someone();
+    const stranger = await someone('Ben');
+    const made = await project(asha, 'Field notes');
+    const engine = async () =>
+      (await listProjects(database, asha)).find((each) => each.id === made.id)?.engine;
+    // Nothing until a model has been read.
+    await expect(engine()).resolves.toBeNull();
+    // Someone who is not a member reads nothing of it, and so records nothing.
+    await recordEngine(database, stranger, made.id, 'astro');
+    await expect(engine()).resolves.toBeNull();
+    await recordEngine(database, asha, made.id, 'astro');
+    await expect(engine()).resolves.toBe('astro');
+    await recordEngine(database, asha, made.id, 'astro');
+    await expect(getProject(database, asha, made.id)).resolves.toMatchObject({ engine: 'astro' });
+    // A branch with no plainwrite.json any more.
+    await recordEngine(database, asha, made.id, null);
+    await expect(engine()).resolves.toBeNull();
   });
 
   it('wants a name, of one line and not too long, and says so', async () => {

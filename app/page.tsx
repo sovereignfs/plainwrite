@@ -1,4 +1,3 @@
-import { ROLE_NAMES } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
 import { getDatabase } from '@/src/db/boot';
 import { HomeFrame } from '@/src/frame/frames';
@@ -31,9 +30,10 @@ export const dynamic = 'force-dynamic';
 // still _Projects_.
 //
 // The projects are laid out as core's launcher lays out apps: tiles in one grid, a dashed tile first that makes a new one (in a dialog,
-// `app/projects/new/dialog.tsx`), on each tile what the site is and its drafts and build, and beneath its divider what it is to the person,
-// their role. The person's name is the avatar menu's to say. Like every page it is as wide as the
-// launcher (`Page`).
+// `app/projects/new/dialog.tsx`), on each tile what the site is and its drafts and build, and beneath its divider what kind of site it
+// is, as core's launcher says what kind of app: what its model says it is built with (`astro`), kept when the project's page read it, so that
+// the home asks GitHub nothing. The person's role is the project page's to say, and their name the avatar menu's. Like every page it is as
+// wide as the launcher (`Page`).
 export default async function Home() {
   // Sends a person to sign in, and back here.
   const { person } = await requirePerson('/');
@@ -71,7 +71,9 @@ export default async function Home() {
                   name={project.name}
                   {...(facts.length > 0 ? { description: facts.join(' · ') } : {})}
                   href={`/projects/${project.id}`}
-                  tags={tag(ROLE_NAMES[project.role].toLowerCase())}
+                  tags={tag(
+                    project.engine ?? (project.repository ? 'not set up' : 'not connected'),
+                  )}
                   monochrome
                 />
               );

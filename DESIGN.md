@@ -635,13 +635,20 @@ that lists no apps, a person with no token for it yet — leaving what the devic
 launcher on a phone.
 
 - **Home:** the person's projects as tiles, laid out as core's launcher lays out apps, and as wide as it: a dashed tile first that makes a new
-  project, and on each project's tile its description, its drafts' count, its site's build state and, beneath the divider, the person's role.
+  project, and on each project's tile its description, its drafts' count, its site's build state and, beneath the divider, what the site is
+  built with (`astro`; Jekyll's later, §19) as core's launcher says what kind of app, or that it is not set up or not connected yet. The engine is
+  what the site's `plainwrite.json` said when Plainwrite last read it, kept on the project, so the home asks GitHub nothing. The person's role
+  is not said: what they may do is what the sidebar offers them.
 - **New project:** a dialog over the page it was opened from, by the home's dashed tile, its empty state's button or the sidebar's _New project_,
   asking for the name, a description, the repository and the maker's GitHub token. GitHub checks the token before anything is kept (§11.2); a
   refusal is said in the dialog with what was typed kept, and a project made opens on its page. `/projects/new` is the same form as a page, for a
   link opened on its own or followed before the page has its script.
 - **A project:** the sidebar lists _Home_ first, as home's sidebar does, then the project, its collections, _Drafts_ (with how many are ready),
-  _Media_, _History_ and, for the owner, _Settings_. The top of the page shows the head commit's build state and the site's link.
+  _Media_, _History_ and, for the owner, _Settings_. The top of the page shows the project's description, the head commit's build state and the
+  site's link; beneath them, every entry of every collection in one table — its title, collection, date and where it stands (published, in a
+  draft, new, deleted in a draft), newest first and sortable by any column, with drafts of new entries among them — or, with none, that there are
+  none yet; a project with no repository says so, with the way to connect one for its owner. The page offers none of the sidebar's places
+  again.
 - **A collection:** its entries as a list (the `summary` fields, sorted as `sort` says), with a draft's mark on those that have one, a filter by
   text, and _New_.
 - **An entry:** the field form and the body editor side by side on a desktop (form in a right column), stacked on a phone; _Publish_ (editors) or
@@ -705,7 +712,7 @@ The app's tables, in its own store; better-auth's are in the sign-in's (§18.1).
 | Table                                      | Columns                                                                                                                                                                                                                                           |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `person`                                   | `id`, `account_id`, `name`, `email`, `core_sub`, `commit_name`, `commit_email`, `deleted_at`, `created_at`, `updated_at`                                                                                                                          |
-| `project`                                  | `id`, `name`, `description`, `provider` (`github`), `repo_owner`, `repo_name`, `branch`, `token_shared`, `owner_id`, `deleted_at`, `created_at`, `updated_at`                                                                                     |
+| `project`                                  | `id`, `name`, `description`, `engine`, `provider` (`github`), `repo_owner`, `repo_name`, `branch`, `token_shared`, `owner_id`, `deleted_at`, `created_at`, `updated_at`                                                                           |
 | `member`                                   | `project_id`, `person_id` (the key), `role`, `added_by`, `added_at`                                                                                                                                                                               |
 | `invitation`                               | `id`, `project_id`, `email`, `role`, `token_hash`, `created_by`, `created_at`, `expires_at`, `accepted_by`, `accepted_at`, `revoked_at`                                                                                                           |
 | `github_token`                             | `id`, `project_id`, `person_id`, `secret` (encrypted), `kind` (`fine_grained`, `classic`), `login`, `github_id`, `last4`, `expires_at`, `state`, `checked_at`, `last_used_at`, `warned_week_at`, `warned_day_at`, `refused_told_at`, `created_at` |

@@ -109,3 +109,34 @@ export async function fromMenu(
   await page.getByRole('button', { name: 'Account', exact: true }).click();
   await page.getByRole('menuitem', { name: item }).click();
 }
+
+/** The address of the project the page is in: `/projects/<id>`, whichever of its pages it is on. */
+export function projectAddress(page: Page): string {
+  const address = /^\/projects\/[^/]+/.exec(new URL(page.url()).pathname)?.[0];
+  if (address === undefined) throw new Error(`Not on a project's page: ${page.url()}`);
+  return address;
+}
+
+/**
+ * Goes to one of the project's places by its address, as its sidebar would, which a phone keeps in a drawer. A page fetches the pages its
+ * links lead to as it loads, and leaving it before they are answered cuts them off: an answer cut off is one a test that reads every answer
+ * (`e2e/tokens.spec.ts`) would wait on for ever, so the page is left once it has settled.
+ */
+export async function toProjectPlace(page: Page, place: 'settings' | 'token'): Promise<void> {
+  await page.waitForLoadState('networkidle');
+  await page.goto(`${projectAddress(page)}/${place}`);
+}
+
+/**
+ * That the person on a project's page has the role named, by what they may reach of it, the project's page saying no role: the settings for
+ * its owner, a token of their own for an editor or the owner, neither for a contributor. The page stays where it is.
+ */
+export async function expectRole(
+  page: Page,
+  role: 'Owner' | 'Editor' | 'Contributor',
+): Promise<void> {
+  const project = projectAddress(page);
+  const reach = async (place: string) => (await page.request.get(`${project}/${place}`)).status();
+  const expected = { Owner: [200, 200], Editor: [404, 200], Contributor: [404, 404] }[role];
+  expect([await reach('settings'), await reach('token')]).toEqual(expected);
+}

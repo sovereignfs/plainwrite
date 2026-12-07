@@ -173,15 +173,19 @@ describe(`a collection’s entries in a repository (${leg})`, () => {
     };
     const { repo, list } = repository(files);
     await expect(list(drafted(BLOG_CONFIG, files))).resolves.toEqual(
-      [
-        ['new', 'New', '2026-01-05'],
-        ['middle', 'Middle', '2024-03-02T09:00:00+01:00'],
-        ['old', 'Old', 'Jul 08 2022'],
-      ].map(([id, title, pubDate]) => ({
+      (
+        [
+          ['new', 'New', '2026-01-05', Date.UTC(2026, 0, 5)],
+          ['middle', 'Middle', '2024-03-02T09:00:00+01:00', Date.UTC(2024, 2, 2, 8)],
+          ['old', 'Old', 'Jul 08 2022', Date.UTC(2022, 6, 8)],
+        ] as const
+      ).map(([id, title, pubDate, when]) => ({
         path: `src/content/blog/${id}.md`,
         file: `${id}.md`,
         sha: shaOf(repo, `src/content/blog/${id}.md`),
         id,
+        title,
+        when,
         duplicate: false,
         fields: { title, pubDate },
       })),
