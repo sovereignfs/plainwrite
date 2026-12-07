@@ -4,7 +4,7 @@ What changed in each version of Plainwrite, newest first, in the form of [Keep a
 versions follow [semver](https://semver.org/). A version's section is written in the change that sets the version, dated that day, and
 becomes its GitHub release's notes (RELEASING.md).
 
-## [0.2.0] - 2026-12-04
+## [0.2.0] - 2026-12-07
 
 How Plainwrite presents itself, in a browser and on an instance: its own wordmark and page titles, the person's picture in the header, the suite's
 launcher, the projects as tiles on the home, a new project made in a dialog and connected as it is made, its token shared with the editors you invite

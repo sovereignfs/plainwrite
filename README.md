@@ -3,7 +3,7 @@
 Write for your static site in forms and a friendly editor, and publish straight to its GitHub repository. Plainwrite is a git-backed
 headless CMS, for Astro first and Jekyll later, and an app of the [Sovereign](https://github.com/sovereignfs/sovereign) suite.
 
-**What it does today** (0.1.0, the first release): a person connects an Astro site's GitHub repository with a personal access token, and may share
+**What it does today** (0.2.0): a person connects an Astro site's GitHub repository with a personal access token, and may share
 that token with the project's members. Plainwrite drafts the site's `plainwrite.json` from its `content.config.ts` without running it. Members write
 entries in a field form and a Markdown editor (MDX as source), with images from the project's library, and their drafts are saved as they type. An
 editor publishes them as one commit, sees a change made elsewhere and settles it, and watches the host build the site. It runs on its own with accounts
