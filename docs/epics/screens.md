@@ -25,10 +25,31 @@ project tiles with build state (once 4.5) and drafts' count; page titles.
 **Accepts when:** home works at both widths, in light and dark, with a keyboard, and shows an empty state with _New project_.
 
 **Done:** `src/frame/` makes `AppFrame` the frame of every signed-in page: the wordmark, the person's menu (Account, Security, Sign out), and the sidebar's
-places as data (`blocks.ts`, tested: home lists the projects, a project its collections, drafts with how many are ready, media, history, and for the owner
-settings, for an editor their own token). Each page draws itself in its frame (`HomeFrame`, `ProjectFrame`), so that a role changed by a hand-over is
-never shown a stale sidebar. Home lists each project with its drafts and the build its newest publish last said (`summaries`: Plainwrite's own records,
-so home asks GitHub nothing). The launcher and the bell are given only in suite mode (2.2, 9.1).
+places as data (`blocks.ts`, tested: _Home_ first in every sidebar, then home lists the projects, a project its collections, drafts with how
+many are ready, media, history, and for the owner settings, for an editor their own token). Each page draws itself in its frame (`HomeFrame`,
+`ProjectFrame`), so that a role changed by a hand-over is never shown a stale sidebar, and every page's body is the frame's `Page`, the design
+system's container at core's launcher's width. Home lists each project with its description, its drafts and the build its newest publish last
+said (`summaries`: Plainwrite's own records, so home asks GitHub nothing). _New project_ — home's dashed tile, its empty state's button and the
+sidebar's action — opens a dialog of the frame's (`app/projects/new/dialog.tsx`) over the page it was opened from, with the form `/projects/new`
+keeps as a page for a link opened on its own; the dialog closes when the page changes, the project just made among them, and forgets what was
+typed, the token with it. The bell is given whatever the way in, and the launcher only in suite mode (2.2, 9.1): `GET /api/account/apps` asks
+core as the signed-in person, with their own refresh token, and `launcher-apps.ts` holds the answer to what a page may draw — a name cut to a line, an address to open
+only over http(s), an icon only from core's own origin, and Plainwrite itself left out of its own launcher — kept on the device per account so the launcher
+opens with no network, and forgotten when the person signs out; a core that cannot answer changes nothing but that call, and a Plainwrite that runs alone is
+not found at that address and draws no launcher (`e2e/launcher.spec.ts`, `launcher-apps.test.ts`). The avatar is the person's picture where core has one, and the address
+is taken only when it is one on core's own origin (`src/auth/core-links.ts`, tested) — the one image a page shows from beyond this
+app, and the policy admits that origin for images alone (`src/security/csp.ts`, `proxy.ts`) — and their initials where it does not, which is every account
+of a Plainwrite that runs alone. The wordmark is `plainwrite.`, the suite's mark pattern, in
+`src/frame/Wordmark.module.css` as a link whose accessible name is the app's proper name while the mark itself is hidden from a reader. That name is written
+once, in `src/brand.ts`, and read from there by every other place that shows it — the auth cards, the manifest, the install prompts, what core and GitHub are
+told — held to that by `src/brand.test.ts`; and a page title is the page's own name and the app's, `%s · Plainwrite`, so a fixed page names itself while a
+page whose name comes only from its data says the app's name alone until its name is read for the title too, as the home does too, being in the root
+segment where a page takes the layout's title and not its template. `e2e/brand.spec.ts` shows the mark and the titles in a browser. A page for no one in
+particular — an address with nothing at it — is drawn in `PlainFrame` (`Header` with the wordmark, and the page): the shell root `#sv-app-shell` that the
+overlays portal into, publishing the header's height they stop below, which a bare page outside a frame has neither of; `e2e/frame.spec.ts` holds both frames
+to that, and `src/frame/no-fork.test.ts` holds what the design system owns: no width asked for in the app, no header or sidebar drawn outside
+`src/frame/`, the shell's names not restated outside the frame, and no CSS reaching into the package's internals instead of using its tokens. What §14
+leaves open is in §21.
 
 #### ✅ 8.2 — A project and a collection
 
@@ -39,9 +60,18 @@ the library page (7.3), where every member browses and editors and owners upload
 
 **Accepts when:** journey 2's first steps work in a browser on the fake GitHub.
 
-**Done:** a project's page (head build state and the site's link, collections, drafts), a collection's list (its `summary`, a mark and _Continue_ on an entry
-with a draft, a filter, _New_), the Drafts page, the library page (every member browses, editors and owners add; the note on hosts that build every
-branch) and the History page. Journey 2 is `e2e/journeys.spec.ts`.
+**Done:** a project's page (head build state and the site's link, collections, drafts; since, every entry in one table, below), a collection's
+list (its `summary`, a mark and _Continue_ on an entry with a draft, a filter, _New_), the Drafts page, the library page (every member browses,
+editors and owners add; the note on hosts that build every branch) and the History page. Journey 2 is `e2e/journeys.spec.ts`.
+
+**Since:** the project's page lists every collection's entries in one table
+(`EntriesTable`, the design system's `DataTable`) from `viewSite` with `entries` and the project's drafts (`projectEntries`,
+`src/entries/overview.ts`): each entry's title and date are read from its whole frontmatter when its list is made, so the table needs no field the
+collection's `summary` leaves out. Reading the model also keeps the site's engine on the project (`recordEngine`, migration
+`0012_add_project_engine`), which home's tile shows beneath its divider in place of the person's role. The project's page offers none of the
+sidebar's places again and does not write out the person's role; the browser tests reach a place by its address and tell a role by what it
+may open (`expectRole`, `e2e/helpers.ts`). A collection's list is the same table (`EntriesTable` with `collection`), a column for each `summary`
+field its title and date do not say (`summaryFields`), its drafts of new entries among its rows, and the filter a search box above it.
 
 #### ✅ 8.3 — An entry
 
@@ -56,6 +86,11 @@ save state shown.
 below, saved as the person types (the state is said: saved, saving, unsaved, someone else saved), _Publish_ or _Mark ready_ by role, _Discard draft_, a
 rename, a deletion, the file's path and the blob it began from. A draft in conflict says so with the way to settle it; the text kept in the browser is
 offered back. Written end to end on a phone's width in the journeys.
+
+**Since:** the entry's heading is its title as it is typed (`titleFieldOf`), beneath the way back to the project and the collection, and the
+top of the page — whether it is saved, _Publish_ or _Mark ready_, and _More_ with the rename (in a dialog), _Discard draft_ and the deletion —
+is held there as the page scrolls. The title is drawn large above the body (the field form's `prominent`), the other fields beside it, and the
+file's path and the blob the draft began from in a _File_ section beneath them.
 
 #### ✅ 8.4 — Publish, conflicts and history
 

@@ -143,6 +143,12 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'route',
+    address: '/api/account/apps',
+    who: 'signed-in',
+    note: 'The apps the signed-in person may open, for the header’s launcher; 404 running alone.',
+  },
+  {
+    kind: 'route',
     address: '/api/auth/[...all]',
     who: 'public',
     note: 'better-auth on @sovereignfs/auth, which checks its own sessions, origins and rate limits.',
@@ -259,7 +265,7 @@ export const ACCESS: readonly Access[] = [
     kind: 'action',
     address: 'app/projects/actions.ts#createProjectAction',
     who: 'signed-in',
-    note: 'Makes a project that the person acting owns, within their limit.',
+    note: 'Makes a project that the person acting owns, within their limit, connected with their own token once GitHub has found it good.',
   },
   {
     kind: 'action',
@@ -269,9 +275,9 @@ export const ACCESS: readonly Access[] = [
   },
   {
     kind: 'action',
-    address: 'app/projects/actions.ts#renameProjectAction',
+    address: 'app/projects/actions.ts#editProjectAction',
     who: 'owner',
-    note: 'Renames a project; for anyone but its owner it is not found.',
+    note: 'Changes a project’s name and description; for anyone but its owner it is not found.',
   },
   {
     kind: 'action',

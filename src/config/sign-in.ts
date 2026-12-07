@@ -6,6 +6,7 @@ import {
   type WaysIn,
 } from '@sovereignfs/auth/server';
 import { ConfigError } from '@sovereignfs/config';
+import { app } from '../brand';
 import type { Read } from './env';
 import { checkOrigin } from './url';
 
@@ -115,10 +116,10 @@ export function resolveSignIn(
         authPasswordRequireSymbol: false,
         authRequireEmailVerification: false,
         authWebauthnRpId: undefined,
-        authWebauthnRpName: 'Plainwrite',
+        authWebauthnRpName: app.name,
         authWebauthnOrigin: [],
       },
-      { prefix: 'PLAINWRITE', appName: 'Plainwrite' },
+      { prefix: 'PLAINWRITE', appName: app.name },
     );
   } catch (error) {
     if (!(error instanceof ConfigError)) throw error;

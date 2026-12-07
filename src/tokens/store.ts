@@ -6,7 +6,8 @@ import type { KeyRing } from '../crypto/keys';
 import type { Database } from '../db/client';
 import { dbAll, dbGet, dbRun, transaction } from '../db/exec';
 import { appTable } from '../db/tables';
-import { NOT_FOUND, type Outcome } from '../projects/projects';
+import type { Limits } from '../limits/config';
+import { insertProject, NOT_FOUND, type Outcome } from '../projects/projects';
 import type { CheckedToken } from './check';
 import { sealToken } from './secret';
 
@@ -98,32 +99,76 @@ export async function connectRepository(
   checked: CheckedToken,
   now = Date.now(),
 ): Promise<Outcome<{ replacedRepository: boolean }>> {
+  return transaction(database, (tx) =>
+    connectIn(tx, ring, personId, projectId, token, checked, now),
+  );
+}
+
+/** `connectRepository`'s work, in a transaction the caller holds. */
+async function connectIn(
+  tx: Database,
+  ring: KeyRing,
+  personId: string,
+  projectId: string,
+  token: string,
+  checked: CheckedToken,
+  now: number,
+): Promise<Outcome<{ replacedRepository: boolean }>> {
   const { owner, name } = checked.repository;
-  return transaction(database, async (tx) => {
-    const project = appTable(tx, 'project');
-    // Writing to the project's row first makes this and a member saving a token take turns.
-    if (!(await holdAsOwner(tx, personId, projectId, now))) return { ok: false, error: NOT_FOUND };
-    const before = await dbGet<{ owner: string | null; name: string | null }>(
-      tx,
-      sql`SELECT repo_owner AS owner, repo_name AS name FROM ${project} WHERE id = ${projectId}`,
-    );
-    const replacedRepository =
-      before?.owner != null &&
-      `${before.owner}/${before.name}`.toLowerCase() !== `${owner}/${name}`.toLowerCase();
-    if (replacedRepository) {
-      for (const table of ['github_token', 'repo_cache']) {
-        await dbRun(tx, sql`DELETE FROM ${appTable(tx, table)} WHERE project_id = ${projectId}`);
-      }
-      // Nor was the new one chosen to be shared.
-      await dbRun(tx, sql`UPDATE ${project} SET token_shared = 0 WHERE id = ${projectId}`);
+  const project = appTable(tx, 'project');
+  // Writing to the project's row first makes this and a member saving a token take turns.
+  if (!(await holdAsOwner(tx, personId, projectId, now))) return { ok: false, error: NOT_FOUND };
+  const before = await dbGet<{ owner: string | null; name: string | null }>(
+    tx,
+    sql`SELECT repo_owner AS owner, repo_name AS name FROM ${project} WHERE id = ${projectId}`,
+  );
+  const replacedRepository =
+    before?.owner != null &&
+    `${before.owner}/${before.name}`.toLowerCase() !== `${owner}/${name}`.toLowerCase();
+  if (replacedRepository) {
+    for (const table of ['github_token', 'repo_cache']) {
+      await dbRun(tx, sql`DELETE FROM ${appTable(tx, table)} WHERE project_id = ${projectId}`);
     }
+    // Nor was the new one chosen to be shared.
+    await dbRun(tx, sql`UPDATE ${project} SET token_shared = 0 WHERE id = ${projectId}`);
+  }
+  await dbRun(
+    tx,
+    sql`UPDATE ${project} SET provider = 'github', repo_owner = ${owner}, repo_name = ${name}, branch = ${checked.branch}
+        WHERE id = ${projectId}`,
+  );
+  await write(tx, ring, personId, projectId, token, checked, now);
+  return { ok: true, value: { replacedRepository } };
+}
+
+/**
+ * Makes a project, its maker its owner, and connects it to the repository and branch their token was checked against, keeping the token,
+ * shared or not as its maker chose (DESIGN.md §11.3): all in one transaction, so that a project is never left made and not connected, nor a
+ * token kept for a project that was not made.
+ */
+export async function createConnectedProject(
+  database: Database,
+  ring: KeyRing,
+  personId: string,
+  details: { name: string; description: string | null },
+  token: string,
+  checked: CheckedToken,
+  shared: boolean,
+  limits: Pick<Limits, 'projectsPerPerson'>,
+  now = Date.now(),
+): Promise<Outcome<{ id: string }>> {
+  return transaction(database, async (tx) => {
+    const made = await insertProject(tx, personId, details, limits, now);
+    if (!made.ok) return made;
+    const { id } = made.value;
+    const connected = await connectIn(tx, ring, personId, id, token, checked, now);
+    // Its maker is its owner, so this is not refused; were it, nothing of the project would be kept.
+    if (!connected.ok) throw new Error('A project just made could not be connected.');
     await dbRun(
       tx,
-      sql`UPDATE ${project} SET provider = 'github', repo_owner = ${owner}, repo_name = ${name}, branch = ${checked.branch}
-          WHERE id = ${projectId}`,
+      sql`UPDATE ${appTable(tx, 'project')} SET token_shared = ${shared ? 1 : 0} WHERE id = ${id}`,
     );
-    await write(tx, ring, personId, projectId, token, checked, now);
-    return { ok: true, value: { replacedRepository } };
+    return { ok: true, value: { id } };
   });
 }
 

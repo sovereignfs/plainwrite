@@ -50,14 +50,14 @@ What it must not give up, whatever the convenience:
 2. **Asha writes.** She opens **Blog**, presses _New_, fills the form, writes the post and drops in two photos, which go into the project's library.
    Her work is saved as a draft as she types. The next day she opens it on her phone, finishes it and presses **Publish**. One commit lands on `main`
    with the post and both photos, and the project's page shows the host building it, then the live link (§10).
-3. **Asha brings Ben.** She invites Ben as a contributor and marks the project's token as shared. Ben writes a post with no GitHub account at all; he
-   picks pictures from the library, and can save drafts but not upload or publish. Asha sees his draft, reads it and publishes it. The commit's author
-   is Ben, its committer is Asha (§11.5).
+3. **Asha brings Ben.** She made the project with its token shared, and invites Ben as a contributor. Ben writes a post with no GitHub account at
+   all; he picks pictures from the library, and can save drafts but not upload or publish. Asha sees his draft, reads it and publishes it. The
+   commit's author is Ben and its committer `plainwrite_bot`, and Asha's token pushed it (§11.5).
 4. **Someone edited on GitHub.** Asha fixes a typo in a post directly on GitHub while Ben's draft of the same post is open. When Ben's editor
    (another member, Chen) publishes, Plainwrite shows that the file changed since the draft began, with the two versions field by field and the body
    side by side. Chen takes the new typo fix and keeps Ben's paragraph, then publishes (§10.2).
-5. **A project that is not shared.** Dana's agency project is not shared: every editor brings their own token, and each commit is theirs. A new
-   editor without a token can draft, and is asked for one when they press _Publish_ (§11.4).
+5. **A project that is not shared.** Dana's agency project is not shared: every editor brings their own token, which pushes what they publish. A
+   new editor without a token can draft, and is asked for one when they press _Publish_ (§11.4).
 
 ## 4. Terminology
 
@@ -144,7 +144,8 @@ Not used on screens: "repo" (repository), "commit" except in history and errors 
 
 ### 5.2 Access
 
-**Every page is sent with a Content-Security-Policy** with a nonce of its own, and nothing from another site; every response is told not to be
+**Every page is sent with a Content-Security-Policy** with a nonce of its own, and nothing from another site — with one exception, in suite mode
+and for images alone: a person's picture and the launcher's icons, which core's own origin serves (§13.2, §14). Every response is told not to be
 sniffed, framed or to say where a link was followed from (`Referrer-Policy: same-origin`), and over https to keep to https. A route that changes
 something checks `Origin`.
 
@@ -455,20 +456,24 @@ found, branch protected, rate limited, GitHub unavailable. It is the only code t
   saved and whenever it is used, and a job tells the token's owner 7 days and 1 day before, each once. A token GitHub refuses when used is marked
   as not working, and its owner is told.
 - **A token is a person's, for a project.** A member's token is stored for that project and used only for it.
-- **Connecting a project** is its owner saving a token with a repository and a branch. **Naming another repository later drops every member's
-  token** and what was read of the old one: nobody gave a token for the new one.
+- **Connecting a project** is its owner saving a token with a repository and a branch: first as the project is made, on its repository's default
+  branch, and later in its settings, where the branch may be named. A project is made only once GitHub has accepted the token, so one refused
+  leaves nothing behind. **Naming another repository later drops every member's token** and what was read of the old one: nobody gave a token for
+  the new one.
 
 ### 11.3 Sharing the owner's token
 
-When the owner connects the repository with their token, they choose whether **the project's token is shared**:
+When the owner gives the token that connects the repository, as the project is made, they choose whether **the project's token is shared**: the
+new project's dialog asks, with the box ticked, so that whoever they invite to publish can do so at once.
 
 - **Shared:** members who may publish (editors, and owners) publish with the owner's token. They never need a GitHub account or a token of their
   own.
 - **Not shared:** every member who publishes brings their own token (§11.2), checked against the same repository.
 
-The owner can change this at any time; turning sharing off takes effect on the next publish, and members without a token of their own are told
-they now need one. It is off until the owner turns it on, and off again when the project is pointed at another repository. **Sharing lends GitHub
-access, never a role:** who may publish is still §12's.
+The owner can change this at any time in the settings; turning sharing off takes effect on the next publish, and members without a token of their
+own are told they now need one. Replacing the token for the same repository keeps the choice; it is off again when the project is pointed at
+another repository. **Sharing lends GitHub access, never a role:** who may publish is still §12's. **Nor does it show the token:** a member who
+publishes with it is never sent it, nor anything of it; only its owner sees its account, kind and last four characters (§11.2).
 
 **Reads** (listing entries, reading files, reading `plainwrite.json` and build status) use the owner's token in either case, so a member without a
 token can still draft.
@@ -493,16 +498,19 @@ GitHub records an author and a committer for a commit, and the Git Data API lets
   in their settings: by default their name in Plainwrite and a no-reply address made from their account,
   `<person-id>@users.noreply.<PLAINWRITE_URL's host>` (the host without its port). Their sign-in email is used only if they choose it. A member who wants GitHub to link the
   commit to their profile sets their GitHub email or GitHub's no-reply address for them.
-- **Committer:** the account the token belongs to, with its GitHub no-reply address (`<id>+<login>@users.noreply.github.com`), set explicitly so
-  that GitHub shows the token's owner as the committer.
+- **Committer:** Plainwrite itself, as **`plainwrite_bot`**, with an address of Plainwrite's that reaches nobody and that no GitHub account holds,
+  `plainwrite_bot@users.noreply.<PLAINWRITE_URL's host>`, whoever's token pushes the commit: the owner's shared one, or a member's own. A shared
+  token's owner is not named on commits they did not write.
 
-So history says who wrote each change and whose access pushed it. Without a committer GitHub would take the author's, so it is always set; how GitHub shows the pair is unconfirmed until the sandbox
-(research 0001 §4).
+So history says who wrote each change, and that Plainwrite made the commit; whose token pushed it is kept in the project's history in Plainwrite
+(the publish's row, §14). Without a committer GitHub would take the author's, so it is always set; how GitHub shows the pair is unconfirmed
+until the sandbox (research 0001 §4).
 
 ## 12. Projects, members and roles
 
-- **A project** is one repository and branch. It has a name (one line, 80 characters at most), its repository (`owner/name`), its branch, whether its token is shared, its members,
-  and its drafts. A person may own many.
+- **A project** is one repository and branch. It has a name (one line, 80 characters at most), a description if its owner gives one (one line,
+  160 characters at most), its repository (`owner/name`), its branch, whether its token is shared, its members, and its drafts. A person may own
+  many.
 - **Roles:**
 
   | Role            | May                                                                                                                         |
@@ -560,6 +568,7 @@ So history says who wrote each change and whose access pushed it. Without a comm
 | Sign-in                  | Core only (suite mode)                                         | Local accounts                     |
 | Finding people to invite | An email address, and core's directory by name                 | An email address                   |
 | Notices                  | Plainwrite's bell, and core's bell (`notifications:send`)      | Plainwrite's bell                  |
+| The apps to open         | Core's list, in the header's launcher                          | Nothing                            |
 | Email                    | Core's (`email:send`) for accounts; Plainwrite's for addresses | Plainwrite's (`PLAINWRITE_SMTP_*`) |
 | Export, account deleted  | A line on the person's activity page (`activity:write`)        | Nothing                            |
 
@@ -605,26 +614,66 @@ tokens are sealed under (§11.2). The `core` range is the template's; task 2.2 c
 ## 14. Interface
 
 The suite's frame (`@sovereignfs/ui`'s `AppFrame`, as Shopper's §16.2): header with the launcher (suite mode), the bell and the avatar; a sidebar;
-the content.
+the content. A page that is for no one in particular — an address with nothing at it — is drawn in the app's own `PlainFrame`: the wordmark and the
+page, with no sidebar, no bell and no menu, there being no person to give them to. Each of the two is the shell root (`#sv-app-shell`) that the design
+system's overlays portal into, and publishes the height the header is, which is what a dialog, a drawer or a toast stops below; a page outside a frame
+is a page they land on top of. In either frame a page's body is the frame's `Page`: the design system's container at the width core's launcher has,
+up to 1200px with its gutter, so that every page is as wide as the next and as wide as core's. The header's brand is the app's wordmark, `plainwrite.`: the suite's pattern (`shopper.`, `ledger.`), the name in lower case with a
+dot after it, in the design system's own face at its heaviest and drawn close, so that it reads as a mark and not as a title.
 
-- **Home:** the person's projects, each with its site's build state and its drafts' count.
-- **A project:** the sidebar lists its collections, _Drafts_ (with how many are ready), _Media_, _History_ and, for the owner, _Settings_. The top of
-  the page shows the head commit's build state and the site's link.
-- **A collection:** its entries as a list (the `summary` fields, sorted as `sort` says), with a draft's mark on those that have one, a filter by
-  text, and _New_.
-- **An entry:** the field form and the body editor side by side on a desktop (form in a right column), stacked on a phone; _Publish_ (editors) or
-  _Mark ready_ (contributors); _Discard draft_; the file's path and its last commit.
+The proper name, `Plainwrite`, is what a screen reader is given in its place, what the manifest, core and GitHub are told, and what a page title
+ends with — `%s · Plainwrite`. A page whose name is only known once its data is read says the app's name alone, until that name is read for the title
+too, and so does the home, which sits in the root segment, where a page takes the layout's title and not its template. The name is written once, in
+`src/brand.ts`, and held to that by `src/brand.test.ts`.
+
+The avatar is the person's picture where core has one, and their initials where it does not, which is every account of a Plainwrite that runs alone.
+A picture is taken only as an address on core's own origin (`src/auth/core-links.ts`), since it is the one image a page shows from beyond this app
+— as are the launcher's icons — and the policy admits no other (§5.2).
+
+The launcher, in suite mode, is core's list of the apps this person may open, asked **as the person themselves** with their own refresh token — the one
+`offline_access` was asked for — at `GET /api/account/apps`, which is not found running alone, since there is no instance to ask. What comes back is held to
+what a page may draw: a name cut to a line, an address to open only over http(s), an icon only from core's own origin, and Plainwrite itself left out of its
+own launcher (`src/frame/launcher-apps.ts`, tested both from core and from the device). The list is kept on the device per account, so the launcher opens with
+no network, and is forgotten when the person signs out, as their unsaved text is. A call that fails changes nothing but the call — core out of reach, a core
+that lists no apps, a person with no token for it yet — leaving what the device had, and with nothing to draw, nothing is drawn (§5.3). The frame draws no
+launcher on a phone.
+
+- **Home:** the person's projects as tiles, laid out as core's launcher lays out apps, and as wide as it: a dashed tile first that makes a new
+  project, and on each project's tile its description, its drafts' count, its site's build state and, beneath the divider, what the site is
+  built with (`astro`; Jekyll's later, §19) as core's launcher says what kind of app, or that it is not set up or not connected yet. The engine is
+  what the site's `plainwrite.json` said when Plainwrite last read it, kept on the project, so the home asks GitHub nothing. The person's role
+  is not said: what they may do is what the sidebar offers them.
+- **New project:** a dialog over the page it was opened from, by the home's dashed tile, its empty state's button or the sidebar's _New project_,
+  asking for the name, a description, the repository, the maker's GitHub token and whether editors publish with it, ticked (§11.3). GitHub
+  checks the token before anything is kept (§11.2); a refusal is said in the dialog with what was typed kept, and a project made opens on its
+  page. `/projects/new` is the same form as a page, for a link opened on its own or followed before the page has its script.
+- **A project:** the sidebar lists _Home_ first, as home's sidebar does, then the project, its collections, _Drafts_ (with how many are ready),
+  _Media_, _History_ and, for the owner, _Settings_. The top of the page shows the project's description, the head commit's build state and the
+  site's link; beneath them, every entry of every collection in one table — its title, collection, date and where it stands (published, in a
+  draft, new, deleted in a draft), newest first and sortable by any column, with drafts of new entries among them — or, with none, that there are
+  none yet; a project with no repository says so, with the way to connect one for its owner. The page offers none of the sidebar's places
+  again.
+- **A collection:** its entries in a table as the project's page has them — title and file, a column for each other `summary` field, date and
+  where each stands, with drafts of new entries among them — in the order `sort` gives until a column is chosen; a filter by text, and _New
+  entry_ at the top.
+- **An entry:** its title as the page's heading as it is typed, beneath the way back to its project and collection; held at the top as the page
+  scrolls, whether it is saved, _Publish_ (editors) or _Mark ready_ (contributors), and _More_ (rename the file, _Discard draft_, delete the entry).
+  Beneath, the title large and the body editor, with the other fields and the file's path and the blob its draft began from beside them on a
+  desktop (in a right column), stacked on a phone.
 - **Media:** the library, as a grid: every member browses it, editors and owners upload, and each file says whether it is on the site yet.
 - **Publish:** a dialog with what will be committed (files added, changed, removed, media) and the message; then progress, then the build state.
 - **Conflicts:** §10.2's screen.
 - **History:** the project's publishes from Plainwrite, newest first: who, what, the commit, its build state.
-- **Settings (owner):** the repository and branch; the GitHub token and sharing; the site's model (`plainwrite.json` as a form, each change
-  committed); members and invitations; delete.
+- **Settings (owner):** the name and description; the repository and branch; the GitHub token and sharing; the site's model
+  (`plainwrite.json` as a form, each change committed); members and invitations; delete.
 - **Account settings:** name and email (read only from core in suite mode), commit identity, the person's own GitHub tokens per project, sessions,
   export, deletion.
 
 Responsive, keyboard-complete, light and dark. What `@sovereignfs/ui` lacks (the rich Markdown editor, the source editor, the side-by-side compare
 and three-way merge view) is built there first (epic 13).
+
+Nothing of the frame is forked, and a test holds the line (§5.3): nothing in the app asks what width it is, no page draws a header, a sidebar or a body of its
+own, the shell's own names belong to the frame, and no CSS of the app reaches past the design system's tokens into its internals.
 
 ## 15. Settings
 
@@ -670,7 +719,7 @@ The app's tables, in its own store; better-auth's are in the sign-in's (§18.1).
 | Table                                      | Columns                                                                                                                                                                                                                                           |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `person`                                   | `id`, `account_id`, `name`, `email`, `core_sub`, `commit_name`, `commit_email`, `deleted_at`, `created_at`, `updated_at`                                                                                                                          |
-| `project`                                  | `id`, `name`, `provider` (`github`), `repo_owner`, `repo_name`, `branch`, `token_shared`, `owner_id`, `deleted_at`, `created_at`, `updated_at`                                                                                                    |
+| `project`                                  | `id`, `name`, `description`, `engine`, `provider` (`github`), `repo_owner`, `repo_name`, `branch`, `token_shared`, `owner_id`, `deleted_at`, `created_at`, `updated_at`                                                                           |
 | `member`                                   | `project_id`, `person_id` (the key), `role`, `added_by`, `added_at`                                                                                                                                                                               |
 | `invitation`                               | `id`, `project_id`, `email`, `role`, `token_hash`, `created_by`, `created_at`, `expires_at`, `accepted_by`, `accepted_at`, `revoked_at`                                                                                                           |
 | `github_token`                             | `id`, `project_id`, `person_id`, `secret` (encrypted), `kind` (`fine_grained`, `classic`), `login`, `github_id`, `last4`, `expires_at`, `state`, `checked_at`, `last_used_at`, `warned_week_at`, `warned_day_at`, `refused_told_at`, `created_at` |
@@ -743,3 +792,5 @@ None at present. Every question raised so far is settled in §22. A new question
 | 2026-11-28 | **Starlight is known by name:** `docsLoader()` and `docsSchema()` give its folder, pattern and the fields people write                                                                                                       | Setting Starlight sites up from their folders                                                                                                                                                      |
 | 2026-11-28 | **Only `src/content.config.ts` (and its `.js`, `.mjs`, `.mts` forms) is read;** an older site is set up from its folders                                                                                                     | Reading the older `src/content/config.ts` as well                                                                                                                                                  |
 | 2026-11-28 | **A member made a contributor loses their token for the project:** nobody keeps a stored token they have no use for and cannot see                                                                                           | Letting a member of any role see and remove their own: it would stay stored, and come back into use if they were made an editor or owner again                                                     |
+| 2026-12-07 | **Sharing is asked as the project is made, with the box ticked,** so that an editor the owner invites publishes at once with the owner's token, never shown it; the settings still turn it off                               | Off until the owner found it in the settings (an invited editor was asked for a token first); shared always, with no choice                                                                        |
+| 2026-12-07 | **Every commit's committer is `plainwrite_bot`,** at a no-reply address of the instance's, whoever's token pushed it; the author is still who wrote it, and the publish's row keeps whose token it was                       | The token's GitHub account, as before (a shared token's owner named on others' commits); `plainwrite_bot` as author too (who wrote it would be lost)                                               |

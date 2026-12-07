@@ -1,9 +1,11 @@
 import { ProjectFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { notFound } from 'next/navigation';
 import { may } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
 import { getDatabase } from '@/src/db/boot';
 import { getDraft } from '@/src/drafts/store';
+import { titleFieldOf } from '@/src/entries/filename';
 import { viewEntries } from '@/src/entries/service';
 import { viewLibrary } from '@/src/media/service';
 import { styleOf } from '@/src/media/reference';
@@ -29,7 +31,7 @@ function referencedBy(fields: readonly Field[]): string[] {
   );
 }
 
-/** An entry (DESIGN.md §14): the person's draft of it, in the form and the editor. */
+/** An entry (DESIGN.md §14): the person's draft of it, in the form and the editor, which draws the page's heading as its title is typed. */
 export default async function DraftPage({
   params,
 }: {
@@ -48,12 +50,12 @@ export default async function DraftPage({
   if (site.status !== 'ready') {
     return (
       <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-        <main className="page">
+        <Page>
           <PageHeader title="Draft" />
           <Alert variant="warning">
             The site’s model cannot be read now, so this draft cannot be shown. It is kept.
           </Alert>
-        </main>
+        </Page>
       </ProjectFrame>
     );
   }
@@ -61,12 +63,12 @@ export default async function DraftPage({
   if (!collection) {
     return (
       <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-        <main className="page">
+        <Page>
           <PageHeader title="Draft" />
           <Alert variant="warning">
             This draft’s collection is not in the site’s model any more. The draft is kept.
           </Alert>
-        </main>
+        </Page>
       </ProjectFrame>
     );
   }
@@ -90,10 +92,10 @@ export default async function DraftPage({
   }
   return (
     <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-      <main className="page page-wide">
-        <PageHeader title={collection.label ?? collection.name} />
+      <Page>
         <EntryEditor
           projectId={project.id}
+          projectName={project.name}
           keptBy={person.id}
           draft={{
             id: draft.id,
@@ -111,6 +113,7 @@ export default async function DraftPage({
             label: collection.label ?? collection.name,
             fields: collection.fields,
           }}
+          titleField={titleFieldOf(collection)}
           basisPath={basisPathOf(draft, collection)}
           library={library.status === 'listed' ? library.items : []}
           style={site.site.media ? styleOf(site.site.media) : 'relative'}
@@ -122,7 +125,7 @@ export default async function DraftPage({
           conflict={conflict}
           basedOn={draft.baseSha}
         />
-      </main>
+      </Page>
     </ProjectFrame>
   );
 }

@@ -5,6 +5,7 @@ import { AuthButton, SignUpForm, type SignUpValues } from '@sovereignfs/ui';
 import { signUp, signUpProblem } from '@sovereignfs/auth/client';
 import type { PasswordPolicy } from '@sovereignfs/auth';
 import { authClient, deriveForSignIn } from '@/src/auth/client';
+import { app } from '@/src/brand';
 import { INVITATION_FIELD } from '@/src/auth/invitation-field';
 
 /** Making an account of the app's own: the design system's form and the sign-in package's flow (auth.md §7). */
@@ -65,7 +66,7 @@ export function SignUpPanel({
 
   return (
     <SignUpForm
-      appName="Plainwrite"
+      appName={app.name}
       passwordHint={hint}
       error={error}
       pending={pending}

@@ -1,4 +1,5 @@
 import { ProjectFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { notFound, redirect } from 'next/navigation';
 import { may } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
@@ -10,6 +11,7 @@ import { Alert, ButtonLink, PageHeader } from '../../../ui';
 import { ModelEditor } from '../model-editor';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Set up the site' };
 
 /** Setting up a site that has no `plainwrite.json` (DESIGN.md §6.3): a draft of one, changed as the owner likes, and committed. */
 export default async function SetupPage({ params }: { params: Promise<{ projectId: string }> }) {
@@ -25,7 +27,7 @@ export default async function SetupPage({ params }: { params: Promise<{ projectI
   if (view.status === 'ready' || view.status === 'invalid') redirect(`${home}/model`);
   return (
     <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-      <main className="page">
+      <Page>
         <PageHeader
           title="Set up the site"
           action={
@@ -66,7 +68,7 @@ export default async function SetupPage({ params }: { params: Promise<{ projectI
               : 'Connect the repository and save your token in the settings first.'}
           </Alert>
         )}
-      </main>
+      </Page>
     </ProjectFrame>
   );
 }

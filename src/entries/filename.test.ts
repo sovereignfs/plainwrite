@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Collection } from '../site/schema';
-import { checkPath, newEntryPath, slugify } from './filename';
+import { checkPath, newEntryPath, slugify, titleFieldOf } from './filename';
 
 const BLOG: Collection = {
   name: 'blog',
@@ -99,5 +99,56 @@ describe('a path an entry may have', () => {
     expect(checkPath(BLOG, 'src/content/blog/../../../a.md').ok).toBe(false);
     expect(checkPath(BLOG, '.github/workflows/a.md').ok).toBe(false);
     expect(checkPath({ ...BLOG, folder: '.github' }, '.github/a.md').ok).toBe(false);
+  });
+});
+
+describe('the field an entry’s title is written in', () => {
+  const of = (fields: Collection['fields'], summary?: string[]): Collection => ({
+    name: 'posts',
+    folder: 'src/content/posts',
+    fields,
+    ...(summary ? { summary } : {}),
+  });
+
+  it('is `title` where it is a text of one line, as `titleOf` reads it first', () => {
+    expect(
+      titleFieldOf(
+        of(
+          [
+            { name: 'name', type: 'text' },
+            { name: 'title', type: 'text' },
+          ],
+          ['name'],
+        ),
+      ),
+    ).toBe('title');
+  });
+
+  it('is else the summary’s first text, then the first text field', () => {
+    expect(
+      titleFieldOf(
+        of(
+          [
+            { name: 'pubDate', type: 'date' },
+            { name: 'blurb', type: 'text' },
+            { name: 'name', type: 'text' },
+          ],
+          ['pubDate', 'name'],
+        ),
+      ),
+    ).toBe('name');
+    expect(titleFieldOf(of([{ name: 'blurb', type: 'text' }]))).toBe('blurb');
+  });
+
+  it('is never a field of many lines, a hidden one or one of another type, and none where there is no other', () => {
+    expect(
+      titleFieldOf(
+        of([
+          { name: 'title', type: 'text', multiline: true },
+          { name: 'secret', type: 'text', hidden: true },
+          { name: 'count', type: 'number' },
+        ]),
+      ),
+    ).toBeUndefined();
   });
 });

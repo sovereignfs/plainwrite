@@ -1,4 +1,5 @@
 import { ProjectFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { notFound } from 'next/navigation';
 import { may, ROLE_NAMES } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
@@ -13,7 +14,8 @@ import { InviteForm } from './invite';
 import { handOverAction, removeMemberAction } from '../../lifecycle-actions';
 import { ConfirmedAction } from '../confirm';
 import { ConnectForm, RemoveToken, SharingForm } from '../token/forms';
-import { TokenHelp, TokenSummaryView } from '../token/summary';
+import { TokenSummaryView } from '../token/summary';
+import { TokenHelp } from '../../token-field';
 import { DeleteProjectForm } from './delete';
 import { RenameForm } from './rename';
 import { RevokeForm } from './revoke';
@@ -23,6 +25,7 @@ import { RoleForm } from './role';
 const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Settings' };
 
 export default async function ProjectSettingsPage({
   params,
@@ -39,7 +42,7 @@ export default async function ProjectSettingsPage({
   const token = await ownToken(database, person.id, project.id);
   return (
     <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-      <main className="page">
+      <Page>
         <PageHeader
           title="Settings"
           action={
@@ -48,8 +51,8 @@ export default async function ProjectSettingsPage({
             </ButtonLink>
           }
         />
-        <h2>Name</h2>
-        <RenameForm projectId={project.id} name={project.name} />
+        <h2>Name and description</h2>
+        <RenameForm projectId={project.id} name={project.name} description={project.description} />
         <h2>Repository</h2>
         {project.repository ? (
           <p className="identity">
@@ -112,6 +115,13 @@ export default async function ProjectSettingsPage({
           ))}
         </ul>
         <h2>Invite someone</h2>
+        {project.repository ? (
+          <p>
+            {project.tokenShared
+              ? 'Your token is shared: an editor you invite publishes with it, and needs no token of their own.'
+              : 'Your token is not shared: an editor you invite needs a GitHub token of their own to publish.'}
+          </p>
+        ) : null}
         <InviteForm projectId={project.id} mail={getConfig().mail !== undefined} />
         {waiting.length > 0 ? (
           <>
@@ -137,7 +147,7 @@ export default async function ProjectSettingsPage({
         ) : null}
         <h2>Delete</h2>
         <DeleteProjectForm projectId={project.id} name={project.name} />
-      </main>
+      </Page>
     </ProjectFrame>
   );
 }

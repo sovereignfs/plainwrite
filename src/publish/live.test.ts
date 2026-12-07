@@ -22,8 +22,7 @@ describe.skipIf(!token || !repository)('one commit on real GitHub', () => {
       token: token ?? '',
       repository: repository ?? { owner: '', name: '' },
     });
-    const info = await provider.token();
-    const committer = committerOf({ login: info.login, githubId: info.id });
+    const committer = committerOf('http://localhost:3008');
     const author = { name: 'Plainwrite test', email: 'plainwrite-test@users.noreply.localhost' };
     const branch = `plainwrite-test/${Date.now()}`;
     const request = { branch, author, committer, message: '[skip ci] A test of Plainwrite' };

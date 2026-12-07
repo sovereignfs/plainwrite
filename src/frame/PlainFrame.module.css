@@ -1,0 +1,21 @@
+/*
+ * The frame of a page for no one in particular: a header and the page, filling the screen so the page is never clipped and overlays have
+ * something to stop below (`Frame` does the same for everything signed in).
+ */
+.shell {
+  /* Published for the design system's overlays (Dialog, Drawer, Sheet), which stop below the header. */
+  --sv-shell-header-height: 48px;
+  --sv-dialog-inset-top: var(--sv-shell-header-height);
+  display: flex;
+  flex-direction: column;
+  /* dvh avoids clipping by a phone browser's own bars; vh for engines without it. */
+  height: 100vh;
+  height: 100dvh;
+  background-color: var(--sv-color-surface);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}

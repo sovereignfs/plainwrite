@@ -78,6 +78,20 @@
       "when": 1796205507051,
       "tag": "0010_add_notice_delivery",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796642607552,
+      "tag": "0011_add_project_description",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796644220173,
+      "tag": "0012_add_project_engine",
+      "breakpoints": true
     }
   ]
 }

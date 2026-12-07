@@ -1,6 +1,5 @@
 import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
-import { GITHUB_TOKENS } from './github-tokens.ts';
-import { fillSignUp, newEmail, PASSWORD, recordViolations, test } from './helpers.ts';
+import { fillSignUp, makeProject, newEmail, PASSWORD, recordViolations, test } from './helpers.ts';
 import { PORTS } from './ports.ts';
 
 /**
@@ -19,15 +18,7 @@ async function connected(page: Page, repository: string) {
   await page.goto('/sign-up');
   await fillSignUp(page, { name: 'Asha', email: newEmail('asha'), password: PASSWORD });
   await page.getByRole('button', { name: 'Create account' }).click();
-  await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
-  await fill(page.getByLabel('Name'), 'Field notes');
-  await page.getByRole('button', { name: 'Make project' }).click();
-  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
-  await fill(page.getByLabel('Repository'), repository);
-  await fill(page.getByLabel('GitHub token'), GITHUB_TOKENS.owner);
-  await page.getByRole('button', { name: 'Connect' }).click();
-  await expect(page.getByText(`Connected to ${repository}.`)).toBeVisible();
-  await page.getByRole('link', { name: 'Back' }).click();
+  await makeProject(page, { name: 'Field notes', repository });
 }
 
 /**
@@ -64,9 +55,20 @@ test('an owner sets up a site from its content config, and members see its colle
   ).toBe(true);
   await page.getByRole('button', { name: 'Commit plainwrite.json' }).click();
 
-  await expect(page.getByRole('main').getByRole('heading', { name: 'Collections' })).toBeVisible();
-  await expect(page.getByRole('main').getByText('Journal')).toBeVisible();
-  await expect(page.getByText('content/posts, 4 fields')).toBeVisible();
+  // The project's page lists every entry, newest first, each by its title and its collection's new label.
+  await expect(page.getByRole('main').getByRole('heading', { name: 'Entries' })).toBeVisible();
+  const rows = page.getByRole('main').getByRole('row');
+  await expect(rows.nth(1)).toContainText('Unfinished');
+  await expect(rows.nth(1)).toContainText('2 Mar 2026');
+  await expect(page.getByRole('row', { name: /Second post/ })).toContainText('Journal');
+  await expect(page.getByRole('row', { name: /First post/ })).toContainText('Published');
+  // And the home's tile says what the site is built with.
+  const project = page.url();
+  await page.goto('/');
+  await expect(page.getByRole('main').getByRole('link', { name: /Field notes/ })).toContainText(
+    'astro',
+  );
+  await page.goto(project);
 
   await page.getByRole('link', { name: 'Site model' }).click();
   await fill(file, '{ "version": 1 }');
@@ -90,11 +92,11 @@ test('an owner is warned where Astro requires what the model leaves out, and com
   await expect(page.getByText('The change below ends that, once committed.')).toBeVisible();
   await expect(async () => {
     await page.getByRole('button', { name: 'Commit the change' }).click();
-    await expect(page.getByRole('main').getByRole('heading', { name: 'Collections' })).toBeVisible({
+    await expect(page.getByRole('main').getByRole('heading', { name: 'Entries' })).toBeVisible({
       timeout: 5_000,
     });
   }).toPass({ timeout: 20_000 });
-  await expect(page.getByText('content/posts, 2 fields')).toBeVisible();
+  await expect(page.getByRole('row', { name: /Second post/ })).toBeVisible();
   await expect(page.getByText(warning)).toHaveCount(0);
   expect(await violations()).toEqual([]);
 });

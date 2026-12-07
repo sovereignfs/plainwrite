@@ -1,4 +1,5 @@
 import { ProjectFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { notFound } from 'next/navigation';
 import { may } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
@@ -32,11 +33,11 @@ export default async function ConflictPage({
   if (view.status === 'none') {
     return (
       <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-        <main className="page">
+        <Page>
           <PageHeader title="Nothing to settle" />
           <p>This draft’s file is as it was when the draft began.</p>
           <ButtonLink href={back}>Back to the draft</ButtonLink>
-        </main>
+        </Page>
       </ProjectFrame>
     );
   }
@@ -48,7 +49,7 @@ export default async function ConflictPage({
   ) {
     return (
       <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-        <main className="page">
+        <Page>
           <PageHeader title="Conflict" />
           <Alert variant="warning">
             {view.status === 'unreachable'
@@ -57,16 +58,16 @@ export default async function ConflictPage({
                 ? 'A GitHub token is needed to read the file.'
                 : 'The site cannot be read now.'}
           </Alert>
-        </main>
+        </Page>
       </ProjectFrame>
     );
   }
   return (
     <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-      <main className="page page-wide">
+      <Page>
         <PageHeader title="This file changed elsewhere" />
         <ConflictScreen projectId={project.id} view={view} back={back} />
-      </main>
+      </Page>
     </ProjectFrame>
   );
 }

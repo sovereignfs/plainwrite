@@ -1,7 +1,10 @@
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import {
   addressHeaders,
+  expectRole,
+  toProjectPlace,
   fillSignUp,
+  makeProject,
   newEmail,
   PASSWORD,
   recordViolations,
@@ -68,10 +71,8 @@ test('a member leaves, the owner hands the project over, and the new owner remov
   await page.goto('/sign-up');
   await fillSignUp(page, { name: 'Asha', email: newEmail('asha'), password: PASSWORD });
   await page.getByRole('button', { name: 'Create account' }).click();
-  await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
-  await fill(page.getByLabel('Name'), 'Field notes');
-  await page.getByRole('button', { name: 'Make project' }).click();
-  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
+  await makeProject(page, { name: 'Field notes' });
+  await toProjectPlace(page, 'settings');
 
   const ben = await join(page, browser, baseURL, 'Ben', 'editor');
   const chen = await join(page, browser, baseURL, 'Chen', 'contributor');
@@ -83,11 +84,12 @@ test('a member leaves, the owner hands the project over, and the new owner remov
   await page.reload();
   expect(await noSidewaysScroll(page)).toBe(true);
   await confirmed(page, 'Make Ben the owner', 'Hand over');
-  await expect(page.getByText('Your role: Editor.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Field notes', level: 1 })).toBeVisible();
+  await expectRole(page, 'Editor');
   await expect(page.getByRole('link', { name: 'Settings' })).toHaveCount(0);
 
   await ben.page.reload();
-  await ben.page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
+  await toProjectPlace(ben.page, 'settings');
   await confirmed(ben.page, 'Remove Asha', 'Remove');
   await expect(ben.page.getByRole('button', { name: 'Remove Asha' })).toHaveCount(0);
   await page.goto('/');

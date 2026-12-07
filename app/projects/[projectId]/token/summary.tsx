@@ -36,20 +36,3 @@ export function TokenSummaryView({ token, now }: { token: TokenSummary; now: num
     </>
   );
 }
-
-/** How to make a token that is enough and no more. */
-export function TokenHelp() {
-  return (
-    <p>
-      Make a{' '}
-      <a href="https://github.com/settings/personal-access-tokens/new" rel="noreferrer">
-        fine-grained token
-      </a>{' '}
-      for this repository alone, with <strong>Contents</strong>: read and write,{' '}
-      <strong>Metadata</strong>: read, and for build status <strong>Commit statuses</strong>: read
-      and <strong>Deployments</strong>: read. A classic token with the <code>repo</code> scope works
-      too, and reaches every repository of your account. To check that a token may write, Plainwrite
-      adds one object to the repository that no branch names: nothing of your site changes.
-    </p>
-  );
-}

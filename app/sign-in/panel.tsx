@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { AuthButton, AuthError, AuthNotice, ButtonLink, SignInForm } from '@sovereignfs/ui';
 import { signInWithPassword } from '@sovereignfs/auth/client';
 import { authClient, deriveForSignIn } from '@/src/auth/client';
+import { app } from '@/src/brand';
 
 /**
  * The sign-in: the design system's form and the sign-in package's flow (auth.md §7), with "Continue with Sovereign" when the app signs
@@ -84,7 +85,7 @@ export function SignInPanel({
   }
   return (
     <SignInForm
-      appName="Plainwrite"
+      appName={app.name}
       notice={notice ? <AuthNotice>{notice}</AuthNotice> : undefined}
       error={error}
       pending={pending}

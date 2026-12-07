@@ -1,4 +1,5 @@
 import { ProjectFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { notFound } from 'next/navigation';
 import { may } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
@@ -10,6 +11,7 @@ import { tokenDeps } from '@/src/tokens/server';
 import { Alert, PageHeader } from '../../../ui';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Media' };
 
 /** The project's library (DESIGN.md §9, §14): every member browses it, editors and owners add to it, and each file says whether it is on the site yet. */
 export default async function MediaPage({ params }: { params: Promise<{ projectId: string }> }) {
@@ -21,7 +23,7 @@ export default async function MediaPage({ params }: { params: Promise<{ projectI
   if (view.status === 'not-found') notFound();
   return (
     <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-      <main className="page">
+      <Page>
         <PageHeader title="Media" />
         {view.status === 'listed' ? (
           <>
@@ -52,7 +54,7 @@ export default async function MediaPage({ params }: { params: Promise<{ projectI
                     : 'The site has no usable plainwrite.json yet.'}
           </Alert>
         )}
-      </main>
+      </Page>
     </ProjectFrame>
   );
 }

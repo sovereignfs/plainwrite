@@ -66,7 +66,7 @@ repository's image shows with no request to GitHub from the browser.
 **Done:** `src/media/` holds the pure parts (`kinds.ts`: an image's kind by its bytes, SVG refused since it can carry script; `names.ts`:
 safe names, numbering, the path under `media.folder`; `reference.ts`: the reference written for `relative` or `public`, and the file a
 reference points at; `library.ts`: the two branches' listing, each file saying `on-site`, `not-on-site` or `differs`) and `service.ts` the
-upload (one commit of one file on `plainwrite/media`, `[skip ci]`, the member as author and the token's account as committer, read again once
+upload (one commit of one file on `plainwrite/media`, `[skip ci]`, the member as author and the committer `plainwrite_bot`, read again once
 if the branch moves), the listing and the serving of a file, which answers only a blob the library lists and only as the image its bytes
 are. The upload is `uploadMediaAction` and the serving `/projects/[projectId]/media/[sha]`, both in `src/access/routes.ts` and called by
 `access.test.ts` as each role. The media page and its grid are task 8.2.
@@ -83,13 +83,14 @@ delete published drafts; start 4.5's polling. Several drafts publish in one comm
 **Accepts when:** a publish of a post with two images makes one commit on the site's branch holding exactly those three files, a failure injected at
 each step leaves the branch and the drafts as they were, and a contributor cannot publish.
 
-**Done:** `src/publish/service.ts`: `previewPublish` says what would be written, and `publish` reads the head, checks every draft against it,
-builds the plan and writes one commit through `writeCommit` without force, then records the `publish` row (paths and actions, never content;
-table `publish`, migration 0009) and deletes the drafts in one transaction. Problems and conflicts of every draft are said at once and nothing is
-written. A branch that moved is read again once, which is a conflict where the new commits changed a file a draft is against. The author is
-the publisher, or, where one contributor wrote every draft, that contributor, with other writers as `Co-authored-by`; the committer is the
-token's account. `service.test.ts` checks the tree of every commit against its change set and injects a failure at the blob, the tree, the
-commit and the branch's move. The actions are `previewPublishAction` and `publishAction` (editors and owners; a contributor is not found).
+**Done:** `src/publish/service.ts`: `previewPublish` says what would be written, and `publish` reads the head, checks every draft against it, builds
+the plan and writes one commit through `writeCommit` without force, then records the `publish` row (paths and actions, never content; table `publish`,
+migration 0009) and deletes the drafts in one transaction. Problems and conflicts of every draft are said at once and nothing is written. A branch
+that moved is read again once, which is a conflict where the new commits changed a file a draft is against. The author is the publisher, or, where one
+contributor wrote every draft, that contributor, with other writers as `Co-authored-by`; the committer is `plainwrite_bot` (the token's account until
+2026-12-07), and the `publish` row keeps whose token pushed it. `service.test.ts` checks the tree of every commit against its change set and injects a
+failure at the blob, the tree, the commit and the branch's move. The actions are `previewPublishAction` and `publishAction` (editors and owners; a
+contributor is not found).
 
 #### ✅ 7.5 — Conflicts
 

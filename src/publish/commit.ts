@@ -1,3 +1,4 @@
+import { noReplyAddress } from '../people/identity';
 import type { Person, Provider, TreeChange } from '../provider/types';
 import { isWritablePath } from './paths';
 
@@ -74,10 +75,13 @@ export async function writeCommit(provider: Provider, request: CommitRequest): P
   return sha;
 }
 
-/** Who a commit says committed it: the account whose token writes it, under its GitHub no-reply address (§11.5). */
-export function committerOf(token: { login: string; githubId: number }): Person {
-  return {
-    name: token.login,
-    email: `${token.githubId}+${token.login}@users.noreply.github.com`,
-  };
+/** The name every commit Plainwrite makes is committed under (§11.5). */
+export const COMMITTER_NAME = 'plainwrite_bot';
+
+/**
+ * Who a commit says committed it: **Plainwrite itself, as `plainwrite_bot`,** whoever's token writes it (§11.5), under an address of this
+ * instance's that reaches nobody and that no GitHub account holds, so GitHub shows the name as it is. The publish row keeps whose token it was.
+ */
+export function committerOf(appUrl: string): Person {
+  return { name: COMMITTER_NAME, email: noReplyAddress(COMMITTER_NAME, appUrl) };
 }

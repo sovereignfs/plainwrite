@@ -18,10 +18,13 @@ encrypted, used only by the server, and never shown back.
 
 ## 2. Connect the repository
 
-Make a project, open its **Settings**, and give the repository as `owner/name`, its branch (the repository's default if you leave it empty) and the
-token. Plainwrite checks that the token reaches the repository and its branch and that it may write, which GitHub does not say outright: it makes an
-unreferenced blob, which changes no branch. **Naming another repository later removes every member's token for this project**, since nobody gave a
-token for the new one.
+Press **New project** and give its name, a line saying what the site is if you like, the repository (its address on GitHub, or `owner/name`) and the
+token. Leave **Let editors publish with this token** ticked for the editors you invite to publish with it, without a token of their own (see _Bring
+others_). Plainwrite checks that the token reaches the repository and its default branch and that it may write, which GitHub does not say outright: it
+makes an unreferenced blob, which changes no branch. Nothing is kept until GitHub accepts the token; then the project opens, connected. To replace the
+token, or to publish to another branch, give it in the project's **Settings** with the token again, which is checked against that branch; replacing it
+keeps it shared or not as it was. **Naming another repository later removes every member's token for this project**, and stops sharing, since nobody
+gave a token for the new one.
 
 ## 3. Set the site up: `plainwrite.json`
 
@@ -73,7 +76,8 @@ it is in use, Plainwrite warns you where Astro and the file drift apart, and off
 
 ## 4. Write
 
-Open a collection and press **New**, or **Edit** on an entry. The entry is a **draft**: the project's, one for each entry, which every member who may
+The project's page lists every entry of the site, newest first, with where each stands. Open a collection and press **New entry**, or **Edit** on an
+entry, there or in the project's list. The entry is a **draft**: the project's, one for each entry, which every member who may
 edit sees and continues. It is saved a few seconds after you stop typing, and when you leave; if two people type in one at once, the second is shown the
 first's version beside their own text, which is kept until they choose.
 
@@ -85,15 +89,15 @@ first's version beside their own text, which is kept until they choose.
   by its message**: turn off builds for `plainwrite/media` there, or each upload builds your site. A publish brings the images an entry uses to the site's
   branch, in the same commit.
 - **A file is written back byte for byte except where you edited it:** the frontmatter's key order, comments and quoting, and the line endings, are kept.
-- **Rename and delete** are drafts too: a rename removes the old path and adds the new one in the same commit, and a deletion removes the file when
-  published.
+- **Rename and delete** are drafts too, under the entry's **More** (⋮) beside **Publish**, with **Discard draft**: a rename removes the old path and
+  adds the new one in the same commit, and a deletion removes the file when published.
 
 ## 5. Publish
 
 An **editor or owner** presses **Publish**. A dialog says what will be committed (files added, changed and removed, and the images that come with
 them), then makes **one commit** on the project's branch, or nothing: a failure at any step leaves the branch and every draft as it was. Several drafts
 can be published together from **Drafts**. The commit's **author** is the person who published (or, for a contributor's draft, who wrote it) under their
-commit identity, and its **committer** is the account the token belongs to. A person's commit identity is, unless they set another, their name and an
+commit identity, and its **committer** is `plainwrite_bot`, whoever's token pushed it. A person's commit identity is, unless they set another, their name and an
 address of Plainwrite's that reaches nobody; **their sign-in address is never used unless they put it there**. Set one in **Account** if you want GitHub to
 link a commit to your profile.
 
@@ -118,11 +122,13 @@ In **Settings**, invite people by email as **editors** (edit, publish, upload) o
 publish, upload or discard others' drafts). You are shown a link to send, and it is mailed where there is mail. A link works for 14 days and one
 acceptance, and you can take it back.
 
-**Sharing your token** decides who publishes with what. Shared, editors and owners publish with **your** token and need no GitHub account; every
-member's reads (listing entries, reading files, build status) use it either way, so a member without a token can still draft. Not shared, each member
-who publishes brings a token of their own, checked against the same repository, and is asked for one when they press Publish. **Sharing lends GitHub
-access, never a role:** who may publish is still the role's. Turning it off takes effect at the next publish, and those without a token of their own
-are told. A member's own token is used in preference to yours, and one GitHub has refused, or whose end has passed, counts as none.
+**Sharing your token** decides who publishes with what. It is chosen as you make the project, ticked, and changed in **Settings**. Shared, editors and
+owners publish with **your** token and need no GitHub account; they are never shown it, nor anything of it, and **Settings** says above the invitation
+whether someone you invite will need a token. Every member's reads (listing entries, reading files, build status) use it either way, so a member
+without a token can still draft. Not shared, each member who publishes brings a token of their own, checked against the same repository, and is asked
+for one when they press Publish. **Sharing lends GitHub access, never a role:** who may publish is still the role's. Turning it off takes effect at the
+next publish, and those without a token of their own are told. A member's own token is used in preference to yours, and one GitHub has refused, or
+whose end has passed, counts as none.
 
 ## 7. Your data
 

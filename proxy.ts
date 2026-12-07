@@ -14,7 +14,14 @@ export function proxy(request: NextRequest) {
   const { secure, development, coreOrigin } = edgeSettings();
   const page = !request.nextUrl.pathname.startsWith('/api/');
   const nonce = newNonce();
-  const policy = contentSecurityPolicy({ nonce, secure, development, core: coreOrigin });
+  const policy = contentSecurityPolicy({
+    nonce,
+    secure,
+    development,
+    core: coreOrigin,
+    // In suite mode core's origin is the one place an image comes from beyond this app: the person's picture, and the launcher's icons.
+    imageOrigin: coreOrigin,
+  });
 
   const headers = new Headers(request.headers);
   if (page) {

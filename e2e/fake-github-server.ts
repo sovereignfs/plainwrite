@@ -11,6 +11,11 @@ github.addToken(GITHUB_TOKENS.owner, {
   kind: 'classic',
   scopes: ['repo'],
 });
+github.addToken(GITHUB_TOKENS.ownerRenewed, {
+  user: { login: 'asha', id: 101, name: 'Asha' },
+  kind: 'fine_grained',
+  permissions: { contents: 'write', statuses: 'read', deployments: 'read' },
+});
 github.addToken(GITHUB_TOKENS.editor, {
   user: { login: 'ben', id: 102, name: 'Ben' },
   kind: 'fine_grained',

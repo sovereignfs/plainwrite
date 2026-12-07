@@ -1,4 +1,5 @@
 import { ProjectFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { notFound, redirect } from 'next/navigation';
 import { may } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
@@ -11,6 +12,7 @@ import { ModelEditor } from '../model-editor';
 import { Problems } from '../problems';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Site model' };
 
 /** The site's model, changed by its owner, each change a commit of `plainwrite.json` (DESIGN.md §6.3). */
 export default async function ModelPage({
@@ -35,7 +37,7 @@ export default async function ModelPage({
   const fixed = wanted && view.status === 'ready' ? applyFix(view.text, wanted) : undefined;
   return (
     <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-      <main className="page">
+      <Page>
         <PageHeader
           title="Site model"
           action={
@@ -70,7 +72,7 @@ export default async function ModelPage({
               : 'Connect the repository and save your token in the settings first.'}
           </Alert>
         )}
-      </main>
+      </Page>
     </ProjectFrame>
   );
 }

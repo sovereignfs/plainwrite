@@ -42,6 +42,22 @@ export function titleOf(collection: Collection, fields: Readonly<Record<string, 
   return '';
 }
 
+/**
+ * The field an entry's title is written in, which the editor draws as the entry's title above its body: the first of `titleOf`'s candidates
+ * that is a shown text field of one line. None where the collection has no such field, and every field stays in the form.
+ */
+export function titleFieldOf(collection: Collection): string | undefined {
+  const candidates = [
+    'title',
+    ...(collection.summary ?? []),
+    ...collection.fields.filter((field) => field.type === 'text').map((field) => field.name),
+  ];
+  return candidates.find((name) => {
+    const field = collection.fields.find((each) => each.name === name);
+    return field?.type === 'text' && field.multiline !== true && field.hidden !== true;
+  });
+}
+
 /** The year, month and day of the first date field that holds one, as that field's text says them, else of `today` in UTC. */
 function dayOf(
   collection: Collection,

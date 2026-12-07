@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import {
   changeRoleAction,
   inviteAction,
-  renameProjectAction,
+  editProjectAction,
   revokeInvitationAction,
 } from '@/app/projects/actions';
 import {
@@ -342,9 +342,11 @@ const CALLS: Readonly<Record<string, Call>> = {
   'page /projects/[projectId]/token': {
     call: (target) => page(() => TokenPage(params(target))),
   },
-  'action app/projects/actions.ts#renameProjectAction': {
+  'action app/projects/actions.ts#editProjectAction': {
     call: ({ projectId }) =>
-      action(() => renameProjectAction(projectId, null, form({ name: 'Taken over' }))),
+      action(() =>
+        editProjectAction(projectId, null, form({ name: 'Taken over', description: 'Mine now' })),
+      ),
   },
   'action app/projects/actions.ts#changeRoleAction': {
     call: ({ projectId, otherId }) =>

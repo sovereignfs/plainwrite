@@ -1,6 +1,7 @@
 import { listSessions } from '@sovereignfs/auth/server';
 import { requireSignedIn } from '@/src/auth/session';
 import { HomeFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { signIn, signInSettings, waysIn } from '@/src/auth/server';
 import { ButtonLink, PageHeader } from '../ui';
 import { LinkSovereign, Password, Sessions } from './panels';
@@ -9,6 +10,8 @@ export const dynamic = 'force-dynamic';
 
 /** How a link to core came back, as the callback says in the address (auth.md §8.2). */
 const OUTCOMES = ['done', 'taken', 'address'] as const;
+
+export const metadata = { title: 'Security' };
 
 /** A person's password and sessions (auth.md §7). An account that signs in through core has no password here: core is its way in.
  * One with a password may link itself to core (auth.md §8.2). */
@@ -28,7 +31,7 @@ export default async function SecurityPage({
   const sessions = await listSessions(database, session.user.id, session.session.id);
   return (
     <HomeFrame from="/security">
-      <main className="page">
+      <Page>
         <PageHeader
           title="Security"
           action={
@@ -45,7 +48,7 @@ export default async function SecurityPage({
           <LinkSovereign address={session.user.email} linked={linked} outcome={outcome} />
         ) : null}
         <Sessions sessions={sessions} />
-      </main>
+      </Page>
     </HomeFrame>
   );
 }

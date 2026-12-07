@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Collection, Field } from '../site/schema';
 import { LARGEST_FRONTMATTER } from './frontmatter';
-import { entryList, filterEntries, type FoundFile, readRecord } from './list';
+import { entryList, filterEntries, type FoundFile, matchesText, readRecord } from './list';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 const read = (frontmatter: string) => readRecord(bytes(`---\n${frontmatter}\n---\nBody\n`));
@@ -104,9 +104,42 @@ describe('a collection’s list', () => {
       file: 'a.md',
       sha: 'a.md',
       id: 'a',
+      title: 'A',
+      when: Date.UTC(2026, 0, 5),
       duplicate: false,
       fields: { title: 'A', pubDate: '2026-01-05', draft: false },
     });
+  });
+
+  it('names each entry by its title, whatever the list shows, and by its id without one', () => {
+    const list = entryList(collection({ summary: ['draft'] }), [
+      found('a.md', 'title: Alpha\ndraft: true'),
+      found('b.md', 'draft: false'),
+      found('c.md', 'title: ""\nconstructor: Gamma'),
+    ]);
+    expect(list.map((entry) => [entry.file, entry.title])).toEqual([
+      ['a.md', 'Alpha'],
+      ['b.md', 'b'],
+      ['c.md', 'Gamma'],
+    ]);
+  });
+
+  it('dates each entry by its sort field where that is a date, else by its first date field that holds one', () => {
+    const dated = collection({
+      fields: [field('title', 'text'), field('updated', 'date'), field('pubDate', 'date')],
+    });
+    const [byFirst, byNext, undated] = entryList(dated, [
+      found('a.md', 'updated: 2026-02-01\npubDate: 2026-01-05'),
+      found('b.md', 'updated: someday\npubDate: Jul 08 2022'),
+      found('c.md', 'title: C\npubDate: soon'),
+    ]);
+    expect(byFirst?.when).toBe(Date.UTC(2026, 1, 1));
+    expect(byNext?.when).toBe(Date.UTC(2022, 6, 8));
+    expect(undated).not.toHaveProperty('when');
+    const [bySort] = entryList({ ...dated, sort: { field: 'pubDate', order: 'desc' } }, [
+      found('a.md', 'updated: 2026-02-01\npubDate: 2026-01-05'),
+    ]);
+    expect(bySort?.when).toBe(Date.UTC(2026, 0, 5));
   });
 
   it('gives each entry its slug or its path’s id, and says which ids two files share', () => {
@@ -224,5 +257,15 @@ describe('a collection’s list', () => {
     it('never finds a word across two values', () => {
       expect(matching('brûléesweet')).toEqual([]);
     });
+  });
+});
+
+describe('the filter’s test', () => {
+  it('finds every word, in any case and any order, across what it is given', () => {
+    expect(matchesText(['Two Photos', 'two-photos.md'], 'photos TWO')).toBe(true);
+    expect(matchesText(['Two Photos'], 'three')).toBe(false);
+    expect(matchesText(['Ünïcode'], 'ünï')).toBe(true);
+    // Nothing asked for is found anywhere.
+    expect(matchesText([], '  ')).toBe(true);
   });
 });

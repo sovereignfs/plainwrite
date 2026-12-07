@@ -8,7 +8,10 @@ export function edgeSettings(env: Record<string, string | undefined> = process.e
   secure: boolean;
   /** `next dev`. */
   development: boolean;
-  /** Core's origin when `PLAINWRITE_CORE_URL` is an address, where signing out goes on to; `undefined` running alone or when it is not one. */
+  /**
+   * Core's origin when `PLAINWRITE_CORE_URL` is an address, and `undefined` running alone or when it is not one. The proxy needs it twice:
+   * where a form may be sent after signing out, and — for images alone — the one place an image comes from beyond this app.
+   */
   coreOrigin: string | undefined;
 } {
   return {

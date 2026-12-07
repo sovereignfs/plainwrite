@@ -12,7 +12,9 @@ import { invitationMessage } from '@/src/mail/templates';
 import { createInvitation, revokeInvitation } from '@/src/projects/invitations';
 import { invitePath } from '@/src/projects/invite-path';
 import { changeRole } from '@/src/projects/members';
-import { createProject, NOT_FOUND, renameProject } from '@/src/projects/projects';
+import { editProject, NOT_FOUND } from '@/src/projects/projects';
+import { tokenDeps } from '@/src/tokens/server';
+import { createConnected } from '@/src/tokens/service';
 
 // A server action is a public endpoint, whatever the page around it checks: each finds the person from the session, and the operation it
 // calls holds its statement to what that person may do (src/access/membership.ts). Next checks that the request is this app's own.
@@ -38,23 +40,42 @@ function text(form: FormData, name: string): string {
   return typeof value === 'string' ? value : '';
 }
 
+/**
+ * What making a project answers when it does not go straight to the project: why it was not made, or that it was and what GitHub's answer
+ * warns of, which a redirect would lose. The token is never part of it.
+ */
+export type CreateProjectState =
+  | { readonly ok: false; readonly error: string }
+  | { readonly ok: true; readonly id: string; readonly warnings: readonly string[] };
+
+/** Makes a project connected to its repository with its maker's token, checked first (src/tokens/service.ts#createConnected), and goes to it. */
 export async function createProjectAction(
-  _previous: ActionResult | null,
+  _previous: CreateProjectState | null,
   form: FormData,
-): Promise<ActionResult> {
+): Promise<CreateProjectState> {
   const person = await actingPerson();
   if (!person) return SIGN_IN;
-  const made = await createProject(
-    await getDatabase(),
+  const made = await createConnected(
+    await tokenDeps(),
     person.id,
-    text(form, 'name'),
+    {
+      name: text(form, 'name'),
+      description: text(form, 'description'),
+      repository: text(form, 'repository'),
+      token: text(form, 'token'),
+      shared: text(form, 'shared') === 'on',
+    },
     getConfig().limits,
   );
   if (!made.ok) return { ok: false, error: made.error };
-  redirect(`/projects/${made.value.id}`);
+  if (made.value.warnings.length === 0) redirect(`/projects/${made.value.id}`);
+  // The project is made: the page it was made from lists it, and the person is told what to give the token before going to it.
+  refresh();
+  return { ok: true, ...made.value };
 }
 
-export async function renameProjectAction(
+/** Changes a project's name and description, for its owner. */
+export async function editProjectAction(
   projectId: string,
   _previous: ActionResult | null,
   form: FormData,
@@ -63,15 +84,13 @@ export async function renameProjectAction(
   if (!person) return SIGN_IN;
   // What arrives is whatever was sent, so its type is checked as its value is.
   if (typeof projectId !== 'string') return { ok: false, error: NOT_FOUND };
-  const renamed = await renameProject(
-    await getDatabase(),
-    person.id,
-    projectId,
-    text(form, 'name'),
-  );
-  if (!renamed.ok) return { ok: false, error: renamed.error };
+  const edited = await editProject(await getDatabase(), person.id, projectId, {
+    name: text(form, 'name'),
+    description: text(form, 'description'),
+  });
+  if (!edited.ok) return { ok: false, error: edited.error };
   refresh();
-  return { ok: true, message: 'Renamed.' };
+  return { ok: true, message: 'Saved.' };
 }
 
 export async function changeRoleAction(

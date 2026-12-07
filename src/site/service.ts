@@ -1,14 +1,17 @@
 import { may } from '../access/membership';
+import { findEntries } from '../entries/find';
+import type { ListedEntry } from '../entries/list';
 import { cachedReads } from '../provider/cache';
 import { ProviderError } from '../provider/errors';
 import type { Person } from '../people/people';
 import { commitIdentity } from '../people/identity';
-import { getProject, NOT_FOUND } from '../projects/projects';
+import { getProject, NOT_FOUND, recordEngine } from '../projects/projects';
 import { committerOf, writeCommit } from '../publish/commit';
 import type { TokenDeps } from '../tokens/service';
 import { withRepository } from '../tokens/use';
 import { type Loaded, SITE_FILE } from './load';
 import type { Draft } from './draft';
+import type { Collection } from './schema';
 import { compare, type Drift } from './drift';
 import {
   draftSite,
@@ -29,7 +32,18 @@ export type SiteView =
   | { readonly status: 'needs-token'; readonly whose: 'own' | 'owners' }
   /** What GitHub did not do, in words. */
   | { readonly status: 'unreachable'; readonly message: string }
-  | (SiteState & { readonly draft?: Draft; readonly drift?: readonly Drift[] });
+  | (SiteState & {
+      readonly draft?: Draft;
+      readonly drift?: readonly Drift[];
+      /** Where `entries` was asked for and the site is ready: each collection's entries, in its list's order. */
+      readonly entries?: readonly CollectionEntries[];
+    });
+
+/** A collection's entries at the branch's head, as its own list has them. */
+export interface CollectionEntries {
+  readonly collection: Collection;
+  readonly entries: readonly ListedEntry[];
+}
 
 /** What GitHub did not do while a site was read, in words. */
 export const unreachableWords = (error: ProviderError): string =>
@@ -38,14 +52,15 @@ export const unreachableWords = (error: ProviderError): string =>
     : error.message;
 
 /**
- * The site as it is; where `drafting` and it has no model yet, a draft of one; and for its owner, where its model and its content config
- * differ (§6.5). Reads with the owner's token.
+ * The site as it is; where `drafting` and it has no model yet, a draft of one; where `entries`, every collection's entries (the project's
+ * page, §14); and for its owner, where its model and its content config differ (§6.5). What the model says the site is built with is kept
+ * for the home's tile when it changed (`recordEngine`). Reads with the owner's token.
  */
 export async function viewSite(
   deps: TokenDeps,
   personId: string,
   projectId: string,
-  options: { drafting?: string } = {},
+  options: { drafting?: string; entries?: boolean } = {},
 ): Promise<SiteView> {
   try {
     const used = await withRepository(
@@ -60,11 +75,32 @@ export async function viewSite(
           branch: project.repository?.branch ?? '',
         };
         const state = await readSite(repository);
-        if (state.status === 'ready' && may(project.role, 'manage')) {
+        // A model that cannot be read says nothing new of the engine: the last one read stands.
+        const engine =
+          state.status === 'ready'
+            ? state.site.engine
+            : state.status === 'unset'
+              ? null
+              : project.engine;
+        if (engine !== project.engine)
+          await recordEngine(deps.database, personId, project.id, engine);
+        if (state.status === 'ready') {
+          // One after another: the first reads the tree every collection's folder is in, and the rest find it kept.
+          const entries: CollectionEntries[] = [];
+          if (options.entries) {
+            for (const collection of state.site.collections) {
+              entries.push({
+                collection,
+                entries: await findEntries(repository, state.head, state.site, collection),
+              });
+            }
+          }
+          const withEntries = options.entries ? { ...state, entries } : state;
+          if (!may(project.role, 'manage')) return withEntries;
           const listing = await repository.cache.tree(state.head, ['src']);
           // Read again only when the config's file has changed (`repo_cache`).
           const astro = await readContentConfig(repository.cache, listing.files);
-          return { ...state, drift: astro ? compare(state.site, astro) : [] };
+          return { ...withEntries, drift: astro ? compare(state.site, astro) : [] };
         }
         if (state.status !== 'unset' || options.drafting === undefined) return state;
         return { ...state, draft: await draftSite(repository, state.head, options.drafting) };
@@ -117,7 +153,7 @@ export async function commitSite(
       person.id,
       projectId,
       'model',
-      async (provider, _project, token): Promise<SiteCommit> => {
+      async (provider): Promise<SiteCommit> => {
         const cache = cachedReads(deps.database, projectId, provider);
         for (let attempt = 1; ; attempt++) {
           const head = await provider.head(branch);
@@ -130,7 +166,7 @@ export async function commitSite(
               head,
               changes: [{ path: SITE_FILE, content: Buffer.from(text) }],
               author: commitIdentity(person, appUrl),
-              committer: committerOf(token),
+              committer: committerOf(appUrl),
               message: `${input.base === null ? 'Add' : 'Update'} ${SITE_FILE}`,
             });
             return { ok: true, commit };

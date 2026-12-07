@@ -2,8 +2,8 @@ import type { AppSidebarBlock } from '@sovereignfs/ui';
 import { may, type Role } from '../access/membership';
 
 /**
- * **The sidebar's places** (DESIGN.md §14), as data: home lists the person's projects, and a project lists its collections, its drafts (with how
- * many are ready), its media, its history and, for its owner, its settings. Pure, so a test reads what a role is shown; which place is the
+ * **The sidebar's places** (DESIGN.md §14), as data: _Home_ first on every page, then home lists the person's projects, and a project lists its
+ * collections, its drafts (with how many are ready), its media, its history and, for its owner, its settings. Pure, so a test reads what a role is shown; which place is the
  * page shown is marked in the browser (`withActive`), where the address is, since a layout is not drawn again when a person moves between pages.
  */
 export interface ProjectPlace {
@@ -19,12 +19,15 @@ export interface CollectionPlace {
 
 const enc = encodeURIComponent;
 
+/** The way home, first in every sidebar: the same place, by the same name, whether the page is home or deep in a project. */
+const HOME: AppSidebarBlock = {
+  id: 'home',
+  items: [{ id: 'home', label: 'Home', href: '/', icon: 'house' }],
+};
+
 export function homeBlocks(projects: readonly ProjectPlace[]): AppSidebarBlock[] {
   return [
-    {
-      id: 'home',
-      items: [{ id: 'home', label: 'Home', href: '/', icon: 'house' }],
-    },
+    HOME,
     {
       id: 'projects',
       heading: 'Projects',
@@ -55,6 +58,7 @@ export function projectBlocks({
 }: ProjectBlocks): AppSidebarBlock[] {
   const base = `/projects/${enc(project.id)}`;
   const blocks: AppSidebarBlock[] = [
+    HOME,
     {
       id: 'project',
       items: [{ id: 'project', label: project.name, href: base, icon: 'folder-open' }],
@@ -89,10 +93,6 @@ export function projectBlocks({
     places.push({ id: 'token', label: 'Your GitHub token', href: `${base}/token`, icon: 'lock' });
   }
   blocks.push({ id: 'places', items: places });
-  blocks.push({
-    id: 'leave',
-    items: [{ id: 'all', label: 'All projects', href: '/', icon: 'arrow-left-right' }],
-  });
   return blocks;
 }
 

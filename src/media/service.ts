@@ -152,7 +152,7 @@ export const ONLY_IMAGES =
 
 /**
  * Puts a file in the library, for an editor or owner: **one commit of one file on the media branch**, begun at the first upload with no
- * history of the site's, its message starting with `[skip ci]`, the author the person and the committer the token's account. Nothing is
+ * history of the site's, its message starting with `[skip ci]`, the author the person and the committer `plainwrite_bot`. Nothing is
  * written to the site's branch (DESIGN.md §9). A branch that moves meanwhile is read again once.
  */
 export async function uploadMedia(
@@ -181,7 +181,7 @@ export async function uploadMedia(
       person.id,
       projectId,
       'upload',
-      async (provider, held, token): Promise<Uploaded> => {
+      async (provider, held): Promise<Uploaded> => {
         const cache = cachedReads(deps.database, projectId, provider);
         const repository: Repository = {
           provider,
@@ -211,7 +211,7 @@ export async function uploadMedia(
               head: media.head,
               changes: [{ path, content: upload.bytes }],
               author: commitIdentity(person, appUrl),
-              committer: committerOf(token),
+              committer: committerOf(appUrl),
               message: `[skip ci] Add ${path.slice(path.lastIndexOf('/') + 1)} to the library`,
             });
             return { ok: true, path, sha: blobSha(upload.bytes), commit };

@@ -3,7 +3,7 @@
 Write for your static site in forms and a friendly editor, and publish straight to its GitHub repository. Plainwrite is a git-backed
 headless CMS, for Astro first and Jekyll later, and an app of the [Sovereign](https://github.com/sovereignfs/sovereign) suite.
 
-**What it does today** (0.1.0, the first release): a person connects an Astro site's GitHub repository with a personal access token, and may share
+**What it does today** (0.2.0): a person connects an Astro site's GitHub repository with a personal access token, and may share
 that token with the project's members. Plainwrite drafts the site's `plainwrite.json` from its `content.config.ts` without running it. Members write
 entries in a field form and a Markdown editor (MDX as source), with images from the project's library, and their drafts are saved as they type. An
 editor publishes them as one commit, sees a change made elsewhere and settles it, and watches the host build the site. It runs on its own with accounts
@@ -23,7 +23,7 @@ pnpm run dev             # http://localhost:3008
 Or as an app of a Sovereign instance, which gives it its address, its database, its two secrets and its core (`sv app add plainwrite`), and
 people sign in through the instance. An operator also grants it the app scopes `notifications:send`, `email:send` and `activity:write` (core-app §3.7.1), so that
 its notices reach core's bell, mail and activity; without them Plainwrite's own bell is all, and nothing else changes. In either case a person signs in,
-makes a project, and follows the [guide](docs/guide.md) to connect a repository.
+makes a project with its repository and a token, as the [guide](docs/guide.md) says.
 
 ### Try it with no network: the seed
 

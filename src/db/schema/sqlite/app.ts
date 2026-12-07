@@ -53,6 +53,11 @@ export const project = sqliteTable(
   {
     id: id('id'),
     name: text('name').notNull(),
+    // What the site is, in a line, shown on the project's tile; none when its owner gave none (§12).
+    description: text('description'),
+    // What the site is built with, as its model last said when Plainwrite read it (`astro`), for the project's tile, which asks GitHub
+    // nothing; none until a model has been read (§14).
+    engine: text('engine'),
     ownerId: ref('owner_id').notNull(),
     // The repository, once the owner has connected it (§11.2): all four or none.
     provider: text('provider'),

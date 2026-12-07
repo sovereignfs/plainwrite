@@ -9,7 +9,7 @@ import type { Changes, FakeRepository } from '../testing/github/repository';
 import type { FakeGitHub } from '../testing/github/server';
 import { connect, saveOwnToken } from '../tokens/service';
 import { setSharing } from '../tokens/sharing';
-import { depsFor, startGitHub, team, testRing, TOKENS } from '../tokens/test-support';
+import { depsFor, rowsOf, startGitHub, team, testRing, TOKENS } from '../tokens/test-support';
 import { blobSha } from './library';
 import { MEDIA_BRANCH } from './names';
 import { ONLY_IMAGES, readMedia, uploadMedia, viewLibrary } from './service';
@@ -97,8 +97,8 @@ describe(`the media library (${leg})`, () => {
     expect(commit.author.name).toBe('Asha');
     expect(commit.author.email).toBe(`${s.owner.id}@users.noreply.write.example.org`);
     expect(commit.committer).toMatchObject({
-      name: 'asha',
-      email: '101+asha@users.noreply.github.com',
+      name: 'plainwrite_bot',
+      email: 'plainwrite_bot@users.noreply.write.example.org',
     });
     expect(done.sha).toBe(blobSha(png('one')));
   });
@@ -140,10 +140,10 @@ describe(`the media library (${leg})`, () => {
     const commit = s.repo.objects.get(s.repo.head(MEDIA_BRANCH) as string);
     if (commit?.type !== 'commit') throw new Error('no commit');
     expect(commit.author.name).toBe('Ben');
-    expect(commit.committer.name).toBe('asha');
+    expect(commit.committer.name).toBe('plainwrite_bot');
   });
 
-  it('lets an editor upload with a token of their own, and names them as both', async () => {
+  it('lets an editor upload with a token of their own, which is the one used', async () => {
     const s = await site();
     expect(
       (await saveOwnToken(deps(), s.editor.id, s.projectId, { token: TOKENS.editor })).ok,
@@ -151,7 +151,13 @@ describe(`the media library (${leg})`, () => {
     expect((await s.upload(s.editor)).ok).toBe(true);
     const commit = s.repo.objects.get(s.repo.head(MEDIA_BRANCH) as string);
     if (commit?.type !== 'commit') throw new Error('no commit');
-    expect(commit.committer.name).toBe('ben');
+    expect(commit.author.name).toBe('Ben');
+    expect(commit.committer.name).toBe('plainwrite_bot');
+    // A token is marked used when it does something: Ben's, saved unused, now has been.
+    const bens = (await rowsOf(database, 'github_token', s.projectId)).find(
+      (token) => token.person_id === s.editor.id,
+    );
+    expect(bens?.last_used_at).not.toBeNull();
   });
 
   it('refuses a contributor and a stranger, and writes nothing', async () => {

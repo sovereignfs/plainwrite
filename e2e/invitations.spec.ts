@@ -7,7 +7,11 @@ import {
 } from '@playwright/test';
 import {
   addressHeaders,
+  expectRole,
+  toProjectPlace,
+  atHomeAs,
   fillSignUp,
+  makeProject,
   newEmail,
   PASSWORD,
   recordViolations,
@@ -46,11 +50,8 @@ async function mailedLink(request: APIRequestContext, address: string, count: nu
 }
 
 async function newProject(page: Page, name: string) {
-  await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
-  await fill(page.getByLabel('Name'), name);
-  await page.getByRole('button', { name: 'Make project' }).click();
-  await expect(page.getByRole('heading', { name })).toBeVisible();
-  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
+  await makeProject(page, { name });
+  await toProjectPlace(page, 'settings');
 }
 
 async function someoneElse(browser: Browser, baseURL: string | undefined) {
@@ -66,7 +67,7 @@ test('an owner invites someone, who makes an account and joins by the link', asy
   const violations = await recordViolations(page);
   await page.goto('/sign-up');
   await createAccount(page, 'Asha', newEmail('asha'));
-  await expect(page.getByText('Signed in as Asha.')).toBeVisible();
+  await atHomeAs(page, 'Asha');
   await newProject(page, 'Secret site');
 
   const email = newEmail('ben');
@@ -94,7 +95,7 @@ test('an owner invites someone, who makes an account and joins by the link', asy
   // The link survived the round trip.
   await ben.page.getByRole('button', { name: 'Accept the invitation' }).click();
   await expect(ben.page.getByRole('heading', { name: 'Secret site' })).toBeVisible();
-  await expect(ben.page.getByText('Your role: Contributor.')).toBeVisible();
+  await expectRole(ben.page, 'Contributor');
   await expect(ben.page.getByRole('link', { name: 'Settings' })).toHaveCount(0);
 
   // Used: the one page there is for a link that does not work.
@@ -109,12 +110,21 @@ test('an owner invites someone, who makes an account and joins by the link', asy
     await role.selectOption('editor');
     await expect(role).toHaveValue('editor', { timeout: 1_000 });
   }).toPass({ timeout: 15_000 });
-  await page.getByRole('button', { name: 'Save' }).click();
+  // Ben's own _Save_: the project is connected, so its repository's form has one too.
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: 'Ben' })
+    .getByRole('button', { name: 'Save' })
+    .click();
   await expect(page.getByText('Saved.')).toBeVisible();
   await ben.page.goto('/');
-  await expect(ben.page.getByRole('main').getByRole('link', { name: /Secret site/ })).toContainText(
-    'Editor',
-  );
+  // Beneath the tile's divider is what the site is built with, as core's launcher says what kind of app: this one's branch has no
+  // plainwrite.json, so nothing yet. The role is the project's page's to say.
+  const tile = ben.page.getByRole('main').getByRole('link', { name: /Secret site/ });
+  await expect(tile).toContainText('not set up');
+  await tile.click();
+  await expect(ben.page.getByRole('heading', { name: 'Secret site', level: 1 })).toBeVisible();
+  await expectRole(ben.page, 'Editor');
   await ben.context.close();
 
   // A link taken back does not work.
@@ -138,7 +148,7 @@ test('a project has its owner, an editor and a contributor, and nobody else reac
 }) => {
   await page.goto('/sign-up');
   await createAccount(page, 'Asha', newEmail('asha'));
-  await expect(page.getByText('Signed in as Asha.')).toBeVisible();
+  await atHomeAs(page, 'Asha');
   await newProject(page, 'Field notes');
   const project = new URL(page.url()).pathname.replace(/\/settings$/, '');
 
@@ -162,7 +172,8 @@ test('a project has its owner, an editor and a contributor, and nobody else reac
     await member.page.getByRole('link', { name: 'Create an account' }).click();
     await createAccount(member.page, name, email);
     await member.page.getByRole('button', { name: 'Accept the invitation' }).click();
-    await expect(member.page.getByText(`Your role: ${role}.`)).toBeVisible();
+    await expect(member.page.getByRole('heading', { name: 'Field notes', level: 1 })).toBeVisible();
+    await expectRole(member.page, role);
     // A member is not the owner: the settings are not there for them.
     expect((await member.page.goto(`${project}/settings`))?.status()).toBe(404);
     await member.context.close();
@@ -199,7 +210,7 @@ test.describe('with mail', () => {
     await createAccount(page, 'Asha', owner);
     await expect(page.getByText(`We have sent a link to ${owner}`)).toBeVisible();
     await page.goto(await mailedLink(request, owner, 1));
-    await expect(page.getByText('Signed in as Asha.')).toBeVisible();
+    await atHomeAs(page, 'Asha');
     await newProject(page, 'Field notes');
 
     const email = newEmail('invited');

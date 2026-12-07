@@ -12,11 +12,10 @@ body {
   background: var(--sv-color-surface);
 }
 
-/* The app's own plain pages. The sign-in pages are the design system's card, which lays itself out. */
+/* The app's own pages, each in the frame's `Page` (src/frame/Page.tsx): the design system's container gives every one the width core's launcher
+   has and its gutter, and this only the space between what a page holds. The sign-in pages are the design system's card, which lays itself
+   out. (The frame's wordmark is `src/frame/Wordmark.module.css`.) */
 .page {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: var(--sv-space-6) var(--sv-space-4);
   display: grid;
   /* One column that never grows past the page, whatever long word a child holds. */
   grid-template-columns: minmax(0, 1fr);
@@ -38,18 +37,31 @@ body {
   font-size: var(--sv-font-size-lg);
 }
 
-/* A form of its own on a page: its fields one under another. */
-.page form.stack {
+/* A form of its own, on a page or in a dialog: its fields one under another. */
+form.stack {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--sv-space-4);
 }
 
-.page form.stack > div {
+form.stack > div {
   align-self: stretch;
 }
 
-/* The person's projects, one under another on a phone and side by side where there is room. */
+/* The new project's dialog, drawn outside any page: its form, or the project made and what GitHub warned of. */
+.new-project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-4);
+}
+
+.new-project p {
+  margin: 0;
+}
+
+/* The person's projects in a list of the account page's, one under another on a phone and side by side where there is room. The home lays its
+   projects out as tiles, in the design system's grid. */
 .projects {
   list-style: none;
   margin: 0;
@@ -322,20 +334,7 @@ body {
   border: 0;
 }
 
-/* The frame's wordmark, and pages that need more room than a page of text: an entry has two columns. */
-.wordmark {
-  font-weight: var(--sv-font-weight-semibold);
-  color: inherit;
-  text-decoration: none;
-}
-
-.page-wide {
-  max-width: 72rem;
-}
-
-/* A project's lists: collections, entries, drafts and the history. */
-.collections-list,
-.entries,
+/* A project's lists: its drafts and the history. */
 .drafts,
 .history {
   list-style: none;
@@ -346,7 +345,6 @@ body {
   gap: var(--sv-space-2);
 }
 
-.entries li,
 .drafts li {
   display: flex;
   flex-wrap: wrap;
@@ -357,7 +355,6 @@ body {
   border-radius: var(--sv-radius-md);
 }
 
-.entry-title,
 .draft-title {
   flex: 1 1 14rem;
   min-width: 0;
@@ -366,16 +363,10 @@ body {
 
 .entry-path,
 .draft-facts,
-.history-facts,
-.entry-note {
+.history-facts {
   color: var(--sv-color-text-muted);
   font-size: var(--sv-font-size-sm);
   overflow-wrap: anywhere;
-}
-
-.entry-mark {
-  font-size: var(--sv-font-size-sm);
-  color: var(--sv-color-text-primary);
 }
 
 .history li {
@@ -388,11 +379,33 @@ body {
   font-weight: var(--sv-font-weight-medium);
 }
 
+/* A collection's filter, above its table: the box takes the room there is, up to a line's measure, its buttons beside it. */
 .filter {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sv-space-2);
+  margin-block-end: var(--sv-space-4);
+}
+
+.filter-box {
+  flex: 1 1 14rem;
+  max-width: 28rem;
+}
+
+.filter-none {
+  color: var(--sv-color-text-muted);
+}
+
+/*
+ * An entry's title in a collection's table, with its file beneath. The column keeps a title's width, and a word breaks only where it would
+ * not fit, so that a phone's narrow table scrolls in its own box rather than squeezing the title to a letter a line.
+ */
+.entry-cell {
+  display: grid;
+  gap: var(--sv-space-1);
+  min-inline-size: 10rem;
+  overflow-wrap: break-word;
 }
 
 .build {
@@ -402,7 +415,11 @@ body {
   gap: var(--sv-space-2);
 }
 
-/* An entry: the body and the fields side by side on a desktop (the fields in a right column), one over the other on a phone. */
+/*
+ * An entry: its heading and acts at the top, held there as the page scrolls (the frame's content is what scrolls, so the top of the box is
+ * just under the frame's header); beneath, the title and the body, and beside them on a desktop the other fields and the file, one over the
+ * other on a phone.
+ */
 .entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -410,15 +427,40 @@ body {
   min-width: 0;
 }
 
-.entry-head {
+.entry-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  /* One column no wider than the page: the heading's title gives way, with an ellipsis, to the acts beside it. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-1);
+  padding-block: var(--sv-space-2);
+  background: var(--sv-color-surface);
+  border-block-end: 1px solid var(--sv-color-border);
+}
+
+/* The way back, and whether the entry is saved, on one line above the heading: the heading's row keeps room for the title. */
+.entry-trail {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
+  gap: var(--sv-space-1) var(--sv-space-3);
+}
+
+.entry-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
   gap: var(--sv-space-2);
 }
 
-.entry-head p {
+.entry-status {
   margin: 0;
+  color: var(--sv-color-text-muted);
+  font-size: var(--sv-font-size-sm);
 }
 
 .entry-columns {
@@ -432,37 +474,58 @@ body {
     grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
     align-items: start;
   }
-
-  .entry-fields {
-    order: 2;
-  }
 }
 
+.entry-main,
+.entry-side,
 .entry-body,
-.entry-fields {
+.entry-fields,
+.entry-file {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: var(--sv-space-3);
   min-width: 0;
 }
 
+.entry-main,
+.entry-side {
+  gap: var(--sv-space-5);
+}
+
 .entry-body h2,
-.entry-fields h2 {
+.entry-fields h2,
+.entry-file h2 {
   margin: 0;
   font-size: var(--sv-font-size-md);
 }
 
-.entry-acts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sv-space-2);
+.entry-file p {
+  margin: 0;
+}
+
+/* The entry's field forms are a column, not the row a page's form is. */
+form.entry-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The entry's title, above its body: large, and as tall as its words. */
+.entry .field-prominent {
+  font-size: var(--sv-font-size-2xl);
+  font-weight: var(--sv-font-weight-semibold);
+  line-height: 1.25;
 }
 
 .entry-rename {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sv-space-3);
+}
+
+.entry-rename-acts {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
   gap: var(--sv-space-2);
 }
 

@@ -6,7 +6,14 @@ import { appTable } from '../db/tables';
 import { makeStore, testTarget } from '../db/test-support';
 import { ensurePerson } from '../people/people';
 import { MAX_PROJECT_NAME } from './name';
-import { createProject, getProject, listProjects, NOT_FOUND, renameProject } from './projects';
+import {
+  createProject,
+  editProject,
+  getProject,
+  listProjects,
+  NOT_FOUND,
+  recordEngine,
+} from './projects';
 
 const { leg } = testTarget();
 
@@ -64,15 +71,17 @@ describe(`projects (${leg})`, () => {
     const stranger = await someone('Chen');
     const made = await project(asha, 'Field notes');
     await expect(getProject(database, stranger, made.id)).resolves.toBeUndefined();
-    await expect(renameProject(database, stranger, made.id, 'Mine now')).resolves.toEqual({
+    await expect(editProject(database, stranger, made.id, { name: 'Mine now' })).resolves.toEqual({
       ok: false,
       error: NOT_FOUND,
     });
     // The same words as for a project that is not there.
-    await expect(renameProject(database, asha, 'no-such-project', 'Mine')).resolves.toEqual({
-      ok: false,
-      error: NOT_FOUND,
-    });
+    await expect(editProject(database, asha, 'no-such-project', { name: 'Mine' })).resolves.toEqual(
+      {
+        ok: false,
+        error: NOT_FOUND,
+      },
+    );
     await expect(getProject(database, asha, made.id)).resolves.toMatchObject({
       name: 'Field notes',
     });
@@ -81,13 +90,41 @@ describe(`projects (${leg})`, () => {
   it('is renamed by its owner', async () => {
     const asha = await someone();
     const made = await project(asha, 'Feild notes');
-    await expect(renameProject(database, asha, made.id, ' Field notes ')).resolves.toEqual({
+    await expect(editProject(database, asha, made.id, { name: ' Field notes ' })).resolves.toEqual({
       ok: true,
-      value: { name: 'Field notes' },
+      value: { name: 'Field notes', description: null },
     });
     await expect(getProject(database, asha, made.id)).resolves.toMatchObject({
       name: 'Field notes',
+      description: null,
     });
+  });
+
+  it('is described by its owner in a line, and the line is taken away by leaving it empty', async () => {
+    const asha = await someone();
+    const made = await project(asha, 'Field notes');
+    await expect(
+      editProject(database, asha, made.id, {
+        name: 'Field notes',
+        description: ' Notes from the field ',
+      }),
+    ).resolves.toEqual({
+      ok: true,
+      value: { name: 'Field notes', description: 'Notes from the field' },
+    });
+    await expect(listProjects(database, asha)).resolves.toMatchObject([
+      { name: 'Field notes', description: 'Notes from the field' },
+    ]);
+    for (const [description, error] of [
+      ['x'.repeat(161), 'A project’s description is 160 characters at most.'],
+      ['Two\nlines', 'A project’s description is one line of text.'],
+    ] as const) {
+      await expect(
+        editProject(database, asha, made.id, { name: 'Field notes', description }),
+      ).resolves.toEqual({ ok: false, error });
+    }
+    await editProject(database, asha, made.id, { name: 'Field notes', description: '  ' });
+    await expect(getProject(database, asha, made.id)).resolves.toMatchObject({ description: null });
   });
 
   it.each(['editor', 'contributor'])('is not renamed by a member who is an %s', async (role) => {
@@ -99,13 +136,33 @@ describe(`projects (${leg})`, () => {
       sql`INSERT INTO ${appTable(database, 'member')} (project_id, person_id, role, added_at) VALUES (${made.id}, ${ben}, ${role}, 1)`,
     );
     await expect(getProject(database, ben, made.id)).resolves.toMatchObject({ role });
-    await expect(renameProject(database, ben, made.id, 'Mine now')).resolves.toEqual({
+    await expect(editProject(database, ben, made.id, { name: 'Mine now' })).resolves.toEqual({
       ok: false,
       error: NOT_FOUND,
     });
     await expect(getProject(database, asha, made.id)).resolves.toMatchObject({
       name: 'Field notes',
     });
+  });
+
+  it('keeps what its site is built with, as a member read it, for its tile; and nothing once the model is gone', async () => {
+    const asha = await someone();
+    const stranger = await someone('Ben');
+    const made = await project(asha, 'Field notes');
+    const engine = async () =>
+      (await listProjects(database, asha)).find((each) => each.id === made.id)?.engine;
+    // Nothing until a model has been read.
+    await expect(engine()).resolves.toBeNull();
+    // Someone who is not a member reads nothing of it, and so records nothing.
+    await recordEngine(database, stranger, made.id, 'astro');
+    await expect(engine()).resolves.toBeNull();
+    await recordEngine(database, asha, made.id, 'astro');
+    await expect(engine()).resolves.toBe('astro');
+    await recordEngine(database, asha, made.id, 'astro');
+    await expect(getProject(database, asha, made.id)).resolves.toMatchObject({ engine: 'astro' });
+    // A branch with no plainwrite.json any more.
+    await recordEngine(database, asha, made.id, null);
+    await expect(engine()).resolves.toBeNull();
   });
 
   it('wants a name, of one line and not too long, and says so', async () => {

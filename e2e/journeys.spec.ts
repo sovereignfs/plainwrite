@@ -8,7 +8,10 @@ import {
 import { GITHUB_TOKENS } from './github-tokens.ts';
 import {
   addressHeaders,
+  answersTo,
   fillSignUp,
+  formsOf,
+  makeProject,
   newEmail,
   PASSWORD,
   recordViolations,
@@ -18,8 +21,9 @@ import { PORTS } from './ports.ts';
 
 /**
  * Journeys 2 to 5 of DESIGN.md §3, written in a browser against the fake GitHub: a person writes a post with a photo and publishes it as one
- * commit; a contributor writes and an editor publishes it, the commit naming the one as its author and the other's token as its committer; a
- * change made elsewhere is settled; and a project that is not shared asks an editor for a token of their own.
+ * commit; a contributor writes and an editor publishes it, the commit naming the one as its author and `plainwrite_bot` as its committer; a
+ * change made elsewhere is settled; and a project that is not shared asks an editor for a token of their own. Besides them, an editor
+ * invited to a shared project publishes with the owner's token, replaced since the project was made, and is never shown it.
  */
 // A publish is several requests to the fake, and a slower engine takes more of a few seconds over it than the default allows.
 const expect = strict.configure({ timeout: 20_000 });
@@ -87,23 +91,14 @@ async function head(request: APIRequestContext, repository: string) {
   return { sha: ref.object.sha, ...commit, files, text };
 }
 
-/** A new owner with a project connected to the repository, on its page. */
-async function ownerWithProject(page: Page, repository: string) {
+/** A new owner with a project connected to the repository, its token shared unless `shared` is false, on its page. */
+async function ownerWithProject(page: Page, repository: string, shared = true) {
   await page.goto('/sign-up');
   await fillSignUp(page, { name: 'Asha', email: newEmail('asha'), password: PASSWORD });
   await page.getByRole('button', { name: 'Create account' }).click();
-  await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
-  await fill(page.getByLabel('Name'), 'Field notes');
-  await page.getByRole('button', { name: 'Make project' }).click();
-  await expect(page.getByText('Not connected to a repository yet.')).toBeVisible();
+  await makeProject(page, { name: 'Field notes', repository, shared });
   const project = new URL(page.url()).pathname;
-  await page.goto(`${project}/settings`);
-  await fill(page.getByLabel('Repository'), repository);
-  await fill(page.getByLabel('GitHub token'), GITHUB_TOKENS.owner);
-  await page.getByRole('button', { name: 'Connect' }).click();
-  await expect(page.getByText(`Connected to ${repository}.`)).toBeVisible();
-  await page.goto(project);
-  await expect(page.getByRole('main').getByRole('heading', { name: 'Collections' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('heading', { name: 'Entries' })).toBeVisible();
   return project;
 }
 
@@ -139,7 +134,7 @@ async function join(page: Page, link: string, name: string, email: string) {
 /** Opens a collection's entry as a draft, from the collection's page. */
 async function editEntry(page: Page, project: string, title: string) {
   await page.goto(`${project}/collections/posts`);
-  const row = page.getByRole('listitem').filter({ hasText: title });
+  const row = page.getByRole('row').filter({ hasText: title });
   await row.getByRole('button', { name: 'Edit' }).click();
   await expect(page).toHaveURL(/\/drafts\/[^/]+$/);
   await expect(page.locator('.entry-status')).toContainText('Saved');
@@ -164,10 +159,20 @@ test('journey 2: a person writes a post with a photo and publishes it as one com
   const project = await ownerWithProject(page, repository);
   const before = await head(request, repository);
 
-  await page.getByRole('main').getByRole('link', { name: 'Posts', exact: true }).click();
-  await page.getByRole('main').getByRole('button', { name: 'New', exact: true }).click();
+  // Each of the table's rows links to its collection.
+  await page.getByRole('main').getByRole('link', { name: 'Posts', exact: true }).first().click();
+  await page.getByRole('main').getByRole('button', { name: 'New entry' }).click();
   await expect(page).toHaveURL(/\/drafts\/[^/]+$/);
+  // A new entry is called so until it has a title, and then the page's heading is its title, as it is typed.
+  await expect(page.getByRole('heading', { name: 'New entry', level: 1 })).toBeVisible();
   await fill(page.getByLabel('Title'), 'Two Photos');
+  await expect(page.getByRole('heading', { name: 'Two Photos', level: 1 })).toBeVisible();
+  // What is done less often is under More: a new entry has no file yet to rename or delete.
+  await page.getByRole('button', { name: 'More' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Discard draft' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Rename file…' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menuitem', { name: 'Discard draft' })).toBeHidden();
   await typeBody(page, 'Here is a photo.\n');
 
   // A photo goes into the project's library, and from there into the post.
@@ -208,7 +213,7 @@ test('journey 2: a person writes a post with a photo and publishes it as one com
   expect(after.parents.map((parent) => parent.sha)).toEqual([before.sha]);
   expect(after.message).toBe('Publish: Two Photos');
   expect(after.author.name).toBe('Asha');
-  expect(after.committer.name).toBe('asha');
+  expect(after.committer.name).toBe('plainwrite_bot');
   const added = [...after.files.keys()].filter((path) => !before.files.has(path)).sort();
   expect(added).toEqual(['content/posts/two-photos.md', 'src/assets/photo.png']);
   expect(await after.text('content/posts/two-photos.md')).toBe(
@@ -222,7 +227,7 @@ test('journey 2: a person writes a post with a photo and publishes it as one com
   expect(await violations()).toEqual([]);
 });
 
-test('journey 3: a contributor writes, an editor publishes it, and the commit says who wrote it and whose token pushed it', async ({
+test('journey 3: a contributor writes, an editor publishes it, and the commit says who wrote it', async ({
   page,
   request,
   browser,
@@ -230,15 +235,8 @@ test('journey 3: a contributor writes, an editor publishes it, and the commit sa
 }) => {
   test.setTimeout(150_000);
   const repository = await writerSite(request);
+  // The owner shared their token as they made the project, so that nobody else needs one.
   const project = await ownerWithProject(page, repository);
-  // The owner shares their token, so that nobody else needs one.
-  await page.goto(`${project}/settings`);
-  await expect(async () => {
-    await page.getByLabel('Share my token').check();
-    await expect(page.getByLabel('Share my token')).toBeChecked({ timeout: 1_000 });
-  }).toPass({ timeout: 15_000 });
-  await page.getByRole('button', { name: 'Save sharing' }).click();
-  await expect(page.getByText('Your token is shared')).toBeVisible();
 
   const email = newEmail('ben');
   const link = await invite(page, project, email, 'contributor');
@@ -267,8 +265,57 @@ test('journey 3: a contributor writes, an editor publishes it, and the commit sa
 
   const after = await head(request, repository);
   expect(after.author.name).toBe('Ben');
-  expect(after.committer.name).toBe('asha');
+  expect(after.committer.name).toBe('plainwrite_bot');
   expect(await after.text('content/posts/first-post.md')).toContain('title: First post, revised');
+  await ben.context.close();
+});
+
+test('an owner replaces their token, and an editor they invite publishes with it, needing none of their own and never shown it', async ({
+  page,
+  request,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(150_000);
+  const repository = await writerSite(request);
+  const project = await ownerWithProject(page, repository);
+
+  // The owner replaces the token they made the project with; it stays shared.
+  await page.goto(`${project}/settings`);
+  await fill(page.getByLabel('GitHub token'), GITHUB_TOKENS.ownerRenewed);
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText(`Connected to ${repository}.`)).toBeVisible();
+  await expect(page.getByText(`ends in ${GITHUB_TOKENS.ownerRenewed.slice(-4)}`)).toBeVisible();
+  await expect(page.getByLabel('GitHub token')).toHaveValue('');
+  await expect(page.getByLabel('Share my token')).toBeChecked();
+
+  const email = newEmail('ben');
+  const link = await invite(page, project, email, 'editor');
+  const ben = await someoneElse(browser, baseURL);
+  const toBen = answersTo(ben.context);
+  await join(ben.page, link, 'Ben', email);
+
+  // Ben has no token, and publishes.
+  await editEntry(ben.page, project, 'First post');
+  await fill(ben.page.getByLabel('Title'), 'First post, by Ben');
+  await saved(ben.page);
+  await ben.page.getByRole('button', { name: 'Publish', exact: true }).click();
+  await ben.page.getByRole('button', { name: 'Publish now' }).click();
+  await expect(ben.page.getByText('Published as one commit.')).toBeVisible();
+  const after = await head(request, repository);
+  expect(after.author.name).toBe('Ben');
+  expect(after.committer.name).toBe('plainwrite_bot');
+  expect(await after.text('content/posts/first-post.md')).toContain('title: First post, by Ben');
+
+  // His token's page says he needs none, and nothing he was sent holds the owner's token or its end.
+  await ben.page.goto(`${project}/token`);
+  await expect(ben.page.getByText('The owner shares their token')).toBeVisible();
+  await expect(ben.page.getByText('Add one')).toBeVisible();
+  const seen = await toBen();
+  for (const secret of [GITHUB_TOKENS.owner, GITHUB_TOKENS.ownerRenewed]) {
+    for (const form of formsOf(secret)) expect(seen.includes(form), form).toBe(false);
+  }
+  expect(seen).not.toContain(`ends in ${GITHUB_TOKENS.ownerRenewed.slice(-4)}`);
   await ben.context.close();
 });
 
@@ -320,7 +367,7 @@ test('journey 4: a change made elsewhere is settled, and nothing is written over
   expect(file).toContain('description: Fixed on GitHub.');
 });
 
-test('journey 5: a project that is not shared asks an editor for a token of their own, and the commit is theirs', async ({
+test('journey 5: a project that is not shared asks an editor for a token of their own, which pushes their commit', async ({
   page,
   request,
   browser,
@@ -328,7 +375,7 @@ test('journey 5: a project that is not shared asks an editor for a token of thei
 }) => {
   test.setTimeout(150_000);
   const repository = await writerSite(request);
-  const project = await ownerWithProject(page, repository);
+  const project = await ownerWithProject(page, repository, false);
   const email = newEmail('ben');
   const link = await invite(page, project, email, 'editor');
   const ben = await someoneElse(browser, baseURL);
@@ -351,6 +398,6 @@ test('journey 5: a project that is not shared asks an editor for a token of thei
   await expect(ben.page.getByText('Published as one commit.')).toBeVisible();
   const after = await head(request, repository);
   expect(after.author.name).toBe('Ben');
-  expect(after.committer.name).toBe('ben');
+  expect(after.committer.name).toBe('plainwrite_bot');
   await ben.context.close();
 });

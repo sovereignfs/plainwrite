@@ -3,7 +3,7 @@ import type { KeyRing } from '../crypto/keys';
 import type { Database } from '../db/client';
 import { makeStore, testTarget } from '../db/test-support';
 import { handOver } from '../projects/lifecycle';
-import { NOT_FOUND } from '../projects/projects';
+import { getProject, NOT_FOUND } from '../projects/projects';
 import { BLOG_CONFIG } from '../testing/astro/fixtures';
 import type { Changes, FakeRepository } from '../testing/github/repository';
 import type { FakeGitHub } from '../testing/github/server';
@@ -109,7 +109,10 @@ describe(`a project’s site (${leg})`, () => {
       parents: [head],
       message: 'Add plainwrite.json',
       author: { name: 'Asha', email: `${s.owner.id}@users.noreply.write.example.org` },
-      committer: { name: 'asha', email: '101+asha@users.noreply.github.com' },
+      committer: {
+        name: 'plainwrite_bot',
+        email: 'plainwrite_bot@users.noreply.write.example.org',
+      },
     });
     expect(s.repo.read('plainwrite.json')?.toString()).toBe(`${text(draft.site)}\n`);
 
@@ -120,6 +123,64 @@ describe(`a project’s site (${leg})`, () => {
       });
     }
     await expect(s.view(s.stranger)).resolves.toEqual({ status: 'not-found' });
+  });
+
+  it('lists every collection’s entries where they are asked for, and keeps what the site is built with for its tile', async () => {
+    const s = await site({
+      'plainwrite.json': text({
+        version: 1,
+        engine: 'astro',
+        collections: [
+          {
+            name: 'blog',
+            folder: 'src/content/blog',
+            fields: [
+              { name: 'title', type: 'text' },
+              { name: 'pubDate', type: 'date' },
+            ],
+            sort: { field: 'pubDate', order: 'desc' },
+          },
+          { name: 'notes', folder: 'src/content/notes', fields: [{ name: 'title', type: 'text' }] },
+        ],
+      }),
+      'src/content/blog/first.md': '---\ntitle: First\npubDate: 2026-01-05\n---\n',
+      'src/content/blog/second.md': '---\ntitle: Second\npubDate: 2026-02-01\n---\n',
+      'src/content/notes/a-note.md': '---\ntitle: A note\n---\n',
+    });
+    const engine = async () => (await getProject(database, s.owner.id, s.projectId))?.engine;
+    await expect(engine()).resolves.toBeNull();
+
+    for (const person of [s.owner, s.contributor]) {
+      const view = await viewSite(deps(), person.id, s.projectId, { entries: true });
+      if (view.status !== 'ready') throw new Error(`not ready: ${view.status}`);
+      expect(
+        view.entries?.map(({ collection, entries }) => [
+          collection.name,
+          entries.map(({ title, when }) => [title, when]),
+        ]),
+      ).toEqual([
+        [
+          'blog',
+          [
+            ['Second', Date.UTC(2026, 1, 1)],
+            ['First', Date.UTC(2026, 0, 5)],
+          ],
+        ],
+        ['notes', [['A note', undefined]]],
+      ]);
+    }
+    // Read by any member, it is kept, for the home's tile, which asks GitHub nothing.
+    await expect(engine()).resolves.toBe('astro');
+    // Not asked for, the entries are not read.
+    expect(await s.view()).not.toHaveProperty('entries');
+    await expect(viewSite(deps(), s.stranger.id, s.projectId, { entries: true })).resolves.toEqual({
+      status: 'not-found',
+    });
+
+    // A branch with no plainwrite.json any more is a site not set up, built with nothing Plainwrite knows of.
+    s.repo.commit({ 'plainwrite.json': null });
+    await expect(s.view()).resolves.toMatchObject({ status: 'unset' });
+    await expect(engine()).resolves.toBeNull();
   });
 
   it('is drafted from its folders where it has no content config', async () => {

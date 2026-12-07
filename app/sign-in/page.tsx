@@ -2,10 +2,12 @@ import { redirect } from 'next/navigation';
 import { safeReturnTo } from '@sovereignfs/auth';
 import { sendOnIfSignedIn } from '@/src/auth/session';
 import { mailAvailable, signUpOffered, waysIn } from '@/src/auth/server';
+import { app } from '@/src/brand';
 import { AuthCard, BrandBadge } from '../ui';
 import { SignInPanel } from './panel';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Sign in' };
 
 /** What a sign-in through core that did not work comes back with (auth.md §8), in words a person can act on. */
 const PROBLEMS: Record<string, string> = {
@@ -35,8 +37,8 @@ export default async function SignInPage({
   return (
     <>
       <AuthCard
-        brand={<BrandBadge name="Plainwrite" />}
-        title="Sign in to Plainwrite"
+        brand={<BrandBadge name={app.name} />}
+        title={`Sign in to ${app.name}`}
         legal={false}
       >
         <SignInPanel
