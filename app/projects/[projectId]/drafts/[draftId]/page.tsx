@@ -1,4 +1,5 @@
 import { ProjectFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { notFound } from 'next/navigation';
 import { may } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
@@ -48,12 +49,12 @@ export default async function DraftPage({
   if (site.status !== 'ready') {
     return (
       <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-        <main className="page">
+        <Page>
           <PageHeader title="Draft" />
           <Alert variant="warning">
             The site’s model cannot be read now, so this draft cannot be shown. It is kept.
           </Alert>
-        </main>
+        </Page>
       </ProjectFrame>
     );
   }
@@ -61,12 +62,12 @@ export default async function DraftPage({
   if (!collection) {
     return (
       <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-        <main className="page">
+        <Page>
           <PageHeader title="Draft" />
           <Alert variant="warning">
             This draft’s collection is not in the site’s model any more. The draft is kept.
           </Alert>
-        </main>
+        </Page>
       </ProjectFrame>
     );
   }
@@ -90,7 +91,7 @@ export default async function DraftPage({
   }
   return (
     <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-      <main className="page page-wide">
+      <Page>
         <PageHeader title={collection.label ?? collection.name} />
         <EntryEditor
           projectId={project.id}
@@ -122,7 +123,7 @@ export default async function DraftPage({
           conflict={conflict}
           basedOn={draft.baseSha}
         />
-      </main>
+      </Page>
     </ProjectFrame>
   );
 }

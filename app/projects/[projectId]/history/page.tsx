@@ -1,4 +1,5 @@
 import { ProjectFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { notFound } from 'next/navigation';
 import { requirePerson } from '@/src/auth/session';
 import { getDatabase } from '@/src/db/boot';
@@ -34,7 +35,7 @@ export default async function HistoryPage({ params }: { params: Promise<{ projec
   const repo = project.repository;
   return (
     <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-      <main className="page">
+      <Page>
         <PageHeader title="History" />
         {publishes.length === 0 ? (
           <p>Nothing has been published from Plainwrite yet.</p>
@@ -66,7 +67,7 @@ export default async function HistoryPage({ params }: { params: Promise<{ projec
             ))}
           </ol>
         )}
-      </main>
+      </Page>
     </ProjectFrame>
   );
 }

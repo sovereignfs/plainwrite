@@ -1,4 +1,5 @@
 import { ProjectFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { notFound } from 'next/navigation';
 import { may } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
@@ -22,7 +23,7 @@ export default async function TokenPage({ params }: { params: Promise<{ projectI
   const token = await ownToken(database, person.id, project.id);
   return (
     <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-      <main className="page">
+      <Page>
         <PageHeader
           title="Your GitHub token"
           action={
@@ -53,7 +54,7 @@ export default async function TokenPage({ params }: { params: Promise<{ projectI
         ) : (
           <p>The project has no repository yet. Its owner connects one first.</p>
         )}
-      </main>
+      </Page>
     </ProjectFrame>
   );
 }

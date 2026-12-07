@@ -1,4 +1,5 @@
 import { PlainFrame } from '@/src/frame/PlainFrame';
+import { Page } from '@/src/frame/Page';
 import { ButtonLink, EmptyState } from './ui';
 
 export const metadata = { title: 'Not found' };
@@ -11,7 +12,7 @@ export const metadata = { title: 'Not found' };
 export default function NotFound() {
   return (
     <PlainFrame>
-      <main className="page">
+      <Page>
         <EmptyState
           icon="search"
           heading="Not found"
@@ -22,7 +23,7 @@ export default function NotFound() {
             </ButtonLink>
           }
         />
-      </main>
+      </Page>
     </PlainFrame>
   );
 }

@@ -1,5 +1,6 @@
 import { requirePerson } from '@/src/auth/session';
 import { HomeFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { ButtonLink, PageHeader } from '../../ui';
 import { NewProjectForm } from './form';
 
@@ -11,7 +12,7 @@ export default async function NewProjectPage() {
   await requirePerson('/projects/new');
   return (
     <HomeFrame from="/projects/new">
-      <main className="page">
+      <Page>
         <PageHeader
           title="New project"
           action={
@@ -22,7 +23,7 @@ export default async function NewProjectPage() {
         />
         <p>A project is one site. You connect its repository once the project is made.</p>
         <NewProjectForm />
-      </main>
+      </Page>
     </HomeFrame>
   );
 }

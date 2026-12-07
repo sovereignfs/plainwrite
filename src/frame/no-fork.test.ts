@@ -61,6 +61,13 @@ describe('the frame', () => {
     expect(drawing).toEqual([]);
   });
 
+  it("draws every page's body at one width: no page in app/ opens a <main> of its own, but each is the frame's Page", () => {
+    // A page's own <main> took the width of its own class, which is how the home came to be wider than the rest. `Page` is the design system's
+    // container at the launcher's width, for every page alike.
+    const opening = inApp.filter((file) => code(file) && /<main\b/.test(source(file)));
+    expect(opening).toEqual([]);
+  });
+
   it('owns the shell root and the heights an overlay stops below: no other file restates them', () => {
     const frameOwns = [
       'src/frame/Frame.tsx',

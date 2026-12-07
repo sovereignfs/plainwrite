@@ -1,4 +1,5 @@
 import { ProjectFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { notFound } from 'next/navigation';
 import { may, ROLE_NAMES } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
@@ -30,7 +31,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
   const base = `/projects/${encodeURIComponent(project.id)}`;
   return (
     <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-      <main className="page">
+      <Page>
         <PageHeader title={project.name} />
         <p>Your role: {ROLE_NAMES[project.role]}.</p>
         {project.repository ? (
@@ -84,7 +85,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
             />
           </p>
         )}
-      </main>
+      </Page>
     </ProjectFrame>
   );
 }

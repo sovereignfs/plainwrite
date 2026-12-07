@@ -1,6 +1,7 @@
 import { listSessions } from '@sovereignfs/auth/server';
 import { requireSignedIn } from '@/src/auth/session';
 import { HomeFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { signIn, signInSettings, waysIn } from '@/src/auth/server';
 import { ButtonLink, PageHeader } from '../ui';
 import { LinkSovereign, Password, Sessions } from './panels';
@@ -30,7 +31,7 @@ export default async function SecurityPage({
   const sessions = await listSessions(database, session.user.id, session.session.id);
   return (
     <HomeFrame from="/security">
-      <main className="page">
+      <Page>
         <PageHeader
           title="Security"
           action={
@@ -47,7 +48,7 @@ export default async function SecurityPage({
           <LinkSovereign address={session.user.email} linked={linked} outcome={outcome} />
         ) : null}
         <Sessions sessions={sessions} />
-      </main>
+      </Page>
     </HomeFrame>
   );
 }

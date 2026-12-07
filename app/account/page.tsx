@@ -2,6 +2,7 @@ import { signIn, waysIn } from '@/src/auth/server';
 import { requirePerson } from '@/src/auth/session';
 import { getConfig } from '@/src/config/current';
 import { HomeFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { may } from '@/src/access/membership';
 import { getDatabase } from '@/src/db/boot';
 import { commitIdentity, noReplyAddress } from '@/src/people/identity';
@@ -38,7 +39,7 @@ export default async function AccountPage() {
   );
   return (
     <HomeFrame from="/account">
-      <main className="page">
+      <Page>
         <PageHeader
           title="Account"
           action={
@@ -97,7 +98,7 @@ export default async function AccountPage() {
         ) : (
           <p>Delete your account at your Sovereign instance.</p>
         )}
-      </main>
+      </Page>
     </HomeFrame>
   );
 }

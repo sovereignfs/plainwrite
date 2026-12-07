@@ -30,13 +30,26 @@ describe('the sidebar of a project', () => {
       ready: 0,
     });
     expect(labels(owner)).toEqual([
+      'Home',
       'Field notes',
       'Blog',
       'Drafts',
       'Media',
       'History',
       'Settings',
-      'All projects',
+    ]);
+  });
+
+  it('starts with Home, the same place by the same name as on home, and has no other way there', () => {
+    const blocks = projectBlocks({
+      project: place('contributor'),
+      collections: undefined,
+      drafts: 0,
+      ready: 0,
+    });
+    expect(blocks[0]).toEqual(homeBlocks([])[0]);
+    expect(blocks.flatMap((block) => block.items).filter((item) => item.href === '/')).toEqual([
+      { id: 'home', label: 'Home', href: '/', icon: 'house' },
     ]);
   });
 
@@ -79,7 +92,8 @@ describe('the sidebar of a project', () => {
       drafts: 0,
       ready: 0,
     });
-    expect(blocks[1]?.items[0]?.href).toBe('/projects/p%201/collections/a%20b');
+    const collections = blocks.find((block) => block.id === 'collections');
+    expect(collections?.items[0]?.href).toBe('/projects/p%201/collections/a%20b');
   });
 });
 
@@ -101,6 +115,11 @@ describe('which place is the page', () => {
     expect(active('/projects/p%201/collections/blog')).toEqual(['Blog']);
     expect(active('/projects/p%201/drafts/abc/conflict')).toEqual(['Drafts']);
     expect(active('/projects/p%201/settings/members')).toEqual(['Settings']);
+  });
+
+  it('is Home on home only, never on a page of the project', () => {
+    expect(active('/')).toEqual(['Home']);
+    expect(active('/projects/p%201/media')).toEqual(['Media']);
   });
 
   it('is none where the page is no place of the project', () => {

@@ -1,4 +1,5 @@
 import { ProjectFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { notFound } from 'next/navigation';
 import { requirePerson } from '@/src/auth/session';
 import { getDatabase } from '@/src/db/boot';
@@ -49,7 +50,7 @@ export default async function CollectionPage({
   if (view.status !== 'listed') {
     return (
       <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-        <main className="page">
+        <Page>
           <PageHeader title={name} />
           <Alert variant={view.status === 'unreachable' ? 'error' : 'warning'}>
             {view.status === 'unreachable'
@@ -60,7 +61,7 @@ export default async function CollectionPage({
                   ? 'The project has no repository yet.'
                   : 'The site has no usable plainwrite.json yet.'}
           </Alert>
-        </main>
+        </Page>
       </ProjectFrame>
     );
   }
@@ -72,7 +73,7 @@ export default async function CollectionPage({
   const entries = query ? filterEntries(view.entries, query) : view.entries;
   return (
     <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-      <main className="page">
+      <Page>
         <PageHeader title={view.collection.label ?? view.collection.name} />
         <p>
           <StartDraft projectId={project.id} collection={view.collection.name} label="New" />
@@ -119,7 +120,7 @@ export default async function CollectionPage({
             })}
           </ul>
         )}
-      </main>
+      </Page>
     </ProjectFrame>
   );
 }

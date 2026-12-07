@@ -1,4 +1,5 @@
 import { ProjectFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { notFound } from 'next/navigation';
 import { may } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
@@ -51,10 +52,10 @@ export default async function DraftsPage({ params }: { params: Promise<{ project
   });
   return (
     <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-      <main className="page">
+      <Page>
         <PageHeader title="Drafts" />
         <DraftsList projectId={project.id} rows={rows} canPublish={may(project.role, 'publish')} />
-      </main>
+      </Page>
     </ProjectFrame>
   );
 }

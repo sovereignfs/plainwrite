@@ -22,6 +22,9 @@ setting, port or path moves. It asks Sovereign for nothing it did not ask before
 - **The home shows your projects as tiles, as Sovereign's launcher shows its apps, and as wide as it:** a dashed tile first to start a new project, each
   project's drafts and build on its tile, and your role in it beneath. The line saying who you are signed in as is gone; your name is at the top of the
   avatar's menu.
+- **Every page is as wide as the home,** and as Sovereign's launcher, with the same margins either side: a project, its drafts, its settings and your
+  account were a narrow column in the middle of the screen.
+- **A project's sidebar starts with Home,** as the home's sidebar does, in place of _All projects_ at its foot, which led to the same page.
 
 ### Fixed
 

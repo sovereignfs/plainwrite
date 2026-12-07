@@ -610,7 +610,8 @@ The suite's frame (`@sovereignfs/ui`'s `AppFrame`, as Shopper's §16.2): header 
 the content. A page that is for no one in particular — an address with nothing at it — is drawn in the app's own `PlainFrame`: the wordmark and the
 page, with no sidebar, no bell and no menu, there being no person to give them to. Each of the two is the shell root (`#sv-app-shell`) that the design
 system's overlays portal into, and publishes the height the header is, which is what a dialog, a drawer or a toast stops below; a page outside a frame
-is a page they land on top of. The header's brand is the app's wordmark, `plainwrite.`: the suite's pattern (`shopper.`, `ledger.`), the name in lower case with a
+is a page they land on top of. In either frame a page's body is the frame's `Page`: the design system's container at the width core's launcher has,
+up to 1200px with its gutter, so that every page is as wide as the next and as wide as core's. The header's brand is the app's wordmark, `plainwrite.`: the suite's pattern (`shopper.`, `ledger.`), the name in lower case with a
 dot after it, in the design system's own face at its heaviest and drawn close, so that it reads as a mark and not as a title.
 
 The proper name, `Plainwrite`, is what a screen reader is given in its place, what the manifest, core and GitHub are told, and what a page title
@@ -632,8 +633,8 @@ launcher on a phone.
 
 - **Home:** the person's projects as tiles, laid out as core's launcher lays out apps, and as wide as it: a dashed tile first that makes a new
   project, and on each project's tile its site's build state, its drafts' count and, beneath the divider, the person's role.
-- **A project:** the sidebar lists its collections, _Drafts_ (with how many are ready), _Media_, _History_ and, for the owner, _Settings_. The top of
-  the page shows the head commit's build state and the site's link.
+- **A project:** the sidebar lists _Home_ first, as home's sidebar does, then the project, its collections, _Drafts_ (with how many are ready),
+  _Media_, _History_ and, for the owner, _Settings_. The top of the page shows the head commit's build state and the site's link.
 - **A collection:** its entries as a list (the `summary` fields, sorted as `sort` says), with a draft's mark on those that have one, a filter by
   text, and _New_.
 - **An entry:** the field form and the body editor side by side on a desktop (form in a right column), stacked on a phone; _Publish_ (editors) or
@@ -650,7 +651,7 @@ launcher on a phone.
 Responsive, keyboard-complete, light and dark. What `@sovereignfs/ui` lacks (the rich Markdown editor, the source editor, the side-by-side compare
 and three-way merge view) is built there first (epic 13).
 
-Nothing of the frame is forked, and a test holds the line (§5.3): nothing in the app asks what width it is, no page draws a header or a sidebar of its
+Nothing of the frame is forked, and a test holds the line (§5.3): nothing in the app asks what width it is, no page draws a header, a sidebar or a body of its
 own, the shell's own names belong to the frame, and no CSS of the app reaches past the design system's tokens into its internals.
 
 ## 15. Settings

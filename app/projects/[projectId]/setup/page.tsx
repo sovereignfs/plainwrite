@@ -1,4 +1,5 @@
 import { ProjectFrame } from '@/src/frame/frames';
+import { Page } from '@/src/frame/Page';
 import { notFound, redirect } from 'next/navigation';
 import { may } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
@@ -26,7 +27,7 @@ export default async function SetupPage({ params }: { params: Promise<{ projectI
   if (view.status === 'ready' || view.status === 'invalid') redirect(`${home}/model`);
   return (
     <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
-      <main className="page">
+      <Page>
         <PageHeader
           title="Set up the site"
           action={
@@ -67,7 +68,7 @@ export default async function SetupPage({ params }: { params: Promise<{ projectI
               : 'Connect the repository and save your token in the settings first.'}
           </Alert>
         )}
-      </main>
+      </Page>
     </ProjectFrame>
   );
 }
