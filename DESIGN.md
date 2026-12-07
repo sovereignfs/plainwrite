@@ -50,9 +50,9 @@ What it must not give up, whatever the convenience:
 2. **Asha writes.** She opens **Blog**, presses _New_, fills the form, writes the post and drops in two photos, which go into the project's library.
    Her work is saved as a draft as she types. The next day she opens it on her phone, finishes it and presses **Publish**. One commit lands on `main`
    with the post and both photos, and the project's page shows the host building it, then the live link (§10).
-3. **Asha brings Ben.** She invites Ben as a contributor and marks the project's token as shared. Ben writes a post with no GitHub account at all; he
-   picks pictures from the library, and can save drafts but not upload or publish. Asha sees his draft, reads it and publishes it. The commit's author
-   is Ben and its committer `plainwrite_bot`, and Asha's token pushed it (§11.5).
+3. **Asha brings Ben.** She made the project with its token shared, and invites Ben as a contributor. Ben writes a post with no GitHub account at
+   all; he picks pictures from the library, and can save drafts but not upload or publish. Asha sees his draft, reads it and publishes it. The
+   commit's author is Ben and its committer `plainwrite_bot`, and Asha's token pushed it (§11.5).
 4. **Someone edited on GitHub.** Asha fixes a typo in a post directly on GitHub while Ben's draft of the same post is open. When Ben's editor
    (another member, Chen) publishes, Plainwrite shows that the file changed since the draft began, with the two versions field by field and the body
    side by side. Chen takes the new typo fix and keeps Ben's paragraph, then publishes (§10.2).
@@ -463,15 +463,17 @@ found, branch protected, rate limited, GitHub unavailable. It is the only code t
 
 ### 11.3 Sharing the owner's token
 
-When the owner connects the repository with their token, they choose whether **the project's token is shared**:
+When the owner gives the token that connects the repository, as the project is made, they choose whether **the project's token is shared**: the
+new project's dialog asks, with the box ticked, so that whoever they invite to publish can do so at once.
 
 - **Shared:** members who may publish (editors, and owners) publish with the owner's token. They never need a GitHub account or a token of their
   own.
 - **Not shared:** every member who publishes brings their own token (§11.2), checked against the same repository.
 
-The owner can change this at any time; turning sharing off takes effect on the next publish, and members without a token of their own are told
-they now need one. It is off until the owner turns it on, and off again when the project is pointed at another repository. **Sharing lends GitHub
-access, never a role:** who may publish is still §12's.
+The owner can change this at any time in the settings; turning sharing off takes effect on the next publish, and members without a token of their
+own are told they now need one. Replacing the token for the same repository keeps the choice; it is off again when the project is pointed at
+another repository. **Sharing lends GitHub access, never a role:** who may publish is still §12's. **Nor does it show the token:** a member who
+publishes with it is never sent it, nor anything of it; only its owner sees its account, kind and last four characters (§11.2).
 
 **Reads** (listing entries, reading files, reading `plainwrite.json` and build status) use the owner's token in either case, so a member without a
 token can still draft.
@@ -642,9 +644,9 @@ launcher on a phone.
   what the site's `plainwrite.json` said when Plainwrite last read it, kept on the project, so the home asks GitHub nothing. The person's role
   is not said: what they may do is what the sidebar offers them.
 - **New project:** a dialog over the page it was opened from, by the home's dashed tile, its empty state's button or the sidebar's _New project_,
-  asking for the name, a description, the repository and the maker's GitHub token. GitHub checks the token before anything is kept (§11.2); a
-  refusal is said in the dialog with what was typed kept, and a project made opens on its page. `/projects/new` is the same form as a page, for a
-  link opened on its own or followed before the page has its script.
+  asking for the name, a description, the repository, the maker's GitHub token and whether editors publish with it, ticked (§11.3). GitHub
+  checks the token before anything is kept (§11.2); a refusal is said in the dialog with what was typed kept, and a project made opens on its
+  page. `/projects/new` is the same form as a page, for a link opened on its own or followed before the page has its script.
 - **A project:** the sidebar lists _Home_ first, as home's sidebar does, then the project, its collections, _Drafts_ (with how many are ready),
   _Media_, _History_ and, for the owner, _Settings_. The top of the page shows the project's description, the head commit's build state and the
   site's link; beneath them, every entry of every collection in one table — its title, collection, date and where it stands (published, in a
@@ -790,4 +792,5 @@ None at present. Every question raised so far is settled in §22. A new question
 | 2026-11-28 | **Starlight is known by name:** `docsLoader()` and `docsSchema()` give its folder, pattern and the fields people write                                                                                                       | Setting Starlight sites up from their folders                                                                                                                                                      |
 | 2026-11-28 | **Only `src/content.config.ts` (and its `.js`, `.mjs`, `.mts` forms) is read;** an older site is set up from its folders                                                                                                     | Reading the older `src/content/config.ts` as well                                                                                                                                                  |
 | 2026-11-28 | **A member made a contributor loses their token for the project:** nobody keeps a stored token they have no use for and cannot see                                                                                           | Letting a member of any role see and remove their own: it would stay stored, and come back into use if they were made an editor or owner again                                                     |
+| 2026-12-07 | **Sharing is asked as the project is made, with the box ticked,** so that an editor the owner invites publishes at once with the owner's token, never shown it; the settings still turn it off                               | Off until the owner found it in the settings (an invited editor was asked for a token first); shared always, with no choice                                                                        |
 | 2026-12-07 | **Every commit's committer is `plainwrite_bot`,** at a no-reply address of the instance's, whoever's token pushed it; the author is still who wrote it, and the publish's row keeps whose token it was                       | The token's GitHub account, as before (a shared token's owner named on others' commits); `plainwrite_bot` as author too (who wrote it would be lost)                                               |

@@ -19,10 +19,12 @@ encrypted, used only by the server, and never shown back.
 ## 2. Connect the repository
 
 Press **New project** and give its name, a line saying what the site is if you like, the repository (its address on GitHub, or `owner/name`) and the
-token. Plainwrite checks that the token reaches the repository and its default branch and that it may write, which GitHub does not say outright: it
-makes an unreferenced blob, which changes no branch. Nothing is kept until GitHub accepts the token; then the project opens, connected. To publish to
-another branch, give it in the project's **Settings** with the token again, which is checked against that branch. **Naming another repository later
-removes every member's token for this project**, since nobody gave a token for the new one.
+token. Leave **Let editors publish with this token** ticked for the editors you invite to publish with it, without a token of their own (see _Bring
+others_). Plainwrite checks that the token reaches the repository and its default branch and that it may write, which GitHub does not say outright: it
+makes an unreferenced blob, which changes no branch. Nothing is kept until GitHub accepts the token; then the project opens, connected. To replace the
+token, or to publish to another branch, give it in the project's **Settings** with the token again, which is checked against that branch; replacing it
+keeps it shared or not as it was. **Naming another repository later removes every member's token for this project**, and stops sharing, since nobody
+gave a token for the new one.
 
 ## 3. Set the site up: `plainwrite.json`
 
@@ -120,11 +122,13 @@ In **Settings**, invite people by email as **editors** (edit, publish, upload) o
 publish, upload or discard others' drafts). You are shown a link to send, and it is mailed where there is mail. A link works for 14 days and one
 acceptance, and you can take it back.
 
-**Sharing your token** decides who publishes with what. Shared, editors and owners publish with **your** token and need no GitHub account; every
-member's reads (listing entries, reading files, build status) use it either way, so a member without a token can still draft. Not shared, each member
-who publishes brings a token of their own, checked against the same repository, and is asked for one when they press Publish. **Sharing lends GitHub
-access, never a role:** who may publish is still the role's. Turning it off takes effect at the next publish, and those without a token of their own
-are told. A member's own token is used in preference to yours, and one GitHub has refused, or whose end has passed, counts as none.
+**Sharing your token** decides who publishes with what. It is chosen as you make the project, ticked, and changed in **Settings**. Shared, editors and
+owners publish with **your** token and need no GitHub account; they are never shown it, nor anything of it, and **Settings** says above the invitation
+whether someone you invite will need a token. Every member's reads (listing entries, reading files, build status) use it either way, so a member
+without a token can still draft. Not shared, each member who publishes brings a token of their own, checked against the same repository, and is asked
+for one when they press Publish. **Sharing lends GitHub access, never a role:** who may publish is still the role's. Turning it off takes effect at the
+next publish, and those without a token of their own are told. A member's own token is used in preference to yours, and one GitHub has refused, or
+whose end has passed, counts as none.
 
 ## 7. Your data
 

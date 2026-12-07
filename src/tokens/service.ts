@@ -103,15 +103,20 @@ export interface Created {
 
 /**
  * **A project made and connected at once** (DESIGN.md §14, the new project's dialog): its name and description, the repository and the
- * maker's token, which connects it on the repository's default branch. Whoever is signed in may make a project, and owns the one they make,
- * so the role is theirs before it is written. In the same order as `connect`, and **nothing is written until GitHub has found the token
- * good**: first what needs no network (the details, the repository's and token's form, room for one more project), then a try of the rate
- * limit, then GitHub, and then the project, its owner and the token, in one transaction.
+ * maker's token, which connects it on the repository's default branch, and whether that token is shared (§11.3), as the maker chose in the
+ * dialog. Whoever is signed in may make a project, and owns the one they make, so the role is theirs before it is written. In the same order
+ * as `connect`, and **nothing is written until GitHub has found the token good**: first what needs no network (the details, the
+ * repository's and token's form, room for one more project), then a try of the rate limit, then GitHub, and then the project, its owner and
+ * the token, in one transaction.
  */
 export async function createConnected(
   deps: TokenDeps,
   personId: string,
-  input: ProjectDetails & { readonly repository: string; readonly token: string },
+  input: ProjectDetails & {
+    readonly repository: string;
+    readonly token: string;
+    readonly shared: boolean;
+  },
   limits: Pick<Limits, 'projectsPerPerson'>,
 ): Promise<Outcome<Created>> {
   const details = checkProjectDetails(input);
@@ -136,6 +141,7 @@ export async function createConnected(
     details.value,
     token,
     checked.value,
+    input.shared,
     limits,
   );
   return made.ok

@@ -1,4 +1,4 @@
-import { expect, type Page, test as base } from '@playwright/test';
+import { type BrowserContext, expect, type Page, test as base } from '@playwright/test';
 import { GITHUB_TOKENS } from './github-tokens.ts';
 
 /** What the browser tests share. */
@@ -76,7 +76,8 @@ export async function atHomeAs(page: Page, name: string): Promise<void> {
 
 /**
  * Makes a project from the home: its name, a repository on the fake GitHub and a token for it, in the new project's dialog, or on its page
- * where the click came before the home had its script (the same form), and waits on the project's page.
+ * where the click came before the home had its script (the same form), and waits on the project's page. Its token is shared, as the
+ * dialog's box is ticked, unless `shared` is false.
  */
 export async function makeProject(
   page: Page,
@@ -84,7 +85,8 @@ export async function makeProject(
     name,
     repository = 'asha/field-notes',
     token = GITHUB_TOKENS.owner,
-  }: { name: string; repository?: string; token?: string },
+    shared = true,
+  }: { name: string; repository?: string; token?: string; shared?: boolean },
 ): Promise<void> {
   await page.getByRole('main').getByRole('link', { name: 'New project' }).click();
   const fields = [
@@ -92,10 +94,13 @@ export async function makeProject(
     [page.getByLabel('Repository'), repository],
     [page.getByLabel('GitHub token'), token],
   ] as const;
+  const sharing = page.getByLabel('Let editors publish with this token');
   // React sets a box back to its state when the page hydrates, so each is filled until it holds what was typed.
   await expect(async () => {
     for (const [field, value] of fields) await field.fill(value);
+    await sharing.setChecked(shared);
     for (const [field, value] of fields) await expect(field).toHaveValue(value, { timeout: 1_000 });
+    await expect(sharing).toBeChecked({ checked: shared, timeout: 1_000 });
   }).toPass({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Make project' }).click();
   await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
@@ -140,3 +145,30 @@ export async function expectRole(
   const expected = { Owner: [200, 200], Editor: [404, 200], Contributor: [404, 404] }[role];
   expect([await reach('settings'), await reach('token')]).toEqual(expected);
 }
+
+/** How long an answer's body is waited for. A request the browser gave up on, such as a prefetch cut off by a redirect, may never give one. */
+const BODY_WAIT_MS = 10_000;
+
+/** Everything the app sent this browser: each answer's headers and body, the answers to actions among them. */
+export function answersTo(context: BrowserContext): () => Promise<string> {
+  const answers: Promise<string>[] = [];
+  context.on('response', (response) => {
+    const unread = new Promise<Buffer>((resolve) => {
+      setTimeout(() => resolve(Buffer.from('')), BODY_WAIT_MS).unref();
+    });
+    answers.push(
+      (async () => {
+        const headers = JSON.stringify(await response.allHeaders().catch(() => ({})));
+        const body = await Promise.race([response.body().catch(() => Buffer.from('')), unread]);
+        return `${response.url()}\n${headers}\n${body.toString('utf8')}`;
+      })(),
+    );
+  });
+  return async () => (await Promise.all(answers)).join('\n');
+}
+
+/** A token as it might be found written: as it is, and in the encodings a careless answer or log would use. */
+export const formsOf = (token: string): string[] =>
+  (['utf8', 'base64', 'base64url', 'hex'] as const).map((form) =>
+    Buffer.from(token).toString(form),
+  );

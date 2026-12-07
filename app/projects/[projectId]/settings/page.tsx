@@ -115,6 +115,13 @@ export default async function ProjectSettingsPage({
           ))}
         </ul>
         <h2>Invite someone</h2>
+        {project.repository ? (
+          <p>
+            {project.tokenShared
+              ? 'Your token is shared: an editor you invite publishes with it, and needs no token of their own.'
+              : 'Your token is not shared: an editor you invite needs a GitHub token of their own to publish.'}
+          </p>
+        ) : null}
         <InviteForm projectId={project.id} mail={getConfig().mail !== undefined} />
         {waiting.length > 0 ? (
           <>

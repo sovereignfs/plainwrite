@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { GITHUB_TOKENS } from './github-tokens.ts';
 import {
   addressHeaders,
+  answersTo,
   toProjectPlace,
   atHomeAs,
   fillSignUp,
+  formsOf,
   newEmail,
   PASSWORD,
   recordViolations,
@@ -24,30 +26,10 @@ async function fill(field: Locator, value: string) {
   }).toPass({ timeout: 15_000 });
 }
 
-/** Everything the app sent this browser: each answer's headers and body, the answers to actions among them. */
-function answersTo(context: BrowserContext): () => Promise<string> {
-  const answers: Promise<string>[] = [];
-  context.on('response', (response) => {
-    answers.push(
-      (async () => {
-        const headers = JSON.stringify(await response.allHeaders());
-        const body = await response.body().catch(() => Buffer.from(''));
-        return `${response.url()}\n${headers}\n${body.toString('utf8')}`;
-      })(),
-    );
-  });
-  return async () => (await Promise.all(answers)).join('\n');
-}
-
-const formsOf = (token: string) =>
-  (['utf8', 'base64', 'base64url', 'hex'] as const).map((form) =>
-    Buffer.from(token).toString(form),
-  );
-
 const noSidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
-test('an owner connects a repository as they make the project, an editor adds a token, and neither token comes back', async ({
+test('an owner connects a repository as they make the project, shared, takes sharing back, an editor adds a token, and no token comes back', async ({
   page,
   context,
   browser,
@@ -72,6 +54,8 @@ test('an owner connects a repository as they make the project, an editor adds a 
   await expect(dialog.getByText('GitHub does not accept this token.')).toBeVisible();
   await expect(repository).toHaveValue('asha/field-notes');
 
+  // Sharing is asked as the token is given, and ticked.
+  await expect(dialog.getByLabel('Let editors publish with this token')).toBeChecked();
   await fill(token, GITHUB_TOKENS.owner);
   await dialog.getByRole('button', { name: 'Make project' }).click();
   await expect(page.getByRole('heading', { name: 'Field notes', level: 1 })).toBeVisible();
@@ -81,6 +65,9 @@ test('an owner connects a repository as they make the project, an editor adds a 
   // The box that would replace it is empty: the token is not sent back.
   await expect(page.getByLabel('GitHub token')).toHaveValue('');
   expect(await noSidewaysScroll(page)).toBe(true);
+  await expect(
+    page.getByText('Your token is shared: an editor you invite publishes with it'),
+  ).toBeVisible();
 
   const email = newEmail('ben');
   await fill(page.getByLabel('Email address'), email);
@@ -102,17 +89,17 @@ test('an owner connects a repository as they make the project, an editor adds a 
   await ben.getByRole('button', { name: 'Accept the invitation' }).click();
   await expect(ben.getByText('Connected to asha/field-notes, branch main.')).toBeVisible();
   await toProjectPlace(ben, 'token');
-  await expect(ben.getByText('The owner’s token is not shared')).toBeVisible();
+  await expect(ben.getByText('The owner shares their token')).toBeVisible();
 
-  // The owner lends theirs.
+  // The owner takes theirs back.
   await expect(async () => {
-    await page.getByLabel('Share my token').check();
-    await expect(page.getByLabel('Share my token')).toBeChecked({ timeout: 1_000 });
+    await page.getByLabel('Share my token').uncheck();
+    await expect(page.getByLabel('Share my token')).not.toBeChecked({ timeout: 1_000 });
   }).toPass({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Save sharing' }).click();
-  await expect(page.getByText('Your token is shared')).toBeVisible();
+  await expect(page.getByText('Your token is not shared: each editor')).toBeVisible();
   await ben.reload();
-  await expect(ben.getByText('The owner shares their token')).toBeVisible();
+  await expect(ben.getByText('The owner’s token is not shared')).toBeVisible();
   await fill(ben.getByLabel('GitHub token'), GITHUB_TOKENS.editor);
   await ben.getByRole('button', { name: 'Save token' }).click();
   await expect(ben.getByText('Your token is saved.')).toBeVisible();

@@ -136,8 +136,8 @@ export function SharingForm({
     <form action={action} className="stack">
       <Checkbox name="shared" label="Share my token" checked={shared} onChange={setShared} />
       <p>
-        Shared, editors publish with your token and need none of their own; each commit still names
-        who wrote it. It never lets anyone publish who may not.
+        Shared, editors publish with your token and need none of their own. They never see it, and
+        each commit still names who wrote it. It never lets anyone publish who may not.
       </p>
       <Answer result={result} />
       <Button type="submit" variant="secondary" loading={pending}>

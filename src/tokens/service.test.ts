@@ -12,6 +12,7 @@ import { openToken } from './secret';
 import { CHECKING, connect, createConnected, NOT_A_REPOSITORY, saveOwnToken } from './service';
 import { ownToken, removeToken } from './store';
 import { depsFor, rowsOf, startGitHub, team, testRing, TOKENS } from './test-support';
+import { withRepository } from './use';
 
 const { leg } = testTarget();
 
@@ -247,11 +248,13 @@ describe(`saving a token (${leg})`, () => {
     const ROOM = { projectsPerPerson: 100 };
     const input = (
       fields: Partial<Record<'name' | 'description' | 'repository' | 'token', string>>,
+      shared = true,
     ) => ({
       name: 'Field notes',
       description: 'Notes from the field',
       repository: 'https://github.com/asha/site',
       token: TOKENS.owner,
+      shared,
       ...fields,
     });
     /** Someone with no project yet. */
@@ -262,7 +265,7 @@ describe(`saving a token (${leg})`, () => {
         sql`SELECT id FROM ${appTable(database, 'github_token')} WHERE person_id = ${personId}`,
       );
 
-    it('is made, owned by its maker, and connected with their token to the default branch', async () => {
+    it('is made, owned by its maker, and connected with their token to the default branch, shared as they chose', async () => {
       const dana = await newcomer();
       const made = await createConnected(deps(), dana.id, input({}), ROOM);
       if (!made.ok) throw new Error(made.error);
@@ -271,10 +274,40 @@ describe(`saving a token (${leg})`, () => {
         name: 'Field notes',
         description: 'Notes from the field',
         role: 'owner',
-        tokenShared: false,
+        tokenShared: true,
         repository: { owner: 'asha', name: 'site', branch: 'main' },
       });
       await expect(stored(made.value.id, dana.id)).resolves.toBe(TOKENS.owner);
+    });
+
+    it('keeps the token to its maker when they choose not to share it', async () => {
+      const dana = await newcomer();
+      const made = await createConnected(deps(), dana.id, input({}, false), ROOM);
+      if (!made.ok) throw new Error(made.error);
+      await expect(getProject(database, dana.id, made.value.id)).resolves.toMatchObject({
+        tokenShared: false,
+      });
+    });
+
+    it('lends the token, shared, to an editor who joins later: they publish with it, and never hold it', async () => {
+      const dana = await newcomer();
+      const ben = (await team(database)).editor;
+      const made = await createConnected(deps(), dana.id, input({}), ROOM);
+      if (!made.ok) throw new Error(made.error);
+      await dbRun(
+        database,
+        sql`INSERT INTO ${appTable(database, 'member')} (project_id, person_id, role, added_at) VALUES (${made.value.id}, ${ben.id}, 'editor', 1)`,
+      );
+      // Ben keeps no token, and is shown none: his own page has nothing to show.
+      await expect(ownToken(database, ben.id, made.value.id)).resolves.toBeUndefined();
+      const used = await withRepository(
+        deps(),
+        ben.id,
+        made.value.id,
+        'publish',
+        async (provider) => (await provider.token()).login,
+      );
+      expect(used).toMatchObject({ status: 'done', value: 'asha' });
     });
 
     it('keeps nothing, neither project nor token, when GitHub does not take the token', async () => {
@@ -357,13 +390,13 @@ describe(`saving a token (${leg})`, () => {
       await createConnected(
         deps(),
         t.stranger.id,
-        { name: 'Dana’s', repository: 'asha/site', token: TOKENS.editor },
+        { name: 'Dana’s', repository: 'asha/site', token: TOKENS.editor, shared: true },
         { projectsPerPerson: 100 },
       ),
       await createConnected(
         deps(),
         t.stranger.id,
-        { name: 'Dana’s', repository: 'asha/site', token: TOKENS.readOnly },
+        { name: 'Dana’s', repository: 'asha/site', token: TOKENS.readOnly, shared: false },
         { projectsPerPerson: 100 },
       ),
       await saveOwnToken(deps(), t.editor.id, t.projectId, { token: TOKENS.editor }),

@@ -142,8 +142,9 @@ async function connectIn(
 }
 
 /**
- * Makes a project, its maker its owner, and connects it to the repository and branch their token was checked against, keeping the token:
- * all in one transaction, so that a project is never left made and not connected, nor a token kept for a project that was not made.
+ * Makes a project, its maker its owner, and connects it to the repository and branch their token was checked against, keeping the token,
+ * shared or not as its maker chose (DESIGN.md §11.3): all in one transaction, so that a project is never left made and not connected, nor a
+ * token kept for a project that was not made.
  */
 export async function createConnectedProject(
   database: Database,
@@ -152,16 +153,22 @@ export async function createConnectedProject(
   details: { name: string; description: string | null },
   token: string,
   checked: CheckedToken,
+  shared: boolean,
   limits: Pick<Limits, 'projectsPerPerson'>,
   now = Date.now(),
 ): Promise<Outcome<{ id: string }>> {
   return transaction(database, async (tx) => {
     const made = await insertProject(tx, personId, details, limits, now);
     if (!made.ok) return made;
-    const connected = await connectIn(tx, ring, personId, made.value.id, token, checked, now);
+    const { id } = made.value;
+    const connected = await connectIn(tx, ring, personId, id, token, checked, now);
     // Its maker is its owner, so this is not refused; were it, nothing of the project would be kept.
     if (!connected.ok) throw new Error('A project just made could not be connected.');
-    return { ok: true, value: { id: made.value.id } };
+    await dbRun(
+      tx,
+      sql`UPDATE ${appTable(tx, 'project')} SET token_shared = ${shared ? 1 : 0} WHERE id = ${id}`,
+    );
+    return { ok: true, value: { id } };
   });
 }
 

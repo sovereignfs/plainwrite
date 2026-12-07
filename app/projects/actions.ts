@@ -63,6 +63,7 @@ export async function createProjectAction(
       description: text(form, 'description'),
       repository: text(form, 'repository'),
       token: text(form, 'token'),
+      shared: text(form, 'shared') === 'on',
     },
     getConfig().limits,
   );

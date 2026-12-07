@@ -70,13 +70,14 @@ shared project (`DESIGN.md` §11.3, §11.4); turning sharing off tells members w
 **Accepts when:** every row of §11.4's table is a test, a contributor is refused publish before any token is chosen, and turning sharing off makes
 the next publish of a member without a token ask for one.
 
-**Done as:** `project.token_shared` (migration `0006_add_token_sharing`), set by the owner in the settings (`src/tokens/sharing.ts`), off
-until chosen and off again when the repository changes. `chooseToken` (`choose.ts`) is §11.4's table, pure; a token refused or ended counts
-as none, so a member whose own has stopped working publishes with a shared one. `withRepository` (`use.ts`) is the one way to a project's
-repository: one statement reads the role, the repository and the tokens, so that no token reaches a repository other than the one the
-project then had; one is chosen, opened for the work, its use and reported end kept, and one GitHub answers 401 to marked refused. Turning
-sharing off raises `sharing-off` for each member who may publish and has no working token. **Left out:** recording whose token a publish
-used (7.4's `publish` row); delivering the notice (8.1, 9.1).
+**Done as:** `project.token_shared` (migration `0006_add_token_sharing`), set by the owner in the settings (`src/tokens/sharing.ts`), off until chosen
+and off again when the repository changes. Since 2026-12-07 it is chosen as the project is made, in the new project's dialog, ticked
+(`createConnected`), so that an editor the owner invites publishes at once. `chooseToken` (`choose.ts`) is §11.4's table, pure; a token refused or
+ended counts as none, so a member whose own has stopped working publishes with a shared one. `withRepository` (`use.ts`) is the one way to a project's
+repository: one statement reads the role, the repository and the tokens, so that no token reaches a repository other than the one the project then
+had; one is chosen, opened for the work, its use and reported end kept, and one GitHub answers 401 to marked refused. Turning sharing off raises
+`sharing-off` for each member who may publish and has no working token. **Left out:** recording whose token a publish used (7.4's `publish` row);
+delivering the notice (8.1, 9.1).
 
 #### ✅ 4.4 — One commit of many files
 
