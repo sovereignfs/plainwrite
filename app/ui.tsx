@@ -16,6 +16,7 @@ export {
   CardTileGrid,
   EmptyState,
   Icon,
+  Input,
   Item,
   PageHeader,
 } from '@sovereignfs/ui';

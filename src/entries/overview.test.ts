@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Draft } from '../drafts/store';
 import type { Collection } from '../site/schema';
 import { entryList, type FoundFile, readRecord } from './list';
-import { projectEntries } from './overview';
+import { cellText, dayText, projectEntries, summaryFields } from './overview';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 
@@ -112,5 +112,81 @@ describe('every entry of a project', () => {
   it('is nothing for a site with no entries and no drafts', () => {
     expect(projectEntries([{ collection: blog, entries: [] }], [])).toEqual([]);
     expect(projectEntries([], [draft({ collection: 'blog', kind: 'create' })])).toEqual([]);
+  });
+});
+
+describe('a collection’s own table', () => {
+  const recipes: Collection = {
+    name: 'recipes',
+    folder: 'src/content/recipes',
+    fields: [
+      { name: 'name', type: 'text' },
+      { name: 'course', type: 'select', label: 'Course', options: ['main', 'side'] },
+      { name: 'tags', type: 'list', of: 'text' },
+      { name: 'made', type: 'date' },
+      { name: 'tried', type: 'date', label: 'Tried' },
+      { name: 'vegan', type: 'boolean' },
+    ],
+    summary: ['name', 'course', 'tags', 'made', 'tried', 'vegan'],
+  };
+
+  it('gives a column to each summary field but the ones the title and date are read from', () => {
+    expect(summaryFields(recipes)).toEqual([
+      { name: 'course', label: 'Course' },
+      { name: 'tags', label: 'tags' },
+      { name: 'tried', label: 'Tried' },
+      { name: 'vegan', label: 'vegan' },
+    ]);
+    // `title` and the `sort` date have their own columns; a collection with no summary has no more.
+    expect(summaryFields(blog)).toEqual([]);
+    expect(summaryFields({ ...blog, summary: ['pubDate', 'title'] })).toEqual([]);
+    expect(summaryFields(notes)).toEqual([]);
+  });
+
+  it('says a value in a line', () => {
+    expect([
+      cellText('Soup'),
+      cellText(3),
+      cellText(true),
+      cellText(false),
+      cellText(['a', 2, null, '']),
+      cellText(null),
+      cellText({ nested: 'x' }),
+      cellText(undefined),
+    ]).toEqual(['Soup', '3', 'Yes', 'No', 'a, 2', '', '', '']);
+  });
+
+  it('says what an entry’s summary fields hold, as its draft has them, only where asked', () => {
+    const entries = entryList(recipes, [
+      found(recipes, 'soup.md', 'name: Soup\ncourse: main\ntags: [warm, quick]\nvegan: true'),
+      found(recipes, 'salad.md', 'name: Salad\ncourse: side'),
+    ]);
+    const editing = draft({
+      collection: 'recipes',
+      kind: 'edit',
+      path: 'src/content/recipes/salad.md',
+      fields: { name: 'Salad', course: 'main', vegan: false },
+    });
+    const deleting = draft({
+      collection: 'recipes',
+      kind: 'delete',
+      path: 'src/content/recipes/soup.md',
+    });
+    const fresh = draft({ collection: 'recipes', kind: 'create', fields: { name: 'Bread' } });
+    const rows = projectEntries([{ collection: recipes, entries }], [editing, deleting, fresh], {
+      summary: true,
+    });
+    expect(rows.map((row) => [row.title, row.summary])).toEqual([
+      ['Salad', { course: 'main', tags: '', tried: '', vegan: 'No' }],
+      // A deletion's draft holds no fields: the entry's own are said until it is gone.
+      ['Soup', { course: 'main', tags: 'warm, quick', tried: '', vegan: 'Yes' }],
+      ['Bread', { course: '', tags: '', tried: '', vegan: '' }],
+    ]);
+    expect(projectEntries([{ collection: recipes, entries }], [])[0]).not.toHaveProperty('summary');
+  });
+
+  it('says a date the same way wherever the server is, and nothing for none', () => {
+    expect(dayText(Date.UTC(2026, 2, 2, 23, 30))).toBe('2 Mar 2026');
+    expect(dayText(undefined)).toBe('');
   });
 });

@@ -8,6 +8,14 @@ import { StartDraft } from './start-draft';
 /** A row as the table draws it: an entry's, with its date already in words, said on the server the same way to everyone. */
 export interface EntryTableRow extends EntryRow {
   readonly whenText: string;
+  /** Its file, in its collection's folder, for a collection's page to show under its title. */
+  readonly file?: string;
+}
+
+/** What a collection's page asks of the table: a column for each `summary` field the title and date do not say, and whether to date at all. */
+export interface CollectionColumns {
+  readonly summary: readonly { readonly name: string; readonly label: string }[];
+  readonly dated: boolean;
 }
 
 const STATES: Readonly<Record<EntryState, string>> = {
@@ -19,19 +27,24 @@ const STATES: Readonly<Record<EntryState, string>> = {
 };
 
 /**
- * **Every entry of the project, in a table** (DESIGN.md §14): its title, its collection, its date and where it stands, newest first and put in
- * another order by any column. An entry in a draft opens the draft; one that is only published starts a draft of it, as a collection's list
- * does.
+ * **Entries in a table** (DESIGN.md §14): on the project's page every entry of the site, with its title, its collection, its date and where it
+ * stands, newest first; on a collection's page (`collection`) its own, in the order its model lists them, with its file under its title and a
+ * column for each of its `summary` fields. Any column puts them in another order. An entry in a draft opens the draft; one that is only
+ * published starts a draft of it.
  */
 export function EntriesTable({
   projectId,
   rows,
+  collection,
 }: {
   projectId: string;
   rows: readonly EntryTableRow[];
+  collection?: CollectionColumns;
 }) {
   const base = `/projects/${encodeURIComponent(projectId)}`;
   const draftOf = (id: string) => `${base}/drafts/${encodeURIComponent(id)}`;
+  const title = (row: EntryTableRow) =>
+    row.draftId === undefined ? row.title : <Link href={draftOf(row.draftId)}>{row.title}</Link>;
   const columns: DataTableColumn<EntryTableRow>[] = [
     {
       key: 'title',
@@ -39,31 +52,48 @@ export function EntriesTable({
       sortable: true,
       sortValue: (row) => row.title.toLowerCase(),
       render: (row) =>
-        row.draftId === undefined ? (
-          row.title
+        collection ? (
+          <span className="entry-cell">
+            {title(row)}
+            <span className="entry-path">{row.file ?? 'Not published yet'}</span>
+          </span>
         ) : (
-          <Link href={draftOf(row.draftId)}>{row.title}</Link>
+          title(row)
         ),
     },
-    {
-      key: 'collection',
-      header: 'Collection',
-      sortable: true,
-      sortValue: (row) => row.collection.label.toLowerCase(),
-      render: (row) => (
-        <Link href={`${base}/collections/${encodeURIComponent(row.collection.name)}`}>
-          {row.collection.label}
-        </Link>
-      ),
-    },
-    {
-      key: 'when',
-      header: 'Date',
-      sortable: true,
-      // Undated entries last, newest first.
-      sortValue: (row) => row.when ?? Number.MIN_SAFE_INTEGER,
-      render: (row) => row.whenText,
-    },
+    ...(collection
+      ? collection.summary.map(({ name, label }): DataTableColumn<EntryTableRow> => ({
+          key: `summary:${name}`,
+          header: label,
+          sortable: true,
+          sortValue: (row) => row.summary?.[name]?.toLowerCase() ?? '',
+          render: (row) => row.summary?.[name] ?? '',
+        }))
+      : [
+          {
+            key: 'collection',
+            header: 'Collection',
+            sortable: true,
+            sortValue: (row: EntryTableRow) => row.collection.label.toLowerCase(),
+            render: (row: EntryTableRow) => (
+              <Link href={`${base}/collections/${encodeURIComponent(row.collection.name)}`}>
+                {row.collection.label}
+              </Link>
+            ),
+          },
+        ]),
+    ...(collection?.dated === false
+      ? []
+      : [
+          {
+            key: 'when',
+            header: 'Date',
+            sortable: true,
+            // Undated entries last, newest first.
+            sortValue: (row: EntryTableRow) => row.when ?? Number.MIN_SAFE_INTEGER,
+            render: (row: EntryTableRow) => row.whenText,
+          },
+        ]),
     {
       key: 'state',
       header: 'Status',
@@ -107,8 +137,8 @@ export function EntriesTable({
       columns={columns}
       data={[...rows]}
       getRowKey={(row) => row.key}
-      defaultSortKey="when"
-      defaultSortDirection="desc"
+      // A collection is in the order its model gives it (`sort`), which the table keeps until a column is chosen.
+      {...(collection ? {} : { defaultSortKey: 'when', defaultSortDirection: 'desc' as const })}
     />
   );
 }

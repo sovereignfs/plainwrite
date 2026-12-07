@@ -189,11 +189,14 @@ const folded = (text: string) => text.normalize('NFC').toLowerCase();
  * read is looked through: nothing is read for it.
  */
 export function filterEntries(entries: readonly ListedEntry[], text: string): ListedEntry[] {
+  return entries.filter((entry) =>
+    matchesText([entry.id, entry.file, ...Object.values(entry.fields).flatMap(textsOf)], text),
+  );
+}
+
+/** Whether every word of `text` is found in what is given, in either case: the filter's test, for a draft's title as for an entry. */
+export function matchesText(texts: readonly string[], text: string): boolean {
   const wanted = folded(text).split(/\s+/).filter(Boolean);
-  return entries.filter((entry) => {
-    const there = folded(
-      [entry.id, entry.file, ...Object.values(entry.fields).flatMap(textsOf)].join('\n'),
-    );
-    return wanted.every((word) => there.includes(word));
-  });
+  const there = folded(texts.join('\n'));
+  return wanted.every((word) => there.includes(word));
 }

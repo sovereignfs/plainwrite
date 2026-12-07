@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Collection, Field } from '../site/schema';
 import { LARGEST_FRONTMATTER } from './frontmatter';
-import { entryList, filterEntries, type FoundFile, readRecord } from './list';
+import { entryList, filterEntries, type FoundFile, matchesText, readRecord } from './list';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 const read = (frontmatter: string) => readRecord(bytes(`---\n${frontmatter}\n---\nBody\n`));
@@ -257,5 +257,15 @@ describe('a collection’s list', () => {
     it('never finds a word across two values', () => {
       expect(matching('brûléesweet')).toEqual([]);
     });
+  });
+});
+
+describe('the filter’s test', () => {
+  it('finds every word, in any case and any order, across what it is given', () => {
+    expect(matchesText(['Two Photos', 'two-photos.md'], 'photos TWO')).toBe(true);
+    expect(matchesText(['Two Photos'], 'three')).toBe(false);
+    expect(matchesText(['Ünïcode'], 'ünï')).toBe(true);
+    // Nothing asked for is found anywhere.
+    expect(matchesText([], '  ')).toBe(true);
   });
 });

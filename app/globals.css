@@ -334,9 +334,7 @@ form.stack > div {
   border: 0;
 }
 
-/* A project's lists: collections, entries, drafts and the history. */
-.collections-list,
-.entries,
+/* A project's lists: its drafts and the history. */
 .drafts,
 .history {
   list-style: none;
@@ -347,7 +345,6 @@ form.stack > div {
   gap: var(--sv-space-2);
 }
 
-.entries li,
 .drafts li {
   display: flex;
   flex-wrap: wrap;
@@ -358,7 +355,6 @@ form.stack > div {
   border-radius: var(--sv-radius-md);
 }
 
-.entry-title,
 .draft-title {
   flex: 1 1 14rem;
   min-width: 0;
@@ -367,16 +363,10 @@ form.stack > div {
 
 .entry-path,
 .draft-facts,
-.history-facts,
-.entry-note {
+.history-facts {
   color: var(--sv-color-text-muted);
   font-size: var(--sv-font-size-sm);
   overflow-wrap: anywhere;
-}
-
-.entry-mark {
-  font-size: var(--sv-font-size-sm);
-  color: var(--sv-color-text-primary);
 }
 
 .history li {
@@ -389,11 +379,33 @@ form.stack > div {
   font-weight: var(--sv-font-weight-medium);
 }
 
+/* A collection's filter, above its table: the box takes the room there is, up to a line's measure, its buttons beside it. */
 .filter {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sv-space-2);
+  margin-block-end: var(--sv-space-4);
+}
+
+.filter-box {
+  flex: 1 1 14rem;
+  max-width: 28rem;
+}
+
+.filter-none {
+  color: var(--sv-color-text-muted);
+}
+
+/*
+ * An entry's title in a collection's table, with its file beneath. The column keeps a title's width, and a word breaks only where it would
+ * not fit, so that a phone's narrow table scrolls in its own box rather than squeezing the title to a letter a line.
+ */
+.entry-cell {
+  display: grid;
+  gap: var(--sv-space-1);
+  min-inline-size: 10rem;
+  overflow-wrap: break-word;
 }
 
 .build {

@@ -5,7 +5,7 @@ import { may } from '@/src/access/membership';
 import { requirePerson } from '@/src/auth/session';
 import { getDatabase } from '@/src/db/boot';
 import { listDrafts } from '@/src/drafts/store';
-import { projectEntries } from '@/src/entries/overview';
+import { dayText, projectEntries } from '@/src/entries/overview';
 import { getProject } from '@/src/projects/projects';
 import { viewSite } from '@/src/site/service';
 import { tokenDeps } from '@/src/tokens/server';
@@ -16,9 +16,6 @@ import { ConfirmedAction } from './confirm';
 import { SiteSection } from './site';
 
 export const dynamic = 'force-dynamic';
-
-/** An entry's date, said the same way to everyone, whatever the server's own place. */
-const day = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
 
 /**
  * A project's page (DESIGN.md §14): the head commit's build and the site's link, and every entry of the site in a table, or that it has none.
@@ -37,10 +34,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
   const drafts = await listDrafts(database, person.id, project.id);
   const rows =
     site?.status === 'ready' && site.entries
-      ? projectEntries(site.entries, drafts).map((row) => ({
-          ...row,
-          whenText: row.when === undefined ? '' : day.format(row.when),
-        }))
+      ? projectEntries(site.entries, drafts).map((row) => ({ ...row, whenText: dayText(row.when) }))
       : [];
   const base = `/projects/${encodeURIComponent(project.id)}`;
   return (

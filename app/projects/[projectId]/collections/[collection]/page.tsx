@@ -5,30 +5,26 @@ import { requirePerson } from '@/src/auth/session';
 import { getDatabase } from '@/src/db/boot';
 import { listDrafts } from '@/src/drafts/store';
 import { viewEntries } from '@/src/entries/service';
-import { filterEntries, type ListedEntry } from '@/src/entries/list';
+import { filterEntries, matchesText } from '@/src/entries/list';
+import { dayText, projectEntries, summaryFields } from '@/src/entries/overview';
 import { getProject } from '@/src/projects/projects';
 import { tokenDeps } from '@/src/tokens/server';
-import { Alert, ButtonLink, PageHeader } from '../../../../ui';
+import { Alert, Button, ButtonLink, EmptyState, Input, PageHeader } from '../../../../ui';
+import { EntriesTable } from '../../entries-table';
 import { StartDraft } from '../../start-draft';
 
 export const dynamic = 'force-dynamic';
 
-const shown = (value: unknown): string =>
-  Array.isArray(value)
-    ? value.map(shown).join(', ')
-    : value === null || value === undefined
-      ? ''
-      : String(value);
+/** The entry's file in its collection's folder, as the collection's page shows it under its title. */
+const fileIn = (folder: string, path: string) =>
+  path.startsWith(`${folder}/`) ? path.slice(folder.length + 1) : path;
 
-/** What the list shows of an entry: the collection's `summary` fields, then its file. */
-function summaryOf(entry: ListedEntry, summary: readonly string[] | undefined): string {
-  const parts = (summary ?? [])
-    .map((name) => shown(entry.fields[name]))
-    .filter((part) => part !== '');
-  return parts.length > 0 ? parts.join(' · ') : entry.id;
-}
+const counted = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
 
-/** A collection's entries (DESIGN.md §14): as its model says to list them, with a mark on those that have a draft, a filter and _New_. */
+/**
+ * A collection's entries (DESIGN.md §14), in a table as the project's page has every entry of the site: in the order its model lists them, a
+ * column for each of its `summary` fields, where each stands, drafts of new ones among them, a filter by text and _New_.
+ */
 export default async function CollectionPage({
   params,
   searchParams,
@@ -46,7 +42,6 @@ export default async function CollectionPage({
   if (view.status === 'not-found') notFound();
   const found = (await searchParams).q;
   const query = typeof found === 'string' ? found.slice(0, 200) : '';
-  const base = `/projects/${encodeURIComponent(project.id)}`;
   if (view.status !== 'listed') {
     return (
       <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
@@ -65,60 +60,82 @@ export default async function CollectionPage({
       </ProjectFrame>
     );
   }
-  const drafts = new Map(
-    (await listDrafts(database, person.id, project.id))
-      .filter((draft) => draft.collection === view.collection.name && draft.path !== null)
-      .map((draft) => [draft.path as string, draft]),
+  const label = view.collection.label ?? view.collection.name;
+  const drafts = await listDrafts(database, person.id, project.id);
+  const all = projectEntries([{ collection: view.collection, entries: view.entries }], drafts, {
+    summary: true,
+  }).map((row) => ({
+    ...row,
+    whenText: dayText(row.when),
+    ...(row.path === null ? {} : { file: fileIn(view.collection.folder, row.path) }),
+  }));
+  const matched = query
+    ? new Set(filterEntries(view.entries, query).map(({ path }) => path))
+    : null;
+  // A new entry's draft has no file to look through yet: its title is what it is found by.
+  const rows = matched
+    ? all.filter((row) =>
+        row.path === null ? matchesText([row.title], query) : matched.has(row.path),
+      )
+    : all;
+  const newEntry = (variant: 'primary' | 'secondary') => (
+    <StartDraft
+      projectId={project.id}
+      collection={view.collection.name}
+      label="New entry"
+      variant={variant}
+    />
   );
-  const entries = query ? filterEntries(view.entries, query) : view.entries;
   return (
     <ProjectFrame from={`/projects/${encodeURIComponent(projectId)}`} project={project}>
       <Page>
-        <PageHeader title={view.collection.label ?? view.collection.name} />
-        <p>
-          <StartDraft projectId={project.id} collection={view.collection.name} label="New" />
-        </p>
-        <form method="get" role="search" className="filter">
-          <label htmlFor="q">Filter</label>
-          <input id="q" name="q" type="search" defaultValue={query} />
-          <button type="submit">Filter</button>
-        </form>
-        {entries.length === 0 ? (
-          <p>{query ? 'No entry matches.' : 'This collection has no entries yet.'}</p>
+        <PageHeader
+          title={label}
+          description={
+            query ? `${rows.length} of ${counted(all.length)} match.` : counted(all.length)
+          }
+          action={newEntry('primary')}
+        />
+        {all.length === 0 ? (
+          <EmptyState
+            icon="file-text"
+            heading="No entries yet"
+            description={`What ${label} holds is listed here, with drafts of new entries.`}
+            action={newEntry('secondary')}
+          />
         ) : (
-          <ul className="entries">
-            {entries.map((entry) => {
-              const draft = drafts.get(entry.path);
-              return (
-                <li key={entry.path}>
-                  <span className="entry-title">{summaryOf(entry, view.collection.summary)}</span>
-                  <code className="entry-path">{entry.file}</code>
-                  {entry.problem ? (
-                    <span className="entry-note">Its fields cannot be read here.</span>
-                  ) : null}
-                  {draft ? (
-                    <span className="entry-mark">Draft{draft.ready ? ' · ready' : ''}</span>
-                  ) : null}
-                  {draft ? (
-                    <ButtonLink
-                      href={`${base}/drafts/${encodeURIComponent(draft.id)}`}
-                      variant="secondary"
-                    >
-                      Continue
-                    </ButtonLink>
-                  ) : entry.problem ? null : (
-                    <StartDraft
-                      projectId={project.id}
-                      collection={view.collection.name}
-                      path={entry.path}
-                      label="Edit"
-                      variant="secondary"
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <>
+            <form method="get" role="search" aria-label={`Filter ${label}`} className="filter">
+              <Input
+                name="q"
+                type="search"
+                className="filter-box"
+                defaultValue={query}
+                aria-label="Filter entries"
+                placeholder="Title, file or field"
+              />
+              <Button type="submit" variant="secondary">
+                Filter
+              </Button>
+              {query ? (
+                <ButtonLink href={from} variant="ghost">
+                  Clear
+                </ButtonLink>
+              ) : null}
+            </form>
+            {rows.length === 0 ? (
+              <p className="filter-none">No entry matches “{query}”.</p>
+            ) : (
+              <EntriesTable
+                projectId={project.id}
+                rows={rows}
+                collection={{
+                  summary: summaryFields(view.collection),
+                  dated: view.collection.fields.some((field) => field.type === 'date'),
+                }}
+              />
+            )}
+          </>
         )}
       </Page>
     </ProjectFrame>

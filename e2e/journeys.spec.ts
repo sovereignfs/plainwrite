@@ -131,7 +131,7 @@ async function join(page: Page, link: string, name: string, email: string) {
 /** Opens a collection's entry as a draft, from the collection's page. */
 async function editEntry(page: Page, project: string, title: string) {
   await page.goto(`${project}/collections/posts`);
-  const row = page.getByRole('listitem').filter({ hasText: title });
+  const row = page.getByRole('row').filter({ hasText: title });
   await row.getByRole('button', { name: 'Edit' }).click();
   await expect(page).toHaveURL(/\/drafts\/[^/]+$/);
   await expect(page.locator('.entry-status')).toContainText('Saved');
@@ -158,7 +158,7 @@ test('journey 2: a person writes a post with a photo and publishes it as one com
 
   // Each of the table's rows links to its collection.
   await page.getByRole('main').getByRole('link', { name: 'Posts', exact: true }).first().click();
-  await page.getByRole('main').getByRole('button', { name: 'New', exact: true }).click();
+  await page.getByRole('main').getByRole('button', { name: 'New entry' }).click();
   await expect(page).toHaveURL(/\/drafts\/[^/]+$/);
   await fill(page.getByLabel('Title'), 'Two Photos');
   await typeBody(page, 'Here is a photo.\n');

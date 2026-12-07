@@ -649,8 +649,9 @@ launcher on a phone.
   draft, new, deleted in a draft), newest first and sortable by any column, with drafts of new entries among them — or, with none, that there are
   none yet; a project with no repository says so, with the way to connect one for its owner. The page offers none of the sidebar's places
   again.
-- **A collection:** its entries as a list (the `summary` fields, sorted as `sort` says), with a draft's mark on those that have one, a filter by
-  text, and _New_.
+- **A collection:** its entries in a table as the project's page has them — title and file, a column for each other `summary` field, date and
+  where each stands, with drafts of new entries among them — in the order `sort` gives until a column is chosen; a filter by text, and _New
+  entry_ at the top.
 - **An entry:** the field form and the body editor side by side on a desktop (form in a right column), stacked on a phone; _Publish_ (editors) or
   _Mark ready_ (contributors); _Discard draft_; the file's path and its last commit.
 - **Media:** the library, as a grid: every member browses it, editors and owners upload, and each file says whether it is on the site yet.

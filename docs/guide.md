@@ -74,7 +74,7 @@ it is in use, Plainwrite warns you where Astro and the file drift apart, and off
 
 ## 4. Write
 
-The project's page lists every entry of the site, newest first, with where each stands. Open a collection and press **New**, or **Edit** on an
+The project's page lists every entry of the site, newest first, with where each stands. Open a collection and press **New entry**, or **Edit** on an
 entry, there or in the project's list. The entry is a **draft**: the project's, one for each entry, which every member who may
 edit sees and continues. It is saved a few seconds after you stop typing, and when you leave; if two people type in one at once, the second is shown the
 first's version beside their own text, which is kept until they choose.

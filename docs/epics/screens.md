@@ -70,7 +70,8 @@ editors and owners add; the note on hosts that build every branch) and the Histo
 collection's `summary` leaves out. Reading the model also keeps the site's engine on the project (`recordEngine`, migration
 `0012_add_project_engine`), which home's tile shows beneath its divider in place of the person's role. The project's page offers none of the
 sidebar's places again and does not write out the person's role; the browser tests reach a place by its address and tell a role by what it
-may open (`expectRole`, `e2e/helpers.ts`).
+may open (`expectRole`, `e2e/helpers.ts`). A collection's list is the same table (`EntriesTable` with `collection`), a column for each `summary`
+field its title and date do not say (`summaryFields`), its drafts of new entries among its rows, and the filter a search box above it.
 
 #### ✅ 8.3 — An entry
 
